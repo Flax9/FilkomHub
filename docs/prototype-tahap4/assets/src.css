@@ -1,0 +1,48 @@
+/* Sumber CSS FilkomHub. Dikompilasi ke assets/app.css (lihat tailwind.config.js).
+   Satu tampilan terang: SRS tidak mewajibkan mode gelap, dan target utama aplikasi
+   adalah layar kuliah dan ponsel di siang hari (brief Bagian A §10). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { color-scheme: light; }
+  html, body { background: #f3f6fb; color: #0f1c33; }
+  body { font-family: "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.55; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+  :focus-visible { outline: 3px solid #d97706; outline-offset: 2px; border-radius: 6px; }
+
+  /* R-39: semua kontrol aktif menunjukkan bisa diklik; kontrol nonaktif tidak. */
+  a[href], button:not(:disabled), summary, select:not(:disabled), label[for],
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+  input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled), [role="tab"] { cursor: pointer; }
+  button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
+
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .app-header { top: env(safe-area-inset-top, 0px); }
+  .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Motif identitas: kode khas kampus (ruang F2.3, NIM, nomor tiket/booking) selalu tampil
+     sebagai "kode" bertipe monospace kecil. Monospace hanya untuk pengenal, bukan gaya judul. */
+  .kode { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8125rem; font-variant-numeric: tabular-nums;
+          background: #eef3fb; color: #102c5c; border-radius: 6px; padding: .05rem .4rem; white-space: nowrap; }
+
+  .skeleton { background: linear-gradient(90deg, #e7ecf4 0%, #f3f6fb 50%, #e7ecf4 100%); background-size: 200% 100%; animation: sk 1.2s ease-in-out infinite; border-radius: 8px; }
+  .toast-in { animation: toastIn .2s ease-out; }
+  [data-lucide] { width: 1.15em; height: 1.15em; stroke-width: 2; flex-shrink: 0; }
+  .icon-lg [data-lucide] { width: 1.4em; height: 1.4em; }
+}
+
+/* Gerak hanya dua: skeleton saat memuat (memberi tahu proses berjalan) dan toast masuk (menarik
+   mata ke hasil tindakan). Keduanya berhenti bila pengguna memilih gerak dikurangi. MOTION 1. */
+@keyframes sk { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
+@keyframes toastIn { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .toast-in, .animate-spin { animation: none !important; } }

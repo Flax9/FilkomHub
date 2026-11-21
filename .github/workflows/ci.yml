@@ -1,0 +1,75 @@
+# CI FilkomHub (Bagian D, Kolaborasi): lint, architecture test, unit test, dan
+# feature test terhadap PostgreSQL 16 + Redis 7 pada setiap push dan pull request.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: filkomhub
+          POSTGRES_USER: filkomhub
+          POSTGRES_PASSWORD: filkomhub
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U filkomhub"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: filkomhub
+      DB_PASSWORD: filkomhub
+      DB_MODULE_PASSWORD: filkomhub
+      REDIS_HOST: 127.0.0.1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_pgsql, pgsql, redis, intl, zip, gd, bcmath
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Role modul dan database pengujian
+        env:
+          PGPASSWORD: filkomhub
+        run: psql -h 127.0.0.1 -U filkomhub -d filkomhub -f docker/postgres/init/01-roles.sql
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Konfigurasi aplikasi
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build aset
+        run: |
+          npm ci
+          npm run build
+
+      - name: Lint (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Pest (Unit, Arch, Feature)
+        run: vendor/bin/pest
+
+      - name: Migrasi dan seeder dari nol
+        run: php artisan migrate:fresh --seed --force
