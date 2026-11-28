@@ -3,11 +3,14 @@
 namespace App\Modules\Advisor\Livewire;
 
 use App\Core\Models\Role;
+use App\Modules\Advisor\Models\AcademicProfile;
+use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Services\Domain\GradeScale;
 use App\Modules\Advisor\Services\EscalationService;
 use App\Modules\Advisor\Services\ProgressService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -33,6 +36,10 @@ class Dashboard extends Component
         $this->dispatch('toast', message: 'Eskalasi uji dikirim ke Portal');
     }
 
+    /** Render ulang ringkasan dan kartu portofolio setelah unggah dari modal. */
+    #[On('portfolio-uploaded')]
+    public function refreshPortfolio(): void {}
+
     public function render(ProgressService $progress): View
     {
         $isStudent = auth()->user()->hasRole(Role::MAHASISWA);
@@ -40,6 +47,12 @@ class Dashboard extends Component
         return view('advisor::livewire.dashboard', [
             'isStudent' => $isStudent,
             'summary' => $isStudent ? $progress->forStudent((int) auth()->id()) : null,
+            // Kartu Portofolio (prototipe dasbor): dokumen terbaru milik mahasiswa ini saja.
+            'documents' => $isStudent
+                ? PortfolioDocument::query()
+                    ->whereIn('profile_id', AcademicProfile::query()->where('student_id', auth()->id())->select('id'))
+                    ->latest()->limit(5)->get()
+                : collect(),
             'lowGpaThreshold' => GradeScale::POINTS['C'],
         ]);
     }

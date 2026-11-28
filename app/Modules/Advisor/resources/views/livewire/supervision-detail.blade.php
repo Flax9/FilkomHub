@@ -75,4 +75,35 @@
             @endif
         </x-card>
     </div>
+
+    <x-card title="Portofolio" class="mt-4">
+        @if ($documents->isEmpty())
+            <p class="text-sm text-ink-soft">Mahasiswa belum mengunggah dokumen portofolio.</p>
+        @else
+            <ul class="-mx-4 -my-4 divide-y divide-line text-sm" aria-label="Dokumen portofolio mahasiswa">
+                @foreach ($documents as $doc)
+                    <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5" wire:key="sv-doc-{{ $doc->id }}">
+                        <span class="min-w-0">
+                            <span class="font-semibold text-ink">{{ $doc->title }}</span>
+                            <span class="block text-xs text-ink-mute tabular-nums">
+                                {{ $doc->categoryLabel() }} ·
+                                {{ $doc->status === \App\Modules\Advisor\Models\PortfolioDocument::STATUS_TERVERIFIKASI ? $doc->skm_points : $doc->requestedPoints() }} poin SKM
+                            </span>
+                        </span>
+                        <span class="flex items-center gap-3">
+                            <x-tag :tone="$doc->statusTone()">{{ $doc->statusLabel() }}</x-tag>
+                            @if ($doc->file_path)
+                                <a href="{{ route('advisor.portfolio.file', $doc) }}" target="_blank" rel="noopener"
+                                   class="font-semibold text-brand-700 underline-offset-2 hover:underline">
+                                    Unduh<span class="sr-only"> {{ $doc->title }}</span>
+                                </a>
+                            @else
+                                <span class="text-xs text-ink-mute">Tanpa berkas</span>
+                            @endif
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-card>
 </div>

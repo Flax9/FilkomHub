@@ -8,6 +8,9 @@ use App\Core\Services\NavigationRegistry;
 use App\Modules\Advisor\Adapters\AkademikRecordsDummyAdapter;
 use App\Modules\Advisor\Console\SyncAcademicDataCommand;
 use App\Modules\Advisor\Livewire\Dashboard;
+use App\Modules\Advisor\Livewire\PortfolioPage;
+use App\Modules\Advisor\Livewire\PortfolioUploadForm;
+use App\Modules\Advisor\Livewire\PortfolioVerificationQueue;
 use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
@@ -18,7 +21,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
 /**
- * Modul Advisor (ADV): dasbor studi, rencana studi, eskalasi ke Dosen PA/Portal.
+ * Modul Advisor (ADV): dasbor studi, rencana studi, portofolio, eskalasi ke Dosen PA/Portal.
  * Pemilik schema `advisor`. Fitur AI belum termasuk fondasi ini.
  */
 class AdvisorServiceProvider extends ServiceProvider
@@ -55,11 +58,16 @@ class AdvisorServiceProvider extends ServiceProvider
         Livewire::component('advisor.supervision-list', SupervisionList::class);
         Livewire::component('advisor.supervision-detail', SupervisionDetail::class);
         Livewire::component('advisor.regulation', RegulationPage::class);
+        Livewire::component('advisor.portfolio', PortfolioPage::class);
+        Livewire::component('advisor.portfolio-upload-form', PortfolioUploadForm::class);
+        Livewire::component('advisor.portfolio-verification', PortfolioVerificationQueue::class);
 
         $nav = $this->app->make(NavigationRegistry::class);
         $nav->add('Akademik', 'Dasbor studi', 'advisor.dashboard', 'graduation-cap', [Role::MAHASISWA], 'advisor.dashboard');
         $nav->add('Akademik', 'Rencana studi', 'advisor.plan', 'calendar-days', [Role::MAHASISWA], 'advisor.plan');
+        $nav->add('Akademik', 'Portofolio', 'advisor.portfolio', 'inbox', [Role::MAHASISWA], 'advisor.portfolio');
         $nav->add('Akademik', 'Mahasiswa bimbingan', 'advisor.supervision', 'users', [Role::DOSEN], 'advisor.supervision*');
         $nav->add('Akademik', 'Parameter regulasi', 'advisor.regulation', 'info', [Role::STAF_AKADEMIK], 'advisor.regulation');
+        $nav->add('Akademik', 'Verifikasi portofolio', 'advisor.portfolio.verification', 'circle-check', [Role::STAF_ULT], 'advisor.portfolio.verification');
     }
 }

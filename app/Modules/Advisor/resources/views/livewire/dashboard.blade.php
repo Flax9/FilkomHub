@@ -33,7 +33,8 @@
             </div>
         @endunless
 
-        <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {{-- items-start: kartu tidak meregang setinggi kolom kanan (DEF-ADV-010). --}}
+        <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             {{-- Fokus utama: sisa syarat kelulusan (ADV-US-02) --}}
             <x-card title="Sisa syarat kelulusan">
                 <x-slot:right>
@@ -72,6 +73,7 @@
                         <p class="text-sm text-ink-soft">
                             <x-tag tone="warn">Menunggu verifikasi</x-tag>
                             {{ $summary->pendingDocuments }} dokumen portofolio belum dihitung karena belum diverifikasi Staf ULT.
+                            <a href="{{ route('advisor.portfolio') }}" class="font-semibold text-brand-700 underline-offset-2 hover:underline">Lihat portofolio</a>
                         </p>
                     @endif
 
@@ -112,6 +114,33 @@
                             <dd>{{ $summary->syncedAt?->translatedFormat('d F Y, H.i') ?? 'Belum pernah' }}</dd>
                         </div>
                     </dl>
+                </x-card>
+
+                {{-- Kartu Portofolio sesuai prototipe: badge status + modal unggah (ADV-F-08). --}}
+                <x-card title="Portofolio">
+                    <x-slot:right>
+                        <a href="{{ route('advisor.portfolio') }}" class="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Lihat semua</a>
+                    </x-slot:right>
+                    @if ($documents->isEmpty())
+                        <p class="text-sm text-ink-soft">Belum ada dokumen portofolio.</p>
+                    @else
+                        <ul class="-mx-4 -mt-4 divide-y divide-line text-sm" aria-label="Dokumen portofolio terbaru">
+                            @foreach ($documents as $doc)
+                                <li class="flex items-center justify-between gap-2 px-4 py-2.5" wire:key="dash-doc-{{ $doc->id }}">
+                                    <span class="min-w-0">
+                                        {{ $doc->title }}
+                                        <span class="block text-xs text-ink-mute tabular-nums">
+                                            {{ $doc->status === \App\Modules\Advisor\Models\PortfolioDocument::STATUS_TERVERIFIKASI ? $doc->skm_points : $doc->requestedPoints() }} poin SKM
+                                        </span>
+                                    </span>
+                                    <x-tag :tone="$doc->statusTone()">{{ $doc->statusLabel() }}</x-tag>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <div class="-mx-4 -mb-4 mt-4 border-t border-line p-3">
+                        <livewire:advisor.portfolio-upload-form />
+                    </div>
                 </x-card>
 
                 {{-- Tren IP semester: batang CSS + angka, terbaca tanpa grafik (WCAG). --}}

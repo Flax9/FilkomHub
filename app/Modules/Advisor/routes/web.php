@@ -1,6 +1,9 @@
 <?php
 
+use App\Modules\Advisor\Http\Controllers\PortfolioFileController;
 use App\Modules\Advisor\Livewire\Dashboard;
+use App\Modules\Advisor\Livewire\PortfolioPage;
+use App\Modules\Advisor\Livewire\PortfolioVerificationQueue;
 use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
@@ -30,3 +33,18 @@ Route::get('/bimbingan/{student}', SupervisionDetail::class)
 Route::get('/regulasi', RegulationPage::class)
     ->middleware('role:staf_akademik')
     ->name('regulation');
+
+// Portofolio (ADV-F-08): mahasiswa mengunggah, Staf ULT memverifikasi.
+Route::get('/portofolio', PortfolioPage::class)
+    ->middleware('role:mahasiswa')
+    ->name('portfolio');
+
+Route::get('/verifikasi-portofolio', PortfolioVerificationQueue::class)
+    ->middleware('role:staf_ult')
+    ->name('portfolio.verification');
+
+// Pemilik dokumen dan Dosen PA pembimbingnya dicek di controller (PLT-NF-05).
+Route::get('/portofolio/{document}/berkas', PortfolioFileController::class)
+    ->whereNumber('document')
+    ->middleware('role:mahasiswa,dosen,staf_ult')
+    ->name('portfolio.file');

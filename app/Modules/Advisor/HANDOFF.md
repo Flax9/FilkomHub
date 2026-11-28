@@ -2,7 +2,8 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (akhir Sprint B).
+sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA,
+UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
 
@@ -62,13 +63,80 @@ sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (akhir Sprint B).
   (Berlaku/Terjadwal/Lampau), audit nilai lama & baru.
 - Tes: 80 passed (termasuk 48 tes ADV). Diverifikasi visual pada 1280 px dan 360 px.
 
+### Sprint C bagian 1 (ADV-F-08 portofolio, ADV-F-09 audit)
+- Migrasi `2026_11_28_300300_extend_portfolio_documents`: `original_name`, `mime_type`,
+  `file_size`, `proposed_points` (poin usulan mahasiswa; `skm_points` = poin final dari Staf ULT).
+- `PortfolioService`: unggah ke disk privat `local`
+  (`advisor/portofolio/{profile_id}/{uuid}.{pdf|jpg|png}.enc`), setujui (Staf ULT boleh mengoreksi
+  poin) / tolak (alasan wajib). Keputusan memakai `lockForUpdate` dan hanya dari status Menunggu,
+  sehingga dua staf tidak memutus dokumen yang sama. Notifikasi: terverifikasi = info,
+  ditolak = **penting**, `idempotency_key` `advisor:portofolio-diputuskan:{id}`.
+  Audit: `portofolio.diunggah|diverifikasi|ditolak|berkas_dibuka`.
+- Validasi berkas dua lapis (ADV-AC-06.2): aturan form (`mimes:pdf,jpg,jpeg,png`, `max:5120`) dan
+  di service tipe dibaca dari isi berkas (`finfo` atas byte berkas, bukan ekstensi/MIME klien);
+  ekstensi simpan mengikuti isi. Satu pesan untuk kedua batas:
+  `PortfolioDocument::FILE_RULE_MESSAGE` ("Berkas harus PDF, JPG, atau PNG dan maksimal 5 MB.").
+- **Enkripsi saat disimpan (PLT-NF-05)**: isi berkas dienkripsi `Crypt::encryptString`
+  (AES-256-CBC + MAC, kunci `APP_KEY`), didekripsi `PortfolioService::readFile()` saat unduh.
+  Berkas tanpa akhiran `.enc` (bila ada, dari sebelum enkripsi) dikirim apa adanya.
+- `/advisor/portofolio/{id}/berkas` (`PortfolioFileController`): hanya pemilik, **Dosen PA
+  pembimbingnya** (dicek lewat `advisor_assignments`), atau Staf ULT; selain itu 403. Akses
+  selain pemilik dicatat audit. Header: `Content-Type` dari isi, `nosniff`, `no-store`, dan
+  `Content-Disposition` inline dengan nama aman (tanpa kontrol/CRLF/kutip/pemisah path,
+  cadangan ASCII + `filename*` UTF-8, ekstensi mengikuti isi).
+- UI sesuai prototipe: kartu **Portofolio** di kolom kanan dasbor (5 dokumen terbaru, poin,
+  badge "Menunggu verifikasi"/"Terverifikasi"/"Ditolak", tombol "Unggah dokumen") dan modal
+  **"Unggah dokumen portofolio"**. Halaman `/advisor/portofolio` (daftar lengkap + alasan tolak)
+  memakai modal yang sama. Detail mahasiswa bimbingan (Dosen PA) menampilkan daftar portofolio
+  dengan tautan Unduh.
+- Halaman `/advisor/verifikasi-portofolio` (staf_ult): saring Menunggu/Terverifikasi/Ditolak,
+  Menunggu tertua lebih dulu, panel tinjau inline.
+- Menu: "Portofolio" (mahasiswa), "Verifikasi portofolio" (Staf ULT).
+- Tes: 108 passed (28 tes di `PortfolioTest`). Daftar kasus uji: `docs/test-cases.md`;
+  defect: `docs/defect-log.md`.
+- Uji di aplikasi berjalan (Docker, APP_KEY dan disk asli): berkas di disk tidak memuat `%PDF`;
+  unduh 200 dan isi utuh untuk Rani/Budi/Dewi, 403 untuk Hendra/Sari; audit tercatat.
+  **Belum**: cek visual di peramban (1280/360 px), uji fokus modal dengan keyboard/pembaca layar,
+  dan unggah lewat peramban sungguhan (endpoint unggah sementara Livewire).
+- Catatan tes: container tidak punya ekstensi GD, jadi `UploadedFile::fake()->image()` gagal;
+  pakai `createWithContent()` dengan byte gambar asli. Dalam mode tes Livewire memakai MIME dari
+  nama berkas palsu, jadi tes penolakan isi palsu mengandalkan pemeriksaan `finfo` di service.
+  Berkas uji PDF harus berisi header `%PDF` (lihat `PortfolioTest::pdfBytes()`).
+
+#### Keputusan desain: komponen `PortfolioUploadForm`
+- Form unggah **dipindahkan** dari `PortfolioPage` ke `Livewire/PortfolioUploadForm`
+  (tombol "Unggah dokumen" + modal), bukan disalin. Dipakai di dasbor dan halaman portofolio,
+  sesuai prototipe (`ADV.upload` di `docs/prototype-revisi3/assets/screens/adv.js`).
+  `PortfolioPage` kini hanya daftar. Setelah berhasil, komponen mengirim event
+  `portfolio-uploaded`; `Dashboard` dan `PortfolioPage` memuat ulang lewat `#[On]`.
+- Aksesibilitas modal: `role="dialog"`, `aria-modal`, `aria-labelledby`; `x-trap.inert.noscroll`
+  (plugin focus Alpine bawaan Livewire 3) menahan fokus dan membuat konten lain inert; fokus
+  pindah ke field pertama saat dibuka; Esc / Batal / klik latar menutup dan mereset form;
+  fokus kembali ke tombol "Unggah dokumen".
+- Penyimpangan sengaja dari prototipe: modal memuat kategori, tingkat, usulan poin, dan rumpun
+  (dibutuhkan ADV-F-08 dan rekomendasi), sedangkan prototipe hanya nama + berkas.
+- Tombol tutup memakai karakter × karena ikon `x` belum ada di `components/icon.blade.php`
+  (area bersama); menambah ikon perlu commit `chore(core):`.
+
+#### Risiko operasional
+- **APP_KEY**: berkas portofolio dienkripsi dengan `APP_KEY`. Bila kunci diganti atau hilang,
+  berkas lama **tidak bisa didekripsi** (unduh menjadi 404 dan error dicatat di log). Jangan
+  rotasi `APP_KEY` tanpa migrasi re-enkripsi; Laravel 11+ mendukung `APP_PREVIOUS_KEYS` untuk
+  masa transisi. Cadangkan `APP_KEY` bersama cadangan `storage/app/private`.
+- **Izin folder (DEF-ADV-007)**: disk `local` membuat folder `0700`. Folder yang pertama kali
+  dibuat oleh proses CLI sebagai root (artisan/tinker di container) tidak bisa dibaca php-fpm
+  (`www-data`), sehingga unduh 404. Jalankan proses yang menulis berkas sebagai `www-data`
+  (`docker compose exec -u www-data app ...`) atau ubah user container (area `docker/`, core).
+- Ukuran berkas terenkripsi sekitar 1,37× aslinya (base64); berkas 5 MB menjadi sekitar 7 MB
+  dan didekripsi di memori saat unduh.
+
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |
 |---|---|---|
 | Rani Putri Lestari (225150200111001) | Mahasiswa | Smt 9, IPK 3,41, 125/144 SKS, SKM 60/100 |
 | Budi Santoso | Dosen | Dosen PA Rani |
 | Hendra Wijaya | Staf Akademik | Parameter regulasi |
-| Dewi Anggraini | Staf ULT | (verifikasi portofolio – Sprint C) |
+| Dewi Anggraini | Staf ULT | Verifikasi portofolio (`/advisor/verifikasi-portofolio`) |
 
 ## 4. Asumsi yang perlu dikonfirmasi
 
@@ -79,12 +147,13 @@ sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (akhir Sprint B).
 - Syarat lulus 144 SKS, SKM 100 poin, masa studi maks 14 semester, target 18 SKS/semester.
 - Ambang early warning (ADV-F-12): IP semester < 2,00, tertinggal ≥ 12 SKS, sisa ≤ 2 semester.
 - Semua angka di atas tersimpan sebagai data (seeder/regulasi), mudah diubah.
+- Poin SKM diusulkan mahasiswa (1–100) dan ditetapkan Staf ULT (0–100); belum ada tabel pedoman
+  poin per kategori × tingkat. Perlu dikonfirmasi apakah pedoman SKM FILKOM perlu dimodelkan.
 
 ## 5. Rencana Sprint C (berikutnya)
 
-1. **Portofolio (ADV-F-08)**: unggah PDF/JPG/PNG ≤ 5 MB (kategori, rumpun, tingkat, poin SKM),
-   antrean verifikasi Staf ULT (setujui / tolak + alasan wajib), notifikasi (ditolak = penting),
-   audit. Hanya dokumen Terverifikasi dihitung (sudah diterapkan di ProgressService).
+1. ~~**Portofolio (ADV-F-08)**~~ – selesai di Sprint C bagian 1 (lihat bagian 3). Sisa: cek visual
+   1280/360 px dan unggah manual lewat peramban.
 2. **Early warning (ADV-F-12)**: tabel `early_warnings`, aturan memakai `ambang_early_warning`,
    dijalankan setelah sinkron; banner di dasbor + notifikasi **penting** ke mahasiswa dan
    Dosen PA dengan `idempotency_key`; ditandai selesai bila kondisi hilang (ADV-AC-11.3).

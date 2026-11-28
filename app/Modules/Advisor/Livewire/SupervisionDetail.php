@@ -5,6 +5,7 @@ namespace App\Modules\Advisor\Livewire;
 use App\Core\Models\User;
 use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\Course;
+use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Models\StudyPlan;
 use App\Modules\Advisor\Services\ProgressService;
 use App\Modules\Advisor\Services\StudyPlanService;
@@ -56,6 +57,10 @@ class SupervisionDetail extends Component
             'validation' => $profile && $plan ? $plans->validate($profile, $plan) : null,
             'catalog' => $profile
                 ? Course::query()->where('curriculum_id', $profile->curriculum_id)->get()->keyBy('code')
+                : collect(),
+            // Portofolio mahasiswa bimbingan; berkas dibuka lewat route yang memeriksa Dosen PA (PLT-NF-05).
+            'documents' => $profile
+                ? PortfolioDocument::query()->where('profile_id', $profile->id)->latest()->get()
                 : collect(),
         ]);
     }
