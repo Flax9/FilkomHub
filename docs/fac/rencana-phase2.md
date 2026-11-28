@@ -23,7 +23,8 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 | I5a pengingat 1 jam | Selesai | Penjadwal tiap menit; `reminder_sent_at` direset saat waktu diubah |
 | I5b verifikasi keamanan | Selesai | Data minimum; setiap pemeriksaan tercatat |
 | I5c laporan kerusakan | Selesai | KD-09; URL formulir `/facility/kerusakan?ruang=` |
-| I5d–I5e | Belum | I5e: utilisasi menghitung semua pemakaian (KD-08) |
+| I5d tautan dari Portal | Selesai | Kontrak `FacilityLinks` di Core; panduan untuk POR di `kontrak-portal.md`; sisi Portal = T-09 |
+| I5e | Belum | Utilisasi menghitung semua pemakaian (KD-08) |
 | I6 | Belum | |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
@@ -110,7 +111,7 @@ Urutan mengikuti MoSCoW 7.1: Must dulu (F-01–F-07, F-09, F-16), lalu Should (F
 | F-19 pengingat | Penjadwal mengirim event 1 jam sebelum booking disetujui dimulai (ruang, waktu, tautan) | 03.2 |
 | F-12 verifikasi keamanan | Pilih ruang, lalu tampil booking aktif dengan data minimum; akses dicatat | 07.1–07.4 |
 | F-13 laporan kerusakan | Pengguna melapor (foto opsional ≤5 MB); petugas mengubah status Baru → Diproses → Selesai; event ke pelapor | 08.1–08.4 |
-| F-20 tautan dari Portal | `/facility/booking/baru?ruang=F2.3` dan `/facility/kerusakan/baru?ruang=...` dengan isian otomatis; kontrak URL disepakati dengan POR | 02.7 |
+| F-20 tautan dari Portal | Kontrak `App\Core\Contracts\FacilityLinks`: `/facility/booking/baru?ruang=F2.3` dan `/facility/kerusakan?ruang=F2.3`, dengan `asal=helpdesk` untuk banner; panduan di `kontrak-portal.md` | 02.7 |
 | F-15 laporan utilisasi | Agregat per ruang, unit, dan periode; unduh CSV/XLSX; pimpinan hanya melihat agregat | 10.1–10.4 |
 
 ### I6. Could: jadwal perawatan (F-14)

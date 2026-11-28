@@ -3,6 +3,7 @@
 namespace App\Modules\Facility;
 
 use App\Core\Contracts\AcademicSystem;
+use App\Core\Contracts\FacilityLinks;
 use App\Core\Contracts\RoomSnapshotProvider;
 use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
@@ -20,6 +21,7 @@ use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomManagement;
 use App\Modules\Facility\Livewire\RoomSearch;
 use App\Modules\Facility\Livewire\SecurityVerification;
+use App\Modules\Facility\Services\FacilityLinkProvider;
 use App\Modules\Facility\Services\RoomSnapshotService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
@@ -40,6 +42,9 @@ class FacilityServiceProvider extends ServiceProvider
 
         // Panel "Hari ini di FILKOM" di halaman masuk.
         $this->app->bind(RoomSnapshotProvider::class, RoomSnapshotService::class);
+
+        // Tautan formulir Facility untuk helpdesk Portal (FAC-F-20).
+        $this->app->bind(FacilityLinks::class, FacilityLinkProvider::class);
     }
 
     public function boot(): void

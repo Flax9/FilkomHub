@@ -44,6 +44,10 @@ class RoomSearch extends Component
     #[Url(as: 'fasilitas')]
     public array $facilities = [];
 
+    /** Asal tautan, mis. "helpdesk" dari Portal (FAC-F-20): menampilkan banner penjelasan. */
+    #[Url(as: 'asal')]
+    public string $source = '';
+
     public function mount(): void
     {
         $now = CarbonImmutable::now();

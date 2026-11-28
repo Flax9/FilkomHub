@@ -25,6 +25,12 @@
         @endif
     </x-page-header>
 
+    @if ($source === \App\Core\Contracts\FacilityLinks::SOURCE_HELPDESK)
+        <x-banner tone="info" icon="info" title="Diarahkan dari helpdesk" class="mb-5">
+            Peminjaman ruang ditangani lewat Facility, jadi tidak dibuat tiket helpdesk ganda. Pilih tanggal, jam, dan ruang yang tersedia.
+        </x-banner>
+    @endif
+
     <div class="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <form class="h-fit space-y-4 rounded-card bg-white p-4 ring-1 ring-line" wire:submit.prevent aria-label="Filter ruang">
             <div class="grid grid-cols-2 gap-3 lg:grid-cols-1">
@@ -164,7 +170,7 @@
                                           wire:navigate>Detail</x-button>
                                 @if ($requestable)
                                     <x-button size="sm" class="flex-1" wire:navigate
-                                              :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date, 'start' => $start, 'end' => $end])">Pilih ruang ini</x-button>
+                                              :href="route('facility.rooms.book', array_filter(['ruang' => $room->code, 'date' => $date, 'start' => $start, 'end' => $end, 'asal' => $source]))">Pilih ruang ini</x-button>
                                 @endif
                             </div>
                         </li>

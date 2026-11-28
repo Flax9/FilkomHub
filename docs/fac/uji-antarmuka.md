@@ -212,10 +212,22 @@ Siapkan dua berkas di laptop: satu foto JPG/PNG di bawah 5 MB, dan satu berkas d
 |---|---|---|---|---|---|---|
 | DB-FAC-05 | I5c | FAC-AC-08.1, 08.3, FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select d.id, d.status, d.photo_path is not null as ada_foto, d.closed_at, h.status as riwayat, h.actor_user_id from facility.damage_reports d join facility.damage_report_histories h on h.damage_report_id = d.id order by d.id, h.id"` | Laporan UI-FAC-77 punya foto, status Selesai, `closed_at` terisi; riwayat Baru (pelaku Rani), Diproses dan Selesai (pelaku Agus) | | |
 
+### Skenario I5d: tautan formulir dari Portal (FAC-F-20)
+
+Helpdesk Portal belum memakai tautan ini (pekerjaan rekan POR, catatan T-09), jadi tautan dibuka langsung di browser seperti yang nanti dilakukan Portal. Kontraknya ada di `docs/fac/kontrak-portal.md`.
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-83 | 1 | FAC-AC-02.7 | (belum masuk), lalu Rani | Keluar dulu. Buka `http://localhost:8080/facility/booking/baru?ruang=F2.3&asal=helpdesk`, lalu masuk lewat SSO sebagai Rani | Diarahkan ke halaman masuk; setelah memilih Rani langsung kembali ke **Isi data kegiatan** dengan ruang F2.3 dan banner biru "Diarahkan dari helpdesk … tidak dibuat tiket helpdesk ganda." | | |
+| UI-FAC-84 | 2 | FAC-AC-02.7 | Rani | Buka `/facility/kerusakan?ruang=f2.3&asal=helpdesk` (kode huruf kecil) | Halaman Lapor kerusakan dengan F2.3 terpilih dan banner "Diarahkan dari helpdesk … Kerusakan fasilitas ditangani lewat formulir ini…" | | |
+| UI-FAC-85 | 3 | FAC-F-20 | Rani | Buka `/facility/ruang?asal=helpdesk` (tanpa ruang), lalu klik **Pilih ruang ini** pada ruang yang tersedia | Pencarian ruang dengan banner helpdesk; formulir yang terbuka tetap membawa banner helpdesk (parameter `asal` diteruskan) | | |
+| UI-FAC-86 | 4 | Regresi | Rani | Buka `/facility/booking/baru?ruang=F2.3` (tanpa `asal`) | Formulir normal tanpa banner helpdesk | | |
+| UI-FAC-87 | 5 | FAC-AC-11.3 | Prof. Wahyu | Buka `/facility/kerusakan?ruang=F2.3&asal=helpdesk` | 403 (pimpinan bukan pelapor) dan tercatat sebagai `access.denied` | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 82 skenario UI + 5 pemeriksaan database (DB-FAC-01 s.d. 05) | | | |
+| 87 skenario UI + 5 pemeriksaan database (DB-FAC-01 s.d. 05) | | | |
 
 Kesimpulan penguji:

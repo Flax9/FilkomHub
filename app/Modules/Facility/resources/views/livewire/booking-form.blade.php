@@ -15,6 +15,11 @@
 
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <form wire:submit="submit" novalidate class="min-w-0 space-y-4 rounded-card bg-white p-4 ring-1 ring-line sm:p-5">
+            @if ($source === \App\Core\Contracts\FacilityLinks::SOURCE_HELPDESK)
+                <x-banner tone="info" icon="info" title="Diarahkan dari helpdesk">
+                    Peminjaman ruang ditangani lewat formulir ini, jadi tidak dibuat tiket helpdesk ganda.
+                </x-banner>
+            @endif
             @if ($conflict)
                 <x-banner tone="bad" icon="circle-alert" title="Waktu yang dipilih bentrok">
                     {{ $conflict }} Pilih jam lain atau ruang lain.

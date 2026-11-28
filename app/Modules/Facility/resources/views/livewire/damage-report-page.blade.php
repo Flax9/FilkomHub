@@ -10,6 +10,11 @@
 
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <form wire:submit="submit" novalidate class="min-w-0 space-y-4 rounded-card bg-white p-4 ring-1 ring-line sm:p-5">
+            @if ($source === \App\Core\Contracts\FacilityLinks::SOURCE_HELPDESK)
+                <x-banner tone="info" icon="info" title="Diarahkan dari helpdesk">
+                    Kerusakan fasilitas ditangani lewat formulir ini, jadi tidak dibuat tiket helpdesk ganda.
+                </x-banner>
+            @endif
             <x-facility::field id="roomCode" label="Ruang" :error="$errors->first('roomCode')" required>
                 <select id="roomCode" wire:model="roomCode" class="{{ $ctl }}" aria-required="true" {{ $aria('roomCode') }}>
                     <option value="">Pilih ruang</option>

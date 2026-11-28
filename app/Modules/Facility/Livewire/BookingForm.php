@@ -29,6 +29,10 @@ class BookingForm extends Component
     #[Url(as: 'ruang')]
     public string $roomCode = '';
 
+    /** Asal tautan, mis. "helpdesk" dari Portal (FAC-F-20): menampilkan banner penjelasan. */
+    #[Url(as: 'asal')]
+    public string $source = '';
+
     #[Url]
     public string $date = '';
 
@@ -56,7 +60,7 @@ class BookingForm extends Component
     public function mount(): void
     {
         if ($this->roomCode === '') {
-            $this->redirectRoute('facility.rooms.index', navigate: true);
+            $this->redirectRoute('facility.rooms.index', array_filter(['asal' => $this->source]), navigate: true);
 
             return;
         }

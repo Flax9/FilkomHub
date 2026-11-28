@@ -27,6 +27,10 @@ class DamageReportPage extends Component
     #[Url(as: 'ruang')]
     public string $roomCode = '';
 
+    /** Asal tautan, mis. "helpdesk" dari Portal (FAC-F-20): menampilkan banner penjelasan. */
+    #[Url(as: 'asal')]
+    public string $source = '';
+
     /** Laporan yang disorot (tautan notifikasi): ?laporan=<id> */
     #[Url(as: 'laporan')]
     public string $highlight = '';
