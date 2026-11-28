@@ -33,7 +33,7 @@ Status per 28 November 2026, setelah commit I4.
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | Belum dijalankan (UI-FAC-01 s.d. 27) |
 | I2 booking inti | 40 tes, lulus (3 tes ditambah di I3 untuk KD-01) | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
 | I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | Belum dijalankan (UI-FAC-44 s.d. 55) |
-| I4 kelola ruang dan hak akses | 18 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
+| I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
 | **Total** | **140 tes, 431 assertion, lulus** | | **0 dari 65 skenario, 0 dari 2 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -156,6 +156,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cara | Tes per berkas lalu seluruh suite di container; Pint; uji asap lewat nginx: Sari membuka Kelola ruang, Rani membuka halaman yang sama, lalu baris audit diperiksa langsung di PostgreSQL |
 | Hasil | RoomManagementService 10/10, RoomManagement 8/8. Seluruh suite **140 lulus (431 assertion)**. Sari mendapat 200 dengan tombol Tambah ruang, Nonaktifkan, Aktifkan; Rani mendapat 403 dan tercatat `access.denied` dengan `object_id` `facility.manage.index`, peran, dan path |
 | Catatan | Tes menemukan **DEF-02** (lantai salah untuk kode huruf kecil) sebelum commit; sudah diperbaiki. FAC-AC-11.5 (TLS dan enkripsi data) diukur di Langkah 4 |
+
+### T-LOG-11 · 28 Nov 2026 · Pengecekan manual I4 oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I4 kelola ruang dan aturan, pencatatan akses ditolak |
+| Cara | Daftar pengecekan I4 bagian A (persiapan), B (tes otomatis), C (database) |
+| Hasil | **A1–A5, B1–B4, C1–C2 lulus semua.** Build aset dari host, data bersih lewat `migrate:fresh --seed`, 8 route Facility termasuk `facility/kelola-ruang`; RoomManagementService 10/10, RoomManagement 8/8, seluruh suite 140 lulus, Pint lulus; 7 ruang dengan unit dan status nonaktif C1.2 sesuai, belum ada catatan `access.denied` pada data bersih |
+| Catatan | Bagian D (UI-FAC-56 s.d. 65) dan DB-FAC-02 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
 ## Temuan selama pengujian
 
