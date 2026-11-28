@@ -34,7 +34,7 @@ Status per 28 November 2026, setelah commit I5a.
 | I2 booking inti | 40 tes, lulus (3 tes ditambah di I3 untuk KD-01) | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
 | I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | Belum dijalankan (UI-FAC-44 s.d. 55) |
 | I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
-| I5a pengingat 1 jam | 6 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
+| I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
 | **Total** | **146 tes, 446 assertion, lulus** | | **0 dari 67 skenario, 0 dari 3 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -178,6 +178,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cara | Tes berkas lalu seluruh suite di container; migrasi di database development; `schedule:list`; uji ujung-ke-ujung di lingkungan development: booking sementara mulai 30 menit lagi, jalankan `facility:send-reminders`, tunggu worker antrean memproses, periksa `portal.notifications`, lalu hapus data uji |
 | Hasil | BookingReminder 6/6; seluruh suite **146 lulus (446 assertion)**. Jadwal `facility:send-reminders` tiap menit terdaftar. Uji ujung-ke-ujung: "1 pengingat dikirim", notifikasi Info tersimpan lewat worker Redis dengan kunci `facility:booking-reminder:<id>:<waktu mulai>`, dan `reminder_sent_at` terisi |
 | Catatan | Ditemukan TMN-05 (zona waktu database UTC); perintah SQL di buku uji disesuaikan |
+
+### T-LOG-13 · 28 Nov 2026 · Pengecekan manual I5a oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I5a pengingat 1 jam sebelum booking dimulai |
+| Cara | Daftar pengecekan I5a bagian A (persiapan), B (tes otomatis), C (database) |
+| Hasil | **A1–A4, B1–B3, C1–C2 lulus semua.** Migrasi `reminder_sent_at` terpasang, jadwal `facility:send-reminders` tiap menit terdaftar; BookingReminder 6/6, seluruh suite 146 lulus, Pint lulus; kolom dan indeks pengingat ada di `facility.bookings`; perintah pengingat berjalan tanpa error |
+| Catatan | Bagian D (UI-FAC-66, 67) dan DB-FAC-03 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
 ## Temuan selama pengujian
 
