@@ -123,6 +123,18 @@ class RoomAvailabilityService
         return $cells;
     }
 
+    /**
+     * Ruang kosong sampai menit ke berapa: awal kegiatan berikutnya atau jam tutup.
+     * Pakai hanya bila ruang tersedia pada $fromMinutes.
+     */
+    public function freeUntil(Room $room, CarbonImmutable $date, int $fromMinutes): int
+    {
+        $starts = array_map(fn (array $s) => $s['start'], $this->segments($room, $date));
+        $later = array_filter($starts, fn (int $start) => $start > $fromMinutes);
+
+        return $later === [] ? 1440 : min($later);
+    }
+
     private function rangeLabel(CarbonImmutable $start, CarbonImmutable $end): string
     {
         return $start->format('H.i').'–'.$end->format('H.i');

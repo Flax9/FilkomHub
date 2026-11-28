@@ -76,8 +76,8 @@
             </div>
         </div>
 
-        <x-facility::dayline :segments="$segments" :code="$room->code" />
-        <x-facility::dayline-legend :with-pick="false" class="mt-2" />
+        <x-dayline :segments="$segments" :code="$room->code" />
+        <x-dayline-legend :with-pick="false" class="mt-2" />
 
         @if ($grid === [])
             <x-empty-state icon="clock" title="Tidak ada jam operasional" class="mt-4" />

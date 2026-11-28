@@ -1,0 +1,40 @@
+# Catatan tertunda (branch FAC)
+
+Aturan kerja (ketua dev, 28 November 2026): semua pekerjaan dilakukan di branch `FAC`, tanpa branch baru. Perubahan yang berisiko konflik dengan pekerjaan rekan POR dan ADV di branch mereka **ditunda** dan dicatat di sini, lalu dikerjakan setelah branch rekan digabung.
+
+Status: `Tertunda` → `Siap dikerjakan` (setelah branch rekan masuk) → `Selesai` (tulis commit-nya).
+
+## A. Pekerjaan yang ditunda
+
+| ID | Dicatat | Pekerjaan | Alasan ditunda | File yang akan disentuh | Pemilik | Status |
+|---|---|---|---|---|---|---|
+| T-01 | 2026-11-28 | Isi kotak "kegiatan terdekat" di panel kiri halaman masuk: Portal mengimplementasikan `App\Core\Contracts\UpcomingEventProvider` dari kalender kegiatan, lalu mendaftarkan binding-nya di `PortalServiceProvider` | File modul Portal sedang dikerjakan rekan POR; kalender belum ada | `app/Modules/Portal/PortalServiceProvider.php`, service kalender Portal | Rekan POR | Tertunda |
+| T-02 | 2026-11-28 | Tautan "Panduan alur" di halaman masuk (ada di prototipe) diarahkan ke user manual | User manual (deliverable 9) belum dibuat | `resources/views/auth/login.blade.php` | FAC | Tertunda |
+| T-03 | 2026-11-28 | Perbarui README dan CONTRIBUTING: aturan branch diganti menjadi "kerja di branch modul masing-masing, tanpa branch tambahan" (develop dan feature/* tidak dipakai) | README dan CONTRIBUTING adalah berkas bersama yang mungkin juga diubah rekan | `README.md`, `CONTRIBUTING.md` | Ketua dev | Tertunda |
+| T-04 | 2026-11-28 | Hapus branch lokal `develop`, `feature/fac`, `feature/adv`, `feature/por` yang dibuat saat fondasi (belum pernah di-push, isinya sama dengan `main`) | Menunggu konfirmasi ketua dev | (git lokal) | Ketua dev | Tertunda |
+
+## B. Perubahan bersama yang sudah ada di FAC (dikomunikasikan saat merge)
+
+Perubahan ini terlanjur masuk sebelum aturan di atas berlaku. Semuanya **aditif**, jadi konflik yang mungkin muncul umumnya hanya berupa "dua orang menambah baris di tempat yang sama"; penyelesaiannya adalah mempertahankan keduanya.
+
+| File | Isi perubahan FAC | Kemungkinan bentrok dengan | Cara menyelesaikan bila konflik |
+|---|---|---|---|
+| `app/Modules/Portal/routes/web.php` | Route beranda Portal memakai `Role::ALL` (agar peran baru tidak kena 403) | POR | Pertahankan `role:'.implode(',', Role::ALL)` dan route baru milik POR |
+| `app/Modules/Portal/Services/NotificationService.php`, `Models/Notification.php` | Simpan `level` dan `idempotency_key` dengan `createOrFirst` | POR | Pertahankan logika idempoten; tambahkan perubahan POR di sekitarnya |
+| `app/Modules/Portal/Database/Migrations/2026_11_28_100001_...` | Migrasi baru: kolom `level`, `idempotency_key` (unique) | POR (bila menambah kolom yang sama) | Pakai salah satu migrasi; jangan dobel kolom |
+| `app/Modules/Portal/resources/views/livewire/dashboard.blade.php` | Tag "Penting" pada notifikasi | POR (beranda akan diganti) | Boleh diganti total oleh POR; cukup pertahankan tampilan tingkat Penting |
+| `app/Core/Contracts/Events/NotificationRequested.php` | Parameter opsional `level`, `idempotency_key` | POR, ADV | Pemanggilan lama tetap berlaku; jangan hapus parameter baru |
+| `app/Core/Models/Role.php`, `config/filkomhub.php` | 4 peran baru dan daftar unit | POR, ADV (bila menambah peran) | Gabungkan kedua daftar |
+| `database/seeders/UserSeeder.php`, `database/factories/UserFactory.php` | 9 akun demo, kolom `unit` | POR, ADV | Gabungkan daftar akun |
+| `resources/views/components/icon.blade.php` | Ikon tambahan | Siapa pun | Gabungkan daftar ikon |
+| `resources/views/components/page-header.blade.php`, `banner.blade.php`, `sulur-pojok.blade.php`, `dayline*.blade.php` | Prop `back`, slot `heading`; komponen baru (garis waktu dipindah dari Facility ke komponen bersama) | Rendah | Pertahankan prop baru |
+| `app/Core/Contracts/RoomSnapshotProvider.php`, `UpcomingEventProvider.php`, `Data/RoomSnapshot.php`, `Data/UpcomingEvent.php`, `SsoUnavailable.php` | Kontrak baru (file baru) | Tidak ada | – |
+| `resources/views/auth/login.blade.php`, `app/Core/Http/Controllers/AuthController.php`, `app/Core/Services/DummySsoProvider.php`, `routes/web.php` | Halaman masuk sesuai prototipe, simulasi SSO down, panel "Hari ini di FILKOM" | Rendah | Pertahankan versi FAC |
+| `docker-compose.yml`, `docker/php/entrypoint.sh` | Service `scheduler`, `storage:link` | Rendah | Pertahankan keduanya |
+
+## C. Urutan merge yang disarankan
+
+1. Rekan POR dan ADV memastikan branch mereka berbasis `origin/main` commit `4a36cd0` (fondasi baru), bukan `1adef48`.
+2. Gabungkan `FAC` ke `main` lebih dulu karena berisi perubahan bersama (bagian B).
+3. Rekan menarik `main` ke branch mereka (`git pull origin main`), selesaikan konflik memakai tabel B, lalu lanjut.
+4. Kerjakan item bagian A yang statusnya berubah menjadi `Siap dikerjakan`.

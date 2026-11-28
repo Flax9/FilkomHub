@@ -88,7 +88,7 @@
         <div class="min-w-0">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <p class="text-sm font-semibold text-ink">{{ $rows->count() }} ruang sesuai filter</p>
-                <x-facility::dayline-legend />
+                <x-dayline-legend />
             </div>
 
             <div wire:loading.delay class="mb-3 h-1 w-full skeleton" aria-hidden="true"></div>
@@ -123,7 +123,7 @@
                             </div>
 
                             @if ($slot)
-                                <x-facility::dayline :segments="$segments" :code="$room->code"
+                                <x-dayline :segments="$segments" :code="$room->code"
                                                      :pick-start="$slot->startMinutes" :pick-end="$slot->endMinutes" />
                             @endif
 

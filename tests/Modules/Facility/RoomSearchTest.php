@@ -99,6 +99,18 @@ class RoomSearchTest extends TestCase
             ->assertSee('Praktikum Algoritma');
     }
 
+    public function test_halaman_masuk_menampilkan_ruang_kosong_hari_ini(): void
+    {
+        $this->travelTo(CarbonImmutable::parse(self::MONDAY.' 08:00')); // F2.3 kosong sampai kuliah 10.00
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Hari ini di FILKOM, Senin, 30 November 2026')
+            ->assertSee('Kosong sekarang sampai 10.00')
+            ->assertSee('dari 6 ruang yang bisa dibooking')
+            ->assertSee('Belum ada kegiatan terjadwal');
+    }
+
     public function test_sinkron_jadwal_kuliah_menyalin_dari_sistem_akademik(): void
     {
         ClassSchedule::query()->delete();

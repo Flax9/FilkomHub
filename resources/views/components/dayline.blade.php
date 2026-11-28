@@ -1,11 +1,13 @@
 {{--
-    Garis waktu pemakaian ruang (prototipe revisi 3). Sumbu tetap 07.00–22.00 agar antar-ruang
-    bisa dibandingkan. Segmen dari RoomAvailabilityService::segments(); pick = jam pilihan pengguna.
+    Garis waktu pemakaian ruang (prototipe revisi 3), komponen bersama: dipakai halaman masuk dan
+    modul Facility. Sumbu tetap 07.00–22.00 agar antar-ruang bisa dibandingkan.
+    segments: list of ['start' => menit, 'end' => menit, 'kind' => tutup|kuliah|booking|rawat, 'label' => teks]
+    pickStart/pickEnd: jam pilihan pengguna (menit), opsional.
 --}}
 @props(['segments', 'code', 'pickStart' => null, 'pickEnd' => null])
 
 @php
-    $fmt = fn (int $m) => \App\Modules\Facility\Services\TimeSlot::format($m);
+    $fmt = fn (int $m) => sprintf('%02d.%02d', intdiv($m, 60), $m % 60);
 
     $axisStart = 420;  // 07.00
     $axisEnd = 1320;   // 22.00

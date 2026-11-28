@@ -137,6 +137,19 @@ class RoomAvailabilityServiceTest extends TestCase
         $this->assertTrue($grid[0]['availability']->isAvailable());
     }
 
+    public function test_kosong_sampai_kegiatan_berikutnya_atau_jam_tutup(): void
+    {
+        $room = $this->room(
+            classes: [$this->classSchedule(1, '10:00', '12:30')],
+            bookings: [$this->booking(1, '15:00', '17:00', Booking::STATUS_DISETUJUI)],
+        );
+        $monday = CarbonImmutable::parse(self::MONDAY);
+
+        $this->assertSame(600, $this->service->freeUntil($room, $monday, 8 * 60));   // sampai kuliah 10.00
+        $this->assertSame(900, $this->service->freeUntil($room, $monday, 13 * 60));  // sampai booking 15.00
+        $this->assertSame(1260, $this->service->freeUntil($room, $monday, 18 * 60)); // sampai tutup 21.00
+    }
+
     public function test_rentang_waktu_terbalik_ditolak(): void
     {
         $this->expectException(InvalidArgumentException::class);

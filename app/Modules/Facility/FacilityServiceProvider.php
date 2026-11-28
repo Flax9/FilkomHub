@@ -3,11 +3,13 @@
 namespace App\Modules\Facility;
 
 use App\Core\Contracts\AcademicSystem;
+use App\Core\Contracts\RoomSnapshotProvider;
 use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
 use App\Modules\Facility\Console\SyncClassSchedules;
 use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomSearch;
+use App\Modules\Facility\Services\RoomSnapshotService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,9 @@ class FacilityServiceProvider extends ServiceProvider
     {
         // Ganti dengan adapter API akademik asli bila sudah tersedia.
         $this->app->singleton(AcademicSystem::class, AkademikDummyAdapter::class);
+
+        // Panel "Hari ini di FILKOM" di halaman masuk.
+        $this->app->bind(RoomSnapshotProvider::class, RoomSnapshotService::class);
     }
 
     public function boot(): void
