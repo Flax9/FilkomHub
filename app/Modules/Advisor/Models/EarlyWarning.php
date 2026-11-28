@@ -47,7 +47,10 @@ class EarlyWarning extends Model
         return self::LABELS[$this->type] ?? $this->type;
     }
 
-    /** Data dasar dalam satu kalimat (ADV-AC-11.4), dipakai banner dan notifikasi. */
+    /**
+     * Data dasar dalam satu kalimat (ADV-AC-11.4), dipakai banner dan notifikasi.
+     * Pola seragam: "<besaran>: <nilai> (ambang <operator> <nilai>); <data pendukung>."
+     */
     public function basis(): string
     {
         return self::describe($this->type, $this->details ?? []);
@@ -59,11 +62,11 @@ class EarlyWarning extends Model
         $num = fn ($n) => number_format((float) $n, 2, ',', '.');
 
         return match ($type) {
-            EarlyWarningRules::IP_RENDAH => "IP semester {$d['semester']} {$num($d['ip'])}, di bawah ambang {$num($d['ambang'])}.",
-            EarlyWarningRules::SKS_TERTINGGAL => "{$d['sks_lulus']} dari target {$d['target']} SKS setelah {$d['semester_selesai']} semester "
-                ."({$d['target_per_semester']} SKS/semester), tertinggal {$d['tertinggal']} SKS; ambang ≥ {$d['ambang']} SKS.",
-            EarlyWarningRules::MASA_STUDI => "Semester {$d['semester_berjalan']} dari maksimal {$d['maks_semester']}, sisa {$d['sisa']} semester "
-                ."(ambang ≤ {$d['ambang']}); SKS lulus {$d['sks_lulus']} dari {$d['sks_minimal']}.",
+            EarlyWarningRules::IP_RENDAH => "IP semester ke-{$d['semester']}: {$num($d['ip'])} (ambang < {$num($d['ambang'])}).",
+            EarlyWarningRules::SKS_TERTINGGAL => "SKS tertinggal: {$d['tertinggal']} SKS (ambang ≥ {$d['ambang']} SKS); "
+                ."lulus {$d['sks_lulus']} dari target {$d['target']} SKS setelah {$d['semester_selesai']} semester × {$d['target_per_semester']} SKS.",
+            EarlyWarningRules::MASA_STUDI => "Sisa masa studi: {$d['sisa']} semester (ambang ≤ {$d['ambang']} semester); "
+                ."semester ke-{$d['semester_berjalan']} dari maksimal {$d['maks_semester']}, SKS lulus {$d['sks_lulus']} dari {$d['sks_minimal']}.",
             default => '',
         };
     }

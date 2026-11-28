@@ -103,7 +103,7 @@ class EarlyWarningTest extends TestCase
         $this->actingAs($student)->get('/advisor')->assertOk()
             ->assertSee('Early warning akademik')
             ->assertSee('IP semester rendah')
-            ->assertSee('IP semester 4 1,00, di bawah ambang 2,00.');
+            ->assertSee('IP semester ke-4: 1,00 (ambang &lt; 2,00).', false);
     }
 
     public function test_ac_11_1_data_rani_memicu_sks_tertinggal_saja(): void
@@ -285,13 +285,42 @@ class EarlyWarningTest extends TestCase
 
         $html = $this->actingAs($rani)->get('/advisor')->assertOk()
             ->assertSee('SKS tertinggal dari rencana kurikulum')
-            ->assertSee('125 dari target 144 SKS setelah 8 semester (18 SKS/semester), tertinggal 19 SKS; ambang ≥ 12 SKS.')
+            ->assertSee('SKS tertinggal: 19 SKS (ambang ≥ 12 SKS); lulus 125 dari target 144 SKS setelah 8 semester × 18 SKS.')
             ->assertSee('Data dasar: sinkron sistem akademik')
             ->assertSee("Hubungi Dosen PA ({$this->lecturer->name})")
             ->assertSee('Susun rencana studi')
             ->getContent();
 
         $this->assertStringContainsString('href="mailto:'.e($this->lecturer->email).'?subject=Early%20warning%20akademik%20-%20NIM%20225150200111001&amp;body=', $html);
+    }
+
+    /** Pola seragam "<besaran>: <nilai> (ambang <op> <nilai>); <data pendukung>." */
+    public function test_ac_11_4_kalimat_data_dasar_seragam_untuk_ketiga_jenis(): void
+    {
+        $this->assertSame('IP semester ke-12: 1,00 (ambang < 2,00).',
+            EarlyWarning::describe(R::IP_RENDAH, ['semester' => 12, 'ip' => 1.0, 'ambang' => 2.0]));
+
+        $this->assertSame('SKS tertinggal: 19 SKS (ambang ≥ 12 SKS); lulus 125 dari target 144 SKS setelah 8 semester × 18 SKS.',
+            EarlyWarning::describe(R::SKS_TERTINGGAL, ['sks_lulus' => 125, 'target' => 144, 'semester_selesai' => 8, 'target_per_semester' => 18, 'tertinggal' => 19, 'ambang' => 12]));
+
+        $this->assertSame('Sisa masa studi: 1 semester (ambang ≤ 2 semester); semester ke-13 dari maksimal 14, SKS lulus 140 dari 144.',
+            EarlyWarning::describe(R::MASA_STUDI, ['semester_berjalan' => 13, 'maks_semester' => 14, 'sisa' => 1, 'ambang' => 2, 'sks_lulus' => 140, 'sks_minimal' => 144]));
+    }
+
+    /** Banner tampil saat halaman dimuat: region berlabel, bukan alert (pesan dinamis). */
+    public function test_ac_11_4_banner_berupa_region_berlabel_bukan_alert(): void
+    {
+        $student = $this->student();
+        $this->lowIpData();
+        $this->sync($student);
+
+        foreach ([[$student, '/advisor'], [$this->lecturer, "/advisor/bimbingan/{$student->id}"]] as [$user, $url]) {
+            $html = $this->actingAs($user)->get($url)->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('/<section role="region" aria-labelledby="ew-title"[^>]*>/', $html);
+            $this->assertMatchesRegularExpression('/<h2 id="ew-title"[^>]*>Early warning akademik<\/h2>/', $html);
+            $this->assertDoesNotMatchRegularExpression('/<section role="alert" aria-labelledby="ew-title"/', $html);
+        }
     }
 
     public function test_ac_11_4_tanpa_dosen_pa_tampil_teks_cadangan(): void
@@ -338,7 +367,7 @@ class EarlyWarningTest extends TestCase
 
         $this->actingAs($this->lecturer)->get("/advisor/bimbingan/{$student->id}")->assertOk()
             ->assertSee('Early warning akademik')
-            ->assertSee('IP semester 4 1,00, di bawah ambang 2,00.')
+            ->assertSee('IP semester ke-4: 1,00 (ambang &lt; 2,00).', false)
             ->assertSee('Mahasiswa dan Anda menerima notifikasi penting untuk peringatan ini.');
 
         $other = $this->userWithRole(Role::DOSEN);

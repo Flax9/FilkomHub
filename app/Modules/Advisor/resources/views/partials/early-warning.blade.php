@@ -8,7 +8,8 @@
     menggantinya dengan eskalasi ke Dosen PA dengan persetujuan eksplisit (ADV-F-07).
 --}}
 @if ($warnings->isNotEmpty())
-    <section role="alert" aria-labelledby="ew-title" class="mb-4 rounded-card bg-bad-bg px-4 py-4 text-bad-fg ring-1 ring-bad-line">
+    {{-- role="region", bukan "alert": banner tampil saat halaman dimuat, bukan pesan dinamis. --}}
+    <section role="region" aria-labelledby="ew-title" class="mb-4 rounded-card bg-bad-bg px-4 py-4 text-bad-fg ring-1 ring-bad-line">
         <div class="flex items-start gap-3">
             <x-icon name="circle-alert" class="mt-0.5 h-5 w-5 shrink-0" />
             <div class="min-w-0 flex-1">
