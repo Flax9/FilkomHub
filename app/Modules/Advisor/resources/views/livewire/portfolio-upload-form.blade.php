@@ -2,10 +2,14 @@
     Modal "Unggah dokumen portofolio" (prototipe ADV.upload). Aksesibilitas (WCAG 2.4.3, 2.1.2):
     fokus pindah ke field pertama saat dibuka dan tertahan di modal (x-trap), Esc menutup,
     lalu fokus kembali ke tombol "Unggah dokumen". Konten lain dibuat inert selama modal terbuka.
+
+    Overlay di-teleport ke <body> (DEF-ADV-011): di dalam layout, modal berada dalam stacking
+    context `relative z-[1]` sehingga z-[70] kalah dari bottom navigation (z-40) di 360 px.
+    @teleport Livewire menjaga wire:model/wire:submit dan scope Alpine (open, hide) tetap jalan.
 --}}
 <div x-data="{
         open: false,
-        show() { this.open = true; this.$nextTick(() => this.$refs.first.focus()); },
+        show() { this.open = true; this.$nextTick(() => document.getElementById('pf-title')?.focus()); },
         hide(cancel = true) {
             if (! this.open) return;
             this.open = false;
@@ -19,6 +23,7 @@
 
     @php($input = 'w-full rounded-ctl border border-line bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/30')
 
+    @teleport('body')
     <div x-show="open" x-cloak x-transition.opacity
          class="fixed inset-0 z-[70] flex items-end justify-center bg-brand-900/50 p-0 sm:items-center sm:p-4"
          x-on:click.self="hide()">
@@ -35,7 +40,7 @@
                 <div class="space-y-3 px-5 py-4">
                     <div>
                         <label for="pf-title" class="text-sm font-semibold text-ink">Nama kegiatan atau sertifikat</label>
-                        <input id="pf-title" x-ref="first" type="text" wire:model="title" maxlength="200" class="{{ $input }} mt-1"
+                        <input id="pf-title" type="text" wire:model="title" maxlength="200" class="{{ $input }} mt-1"
                                @error('title') aria-invalid="true" aria-describedby="pf-title-error" @enderror>
                         @error('title') <p id="pf-title-error" role="alert" class="mt-1 text-sm text-bad-fg">{{ $message }}</p> @enderror
                     </div>
@@ -104,4 +109,5 @@
             </form>
         </div>
     </div>
+    @endteleport
 </div>

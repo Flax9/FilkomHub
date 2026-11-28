@@ -402,6 +402,22 @@ class PortfolioTest extends TestCase
             ->assertSee('x-on:keydown.escape.window="hide()"', false);
     }
 
+    /**
+     * DEF-ADV-011: overlay modal harus di-teleport ke <body> agar tidak terjebak di stacking
+     * context layout (z-[1]) di bawah bottom navigation. Posisi visual diuji di peramban.
+     */
+    public function test_def_adv_011_modal_unggah_di_teleport_ke_body(): void
+    {
+        $html = $this->actingAs($this->student)->get('/advisor')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<template x-teleport="body">\s*<div x-show="open"[^>]*>\s*<div role="dialog"/',
+            $html,
+        );
+        // Tombol pemicu tetap di luar teleport (fokus dikembalikan ke sini).
+        $this->assertMatchesRegularExpression('/x-ref="trigger"[^>]*>\s*Unggah dokumen\s*<\/button>(\s|<!--.*?-->)*<template x-teleport="body">/s', $html);
+    }
+
     public function test_dasbor_memuat_ulang_setelah_unggah_dari_modal(): void
     {
         Livewire::actingAs($this->student)->test(Dashboard::class)
