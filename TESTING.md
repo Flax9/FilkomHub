@@ -1,0 +1,158 @@
+# Log testing FilkomHub
+
+Catatan kronologis semua pengujian yang sudah dijalankan: apa yang diuji, caranya, hasilnya, dan kapan. File ini menjadi bahan utama deliverable Phase 2 nomor 5 (*Testing Report*). Entri baru ditambahkan di bagian bawah **Log pengujian**; entri lama tidak diubah.
+
+Dokumen terkait:
+
+| Dokumen | Isi |
+|---|---|
+| [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
+| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 43 skenario uji antarmuka (UI-FAC-01 s.d. 43) beserta kolom hasil |
+| [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-06), termasuk temuan lingkungan |
+
+## Lingkungan uji
+
+| Komponen | Versi / keterangan |
+|---|---|
+| Aplikasi | Laravel 12.74, Livewire 3.8, Tailwind CSS 3.4 |
+| Runtime tes | PHP 8.3 di container `app` (Docker Compose); PHP 8.2 di host hanya untuk tes tanpa database |
+| Basis data | PostgreSQL 16 (database `filkomhub` untuk aplikasi, `filkomhub_test` untuk tes), Redis 7 |
+| Kerangka uji | PHPUnit 11.5, Livewire testing, `RefreshDatabase` (PostgreSQL sungguhan, bukan SQLite) |
+| Host | Windows 11, Docker Desktop (WSL2); aset dibangun dari host dengan `npm run build` (lihat T-06) |
+| Branch | `FAC` |
+
+## Ringkasan status
+
+Status per 28 November 2026, commit `486d472`.
+
+| Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
+|---|---|---|---|
+| Fondasi (Core, Portal, Advisor) | 30 tes, lulus | – | – |
+| Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Belum dijalankan |
+| I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | Belum dijalankan (UI-FAC-01 s.d. 27) |
+| I2 booking inti | 37 tes, lulus | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
+| **Total** | **100 tes, 271 assertion, lulus** | | **0 dari 43 skenario** |
+
+## Inventaris tes otomatis
+
+Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai tes yang butuh PostgreSQL.
+
+| Berkas tes | Jumlah | DB | Yang diuji | Rujukan |
+|---|---|---|---|---|
+| `tests/Core/ModuleBoundaryTest.php` | 6 | Tidak | Modul tidak saling `use`; model memakai schema modulnya sendiri | PLT-CON-01, FAC-NF-12 |
+| `tests/Core/SsoLoginTest.php` | 7 | Ya | Tamu diarahkan ke login, SSO dummy, akun tak dikenal ditolak, logout, simulasi SSO down | FAC-AC-11.1, 11.2, 11.4 |
+| `tests/Modules/Portal/PortalRouteTest.php` | 8 | Ya | Beranda Portal terbuka untuk 8 peran | FAC-AC-11.2 |
+| `tests/Modules/Portal/NotificationRequestedTest.php` | 4 | Ya | Event notifikasi tersimpan, idempoten, tampil di beranda; eskalasi ADV jadi tiket | FAC-AC-03.1, 03.3; FAC-NF-11 |
+| `tests/Modules/Advisor/AdvisorRouteTest.php` | 5 | Ya | Akses dasbor Advisor per peran, eskalasi uji | – |
+| `tests/Modules/Facility/FacilityRouteTest.php` | 9 | Ya | Akses halaman Ruang untuk 7 peran Facility, 403 untuk admin portal, adapter akademik | FAC-AC-11.3 |
+| `tests/Modules/Facility/RoomAvailabilityServiceTest.php` | 14 | Tidak | Status Tersedia/Terpakai/Tidak tersedia beserta penyebab, garis waktu, grid per jam, "kosong sampai" | FAC-AC-01.1, 01.4 |
+| `tests/Modules/Facility/RoomSearchTest.php` | 10 | Ya | Pencarian dan filter, saran saat kosong, detail ruang, sinkron jadwal kuliah, panel halaman masuk, exclusion constraint | FAC-AC-01.1–01.5, FAC-F-05, FAC-NF-07 |
+| `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
+| `tests/Modules/Facility/BookingServiceTest.php` | 16 | Ya | Status awal, bentrok (kuliah, booking, perawatan, nonaktif), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
+| `tests/Modules/Facility/BookingFlowTest.php` | 13 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal, Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
+
+## Log pengujian
+
+### T-LOG-01 · 28 Nov 2026 · Fondasi (commit `4a36cd0`)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Struktur fondasi: route, SSO dummy, batas modul, tampilan layout |
+| Cara | `php vendor/bin/phpunit --filter ModuleBoundary` di host; render halaman lewat HTTP kernel tanpa database |
+| Hasil | Batas modul 6/6 lulus. Halaman masuk 200; tamu diarahkan ke `/login`; tiga dasbor modul tampil dengan data tiruan; peran yang salah mendapat 403 |
+| Catatan | Docker Desktop di laptop belum bisa start, jadi tes yang butuh PostgreSQL **belum dijalankan** pada tahap ini |
+
+### T-LOG-02 · 28 Nov 2026 · Langkah 0 dan I1 (commit `874c3a7`, `68d6471`)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Peran dan unit baru, event idempoten, katalog dan pencarian ruang (SCR-12, SCR-13) |
+| Cara | Unit test di host; render layar Cari ruang dan Detail ruang dengan data tiruan |
+| Hasil | 13 unit test ketersediaan lulus; 19 tes tanpa DB lulus; kedua layar menampilkan status, penyebab, garis waktu, papan kode ruang, dan aturan |
+| Catatan | Tes fitur I1 (pencarian, sinkron, exclusion constraint) ditulis tetapi belum dijalankan karena PostgreSQL belum tersedia |
+
+### T-LOG-03 · 28 Nov 2026 · Halaman masuk (commit `42978c7`, `3501afa`)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Halaman masuk sesuai prototipe revisi 3, simulasi SSO down, panel "Hari ini di FILKOM" |
+| Cara | Render `/login` lewat HTTP kernel dalam tiga kondisi: ada data, tidak ada ruang kosong, penyedia data gagal |
+| Hasil | Ketiganya tampil benar dengan satu `h1`; saat data gagal dimuat, halaman tetap bisa dipakai untuk masuk |
+
+### T-LOG-04 · 28 Nov 2026 · Eksekusi pertama seluruh suite di PostgreSQL (commit `3501afa`)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Fondasi, Langkah 0, I1, halaman masuk |
+| Cara | `docker compose exec app php artisan test` setelah Docker Desktop hidup |
+| Hasil | **63 lulus (163 assertion)**, 0 gagal. Pertama kalinya tes database (pencarian, sinkron jadwal, halaman masuk, event idempoten, exclusion constraint) terbukti lulus |
+
+### T-LOG-05 · 28 Nov 2026 · I2 booking inti (commit `d3f1125`)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Formulir booking, hasil, Booking saya; aturan ruang, bentrok, status awal, ubah, batal, notifikasi, audit |
+| Cara | Tes per berkas lalu seluruh suite di container; Pint; uji asap lewat nginx (`curl`): masuk SSO dummy sebagai Rani, lalu buka pencarian, formulir, Booking saya, dan detail ruang |
+| Hasil | BookingRuleChecker 8/8, BookingService 16/16, BookingFlow 13/13. Seluruh suite **100 lulus (271 assertion)**. Pint lulus. Keempat halaman 200 lewat nginx dengan tombol dan panel yang diharapkan |
+
+### T-LOG-06 · 28 Nov 2026 · Pengecekan manual I1 oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | Langkah 0 dan I1 |
+| Cara | Daftar pengecekan I1 bagian A (persiapan), B (tes otomatis), C (database dan perintah artisan) |
+| Hasil | **A1–A6, B1–B6, C1–C6 lulus semua.** Termasuk 11 tabel schema facility, kolom `level` dan `idempotency_key` di `portal.notifications`, unit kerja pengguna, constraint `bookings_no_overlap`, sinkron 12 slot jadwal kuliah, dan jadwal tiap jam terdaftar |
+| Catatan | Bagian D (uji antarmuka) belum dijalankan |
+
+### T-LOG-07 · 28 Nov 2026 · Pengecekan manual I2 oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I2 booking inti |
+| Cara | Daftar pengecekan I2 bagian A, B, dan C |
+| Hasil | **A1–A6, B1–B5, C1–C4 lulus semua.** Database menolak booking ganda (`bookings_no_overlap`); riwayat status, audit log, dan notifikasi Portal tercatat dengan kunci idempotensi unik |
+| Catatan | A4 dijalankan dari host (`npm run build`) karena build di container gagal (TMN-03). Bagian D belum dijalankan |
+
+## Temuan selama pengujian
+
+Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di `docs/fac/defect-log.md` (dibuat saat defect pertama ditemukan; sejauh ini belum ada).
+
+| ID | Tanggal | Temuan | Dampak | Penanganan | Status |
+|---|---|---|---|---|---|
+| TMN-01 | 28 Nov 2026 | Docker Desktop tidak bisa start (VM tidak muncul, RAM hampir penuh) | Tes database tertunda sampai T-LOG-04 | Ditangani di laptop ketua dev; Docker hidup sebelum I2 | Selesai |
+| TMN-02 | 28 Nov 2026 | Perintah C2–C4 di daftar pengecekan I1 ditulis dengan singkatan `...` sehingga tidak bisa disalin | Pengecekan C2 gagal dijalankan | Perintah lengkap diberikan; daftar berikutnya selalu memakai perintah utuh | Selesai |
+| TMN-03 | 28 Nov 2026 | `npm run build` di container gagal: *Cannot find module @rollup/rollup-linux-x64-musl*, karena `node_modules` dipakai bersama host Windows dan container Linux | A4 tidak bisa dijalankan di container | Build dari host; perbaikan permanen dicatat sebagai T-06 | Sementara |
+| TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 | Selesai, menunggu uji D |
+
+## Belum diuji
+
+| Jenis | Cakupan | Rencana |
+|---|---|---|
+| Uji antarmuka manual | 43 skenario di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
+| Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
+| Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
+| Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
+| UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
+| I3–I6 | Persetujuan, kelola ruang, fitur Should, perawatan | Mengikuti iterasi |
+
+## Templat entri baru
+
+```markdown
+### T-LOG-NN · <tanggal> · <cakupan> (commit `<hash>`)
+
+| Item | Isi |
+|---|---|
+| Penguji | |
+| Cakupan | |
+| Cara | |
+| Hasil | |
+| Catatan | |
+```
