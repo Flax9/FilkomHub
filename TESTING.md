@@ -36,7 +36,7 @@ Status per 28 November 2026, setelah commit I5c.
 | I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
 | I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
 | I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
-| I5c laporan kerusakan | 11 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
+| I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
 | **Total** | **163 tes, 516 assertion, lulus** | | **0 dari 82 skenario, 0 dari 5 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -221,6 +221,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cara | Tes berkas lalu seluruh suite di container; Pint; uji asap lewat nginx sebagai Agus (pemeliharaan) dan Rani (pelapor); pemeriksaan tautan `public/storage` di container |
 | Hasil | DamageReport 11/11; FacilityRoute disesuaikan (halaman awal pemeliharaan); seluruh suite **163 lulus (516 assertion)**. Agus diarahkan ke `/facility/pemeliharaan`; halaman Rani dari `?ruang=F2.3` terisi F2.3; `public/storage` tertaut ke `storage/app/public` |
 | Catatan | TMN-06: ekstensi GD tidak ada di image container; tes memakai berkas PNG asli tanpa GD |
+
+### T-LOG-17 · 29 Nov 2026 · Pengecekan manual I5c oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I5c laporan kerusakan dan antrean perbaikan |
+| Cara | Daftar pengecekan I5c bagian A (persiapan), B (tes otomatis), C (database) |
+| Hasil | **A1–A4, B1–B3, C1–C2 lulus semua** setelah dua temuan pada percobaan pertama diselesaikan. Build aset dari host; 11 route Facility termasuk `facility/kerusakan` dan `facility/pemeliharaan`; `public/storage` tertaut. DamageReport 11/11, seluruh suite 163 lulus, Pint lulus. Struktur `facility.damage_reports` sesuai dan jumlah awal laporan tercatat sebagai pembanding DB-FAC-05 |
+| Catatan | Percobaan pertama: B1 sekali gagal karena tes kemungkinan berjalan bersamaan (TMN-07); B3 gagal karena gaya kode dan byte NUL di `DamageReportTest.php` (TMN-08, diperbaiki di commit `c91a0da` dan `8fecafc`). Bagian D (UI-FAC-74 s.d. 82) dan DB-FAC-05 belum dijalankan |
 
 ## Temuan selama pengujian
 
