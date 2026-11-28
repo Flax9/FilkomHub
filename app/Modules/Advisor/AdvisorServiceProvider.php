@@ -2,9 +2,13 @@
 
 namespace App\Modules\Advisor;
 
+use App\Core\Contracts\AcademicRecords;
 use App\Core\Models\Role;
 use App\Core\Services\NavigationRegistry;
+use App\Modules\Advisor\Adapters\AkademikRecordsDummyAdapter;
+use App\Modules\Advisor\Console\SyncAcademicDataCommand;
 use App\Modules\Advisor\Livewire\Dashboard;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -15,8 +19,25 @@ use Livewire\Livewire;
  */
 class AdvisorServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/config/advisor.php', 'advisor');
+
+        // Ganti dengan adapter API akademik asli bila sudah tersedia (PLT-AS-02).
+        $this->app->singleton(AcademicRecords::class, AkademikRecordsDummyAdapter::class);
+    }
+
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([SyncAcademicDataCommand::class]);
+        }
+
+        // Sinkron data akademik minimal harian (ADV-NF-10).
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('advisor:sync-akademik')->dailyAt('02:00')->withoutOverlapping();
+        });
+
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'advisor');
 
