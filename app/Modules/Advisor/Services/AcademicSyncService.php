@@ -30,24 +30,41 @@ class AcademicSyncService
     /** @var array{diperiksa: int, dibuat: int, selesai: int} hasil early warning sinkron terakhir */
     private array $lastWarningOutcome = ['diperiksa' => 0, 'dibuat' => 0, 'selesai' => 0];
 
+    /** Profil yang sinkronnya berhasil pada panggilan terakhir syncCore(). */
+    private ?AcademicProfile $lastProfile = null;
+
     public function __construct(
         private readonly AcademicRecords $records,
         private readonly EarlyWarningService $earlyWarnings,
+        private readonly RiskPredictionService $riskPredictions,
     ) {}
 
     /**
-     * Sinkron satu mahasiswa, lalu periksa early warning bila sinkron berhasil (ADV-AC-11.1).
-     * Bila sistem akademik tidak tersedia, peringatan tidak dibuat maupun diselesaikan.
+     * Sinkron satu mahasiswa, lalu periksa early warning (ADV-AC-11.1) dan prediksi risiko Model A
+     * (C-3 T8) bila sinkron berhasil. Bila sistem akademik tidak tersedia, keduanya tidak diubah.
      */
     public function syncStudent(User $student): string
     {
+        $result = $this->syncCore($student);
+
+        if ($this->lastProfile !== null) {
+            $this->riskPredictions->predict([$this->lastProfile]);
+        }
+
+        return $result;
+    }
+
+    /** Salin data + early warning; tanpa prediksi risiko (dipanggil batch oleh syncAll). */
+    private function syncCore(User $student): string
+    {
         $this->lastWarningOutcome = ['diperiksa' => 0, 'dibuat' => 0, 'selesai' => 0];
+        $this->lastProfile = null;
 
         $result = $this->copyFromSource($student);
 
         if ($result === self::RESULT_SYNCED) {
-            $profile = AcademicProfile::query()->where('student_id', $student->id)->firstOrFail();
-            $this->lastWarningOutcome = $this->earlyWarnings->evaluate($profile);
+            $this->lastProfile = AcademicProfile::query()->where('student_id', $student->id)->firstOrFail();
+            $this->lastWarningOutcome = $this->earlyWarnings->evaluate($this->lastProfile);
         }
 
         return $result;
@@ -111,14 +128,23 @@ class AcademicSyncService
         $summary = [self::RESULT_SYNCED => 0, self::RESULT_NOT_FOUND => 0, self::RESULT_UNAVAILABLE => 0];
         $warnings = ['diperiksa' => 0, 'dibuat' => 0, 'selesai' => 0];
 
-        User::query()->where('role', Role::MAHASISWA)->each(function (User $student) use (&$summary, &$warnings) {
-            $summary[$this->syncStudent($student)]++;
+        $synced = [];
+
+        User::query()->where('role', Role::MAHASISWA)->each(function (User $student) use (&$summary, &$warnings, &$synced) {
+            $summary[$this->syncCore($student)]++;
             foreach ($this->lastWarningOutcome as $key => $count) {
                 $warnings[$key] += $count;
+            }
+            if ($this->lastProfile !== null) {
+                $synced[] = $this->lastProfile;
             }
         });
 
         $this->earlyWarnings->recordSummary($warnings, $summary);
+
+        // Prediksi risiko Model A untuk semua profil yang sinkronnya berhasil, sekaligus (adapter
+        // membaginya per advisor.ai.batch_size); satu baris audit risiko.ringkasan per sinkron.
+        $this->riskPredictions->recordSummary($this->riskPredictions->predict($synced), $summary);
 
         return $summary;
     }

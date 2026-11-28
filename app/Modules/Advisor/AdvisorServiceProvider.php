@@ -33,6 +33,13 @@ class AdvisorServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/config/advisor.php', 'advisor');
 
+        // PHPUnit membaca .env pengembang; tanpa penjaga ini ADVISOR_AI_ENABLED=true di .env membuat
+        // semua tes berbasis seeder memanggil ai-service sungguhan (lambat, tidak deterministik).
+        // Tes yang butuh AI menyalakannya sendiri lewat config() (AIAdapterTest, integrasi).
+        if ($this->app->runningUnitTests()) {
+            config(['advisor.ai.enabled' => false]);
+        }
+
         // Ganti dengan adapter API akademik asli bila sudah tersedia (PLT-AS-02).
         $this->app->singleton(AcademicRecords::class, AkademikRecordsDummyAdapter::class);
 

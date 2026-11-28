@@ -106,6 +106,8 @@
             </x-card>
 
             <div class="space-y-4">
+                @include('advisor::partials.risk-card', ['risk' => $risk, 'audience' => 'mahasiswa', 'lecturer' => $lecturer, 'nim' => $summary->nim, 'hasEarlyWarning' => $warnings->isNotEmpty()])
+
                 <x-card title="Ringkasan akademik">
                     <dl class="grid grid-cols-2 gap-3 text-sm">
                         <div><dt class="text-ink-mute">NIM</dt><dd><x-kode>{{ $summary->nim }}</x-kode></dd></div>

@@ -8,6 +8,7 @@ use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\EarlyWarning;
 use App\Modules\Advisor\Models\PortfolioDocument;
+use App\Modules\Advisor\Models\StudyRiskPrediction;
 use App\Modules\Advisor\Services\Domain\GradeScale;
 use App\Modules\Advisor\Services\EscalationService;
 use App\Modules\Advisor\Services\ProgressService;
@@ -54,6 +55,10 @@ class Dashboard extends Component
                 ? EarlyWarning::query()->active()->where('student_id', auth()->id())->orderBy('type')->get()
                 : collect(),
             'lecturer' => $lecturerId ? User::query()->find($lecturerId) : null,
+            // Prediksi risiko studi Model A milik mahasiswa ini saja (C-3 T8); semester terbaru.
+            'risk' => $isStudent
+                ? StudyRiskPrediction::query()->where('student_id', auth()->id())->orderByDesc('semester')->first()
+                : null,
             'isStudent' => $isStudent,
             'summary' => $isStudent ? $progress->forStudent((int) auth()->id()) : null,
             // Kartu Portofolio (prototipe dasbor): dokumen terbaru milik mahasiswa ini saja.

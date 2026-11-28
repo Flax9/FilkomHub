@@ -8,6 +8,7 @@ use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\AuditLog;
 use App\Modules\Advisor\Models\EarlyWarning;
 use App\Modules\Advisor\Models\StudyPlan;
+use App\Modules\Advisor\Models\StudyRiskPrediction;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -18,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class SupervisionService
 {
     /**
-     * @return Collection<int, array{student: User, profile: ?AcademicProfile, plan: ?StudyPlan, warnings: Collection<int, EarlyWarning>}>
+     * @return Collection<int, array{student: User, profile: ?AcademicProfile, plan: ?StudyPlan, warnings: Collection<int, EarlyWarning>, risk: ?StudyRiskPrediction}>
      */
     public function studentsOf(int $lecturerId): Collection
     {
@@ -28,12 +29,15 @@ class SupervisionService
         $plans = StudyPlan::query()->whereIn('student_id', $studentIds)->orderByDesc('target_semester')->get()->groupBy('student_id');
         // Penanda early warning di daftar bimbingan (ADV-F-12).
         $warnings = EarlyWarning::query()->active()->whereIn('student_id', $studentIds)->orderBy('type')->get()->groupBy('student_id');
+        // Prediksi risiko studi Model A (C-3 T8): semester terbaru per mahasiswa bimbingan.
+        $risks = StudyRiskPrediction::query()->whereIn('student_id', $studentIds)->orderByDesc('semester')->get()->unique('student_id')->keyBy('student_id');
 
         return User::query()->whereIn('id', $studentIds)->orderBy('name')->get()->map(fn (User $student) => [
             'student' => $student,
             'profile' => $profiles->get($student->id),
             'plan' => $plans->get($student->id)?->first(),
             'warnings' => $warnings->get($student->id, collect()),
+            'risk' => $risks->get($student->id),
         ]);
     }
 

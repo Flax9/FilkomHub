@@ -78,6 +78,10 @@
         </x-card>
     </div>
 
+    <div class="mt-4">
+        @include('advisor::partials.risk-card', ['risk' => $risk, 'audience' => 'dosen', 'lecturer' => null, 'nim' => $student->nim_nip, 'hasEarlyWarning' => $warnings->isNotEmpty()])
+    </div>
+
     <x-card title="Portofolio" class="mt-4">
         @if ($documents->isEmpty())
             <p class="text-sm text-ink-soft">Mahasiswa belum mengunggah dokumen portofolio.</p>

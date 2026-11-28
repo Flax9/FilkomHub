@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T6: spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T8: prediksi risiko di dasbor dan Dosen PA, adapter AI, spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
 sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
@@ -222,8 +222,9 @@ direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** 
 `chore(core)` compose/.env/CONTRIBUTING; direview: respons identik) dan **pemantapan model**
 (DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; direview) dan
 **aturan konsistensi label Model A** (DEF-ADV-012 **Verified** oleh Claude 29-11-2026; Model A dan B
-dinyatakan siap diintegrasikan) dan **T7** (adapter AI + feature flag + fallback; menunggu review).
-Belum: batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
+dinyatakan siap diintegrasikan), **T7** (adapter AI + feature flag + fallback; direview, DEF-ADV-013
+timeout 4 dtk Fixed) dan **T8** (prediksi risiko di dasbor dan Dosen PA; menunggu review).
+Belum: rekomendasi + halaman (T9–T10), dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
   CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
@@ -405,9 +406,41 @@ Belum: batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (
     diverifikasi dengan mematikan service).
   - Catatan tes: `Http::response()` meng-encode `4.0` menjadi `4`, jadi pembanding "diteruskan utuh"
     memakai muatan setelah round-trip JSON; adapter menormalkan probabilitas ke float.
+- **T8: prediksi risiko studi di dasbor dan Dosen PA** (rencana B.6/B.7):
+  - Tabel `advisor.risk_predictions` (migrasi `2026_11_29_300500`): upsert per (`profile_id`,
+    `semester`); `source`, `model_version`, `level`, `probabilities`, `decision_path`, `adjustment`,
+    `warnings`, `features`, `context`, `fallback_code`, `fallback_detail`, `predicted_at`.
+  - `RiskPredictionService::predict()` dipanggil `AcademicSyncService` **setelah sinkron berhasil**:
+    `syncAll` = satu panggilan `predictRisk` (adapter membagi per 200), `syncStudent` = satu item.
+    Sinkron gagal tidak mengubah prediksi. **Tanpa `NotificationRequested`**. Audit: satu baris
+    `risiko.ringkasan` per `syncAll` (diperiksa, tingkat, sumber, fallback, model_version); tidak ada
+    audit per mahasiswa.
+  - `FallbackReason` (catatan review T7): `fallback_reason` dipecah jadi `fallback_code` (kode
+    dikenal atau `tidak_diketahui`) dan `fallback_detail` (rincian teknis, **hanya disimpan, tidak
+    pernah ditampilkan**). Kalimat ramah: `ai_dimatikan` → "Model AI sedang dinonaktifkan; …", kode
+    lain → "Model AI sementara tidak tersedia; ditampilkan hasil berbasis aturan."
+  - Kartu `partials/risk-card.blade.php` "Prediksi risiko studi", terpisah dari banner early warning:
+    tingkat (+ keyakinan pada mode ai), maks. 3 faktor berlabel Indonesia dari `feature_spec`,
+    kalimat penyesuaian aturan konsistensi + tingkat sebelum penyesuaian, peringatan OOD sebagai
+    "Keyakinan rendah: …", satu kalimat bila berbeda dengan early warning (EW aktif + rendah, atau
+    tanpa EW + tinggi), sumber ramah, label "Prediksi model pada data contoh, bukan keputusan
+    akademik". Tinggi: bahasa mendukung + tombol `mailto:` Dosen PA (mahasiswa) / saran diskusi (dosen).
+  - Dasbor mahasiswa: kartu di atas kolom kanan. Dosen PA: kolom "Risiko (prediksi)" di daftar
+    bimbingan (+ "berbasis aturan" bila bukan ai) dan kartu yang sama di detail. Dosen lain 403;
+    mahasiswa hanya melihat miliknya.
+  - **Penjaga tes**: `AdvisorServiceProvider` memaksa `advisor.ai.enabled=false` saat
+    `runningUnitTests()` agar `.env` pengembang dengan flag menyala tidak membuat tes memanggil
+    ai-service; tes yang butuh mode ai menyalakannya sendiri + `Http::fake`.
+  - Seeder (`migrate --seed`) membuat prediksi Rani dan Andi: `ai` bila flag menyala dan service
+    hidup, selain itu `rule_only` (Rani Sedang setelah penyesuaian, Andi Tinggi). **Seed, start
+    container, atau sinkron harian tanpa flag menyimpan `rule_only`.**
+  - Diperiksa di aplikasi berjalan (variabel perintah `ADVISOR_AI_ENABLED=true`): Rani dan Andi `ai`
+    `risk-a-v2` Sedang; Andi dengan keyakinan rendah (`semester_selesai`); kolom di daftar Budi.
+  - Tes: `RiskPredictionTest` 14 (TC-ADV-RISK-01..14); `AIAdapterTest` 28 (+ uji service macet
+    < 5 dtk, DEF-ADV-013).
 - Tes: pytest **92 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
-  **250 passed** (Advisor 220; `FeatureParityTest` 18, `AIAdapterTest` 27, `RuleOnlyParityTest` 68,
-  `AiServiceIntegrationTest` 1).
+  **265 passed** (Advisor 235; `FeatureParityTest` 18, `AIAdapterTest` 28, `RuleOnlyParityTest` 68,
+  `AiServiceIntegrationTest` 1, `RiskPredictionTest` 14).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |

@@ -16,7 +16,8 @@
                             <th scope="col" class="py-2 pr-3 font-medium">Semester</th>
                             <th scope="col" class="py-2 pr-3 font-medium">IPK</th>
                             <th scope="col" class="py-2 pr-3 font-medium">SKS lulus</th>
-                            <th scope="col" class="py-2 font-medium">Rencana studi</th>
+                            <th scope="col" class="py-2 pr-3 font-medium">Rencana studi</th>
+                            <th scope="col" class="py-2 font-medium">Risiko (prediksi)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
@@ -38,9 +39,19 @@
                                 <td class="py-2.5 pr-3 tabular-nums">{{ $row['profile']?->current_semester ?? '–' }}</td>
                                 <td class="py-2.5 pr-3 tabular-nums">{{ $row['profile'] ? number_format((float) $row['profile']->ipk, 2, ',', '.') : '–' }}</td>
                                 <td class="py-2.5 pr-3 tabular-nums">{{ $row['profile']?->credits_passed ?? '–' }}</td>
-                                <td class="py-2.5">
+                                <td class="py-2.5 pr-3">
                                     @if ($row['plan'])
                                         <x-tag :tone="$tones[$row['plan']->status] ?? 'idle'">{{ $row['plan']->status }}</x-tag>
+                                    @else
+                                        <span class="text-ink-mute">Belum ada</span>
+                                    @endif
+                                </td>
+                                <td class="py-2.5">
+                                    @if ($row['risk'])
+                                        <x-tag :tone="$row['risk']->tone()">{{ $row['risk']->label() }}</x-tag>
+                                        @unless ($row['risk']->isAi())
+                                            <span class="block text-xs text-ink-mute">berbasis aturan</span>
+                                        @endunless
                                     @else
                                         <span class="text-ink-mute">Belum ada</span>
                                     @endif
