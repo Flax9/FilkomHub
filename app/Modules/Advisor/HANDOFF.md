@@ -1,0 +1,125 @@
+# Serah terima modul Advisor (ADV) – FilkomHub Phase 2
+
+Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
+Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
+sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (akhir Sprint B).
+
+## 1. Konteks proyek
+
+- Mata kuliah Rekayasa Perangkat Lunak (S2), **Project Phase 2: System Integration & Testing**.
+- Produk: FilkomHub, aplikasi web Smart Campus FILKOM UB dengan tiga subsistem:
+  POR (Portal/helpdesk, Jildan), FAC (Facility, Furqon), **ADV (Advisor, Rahmattun / pemilik modul ini)**.
+- Dokumen acuan Phase 1: SRS (ADV-F-01..13, ADV-NF-01..10), 45 acceptance criteria ADV
+  (ADV-AC-xx.x), arsitektur modular monolith Laravel + Livewire + Tailwind + PostgreSQL
+  (schema per modul) + Redis, UML/ERD, prototipe UI (`docs/prototype-revisi3`).
+- Bahasa: antarmuka, komentar, pesan commit, dan diskusi dalam **bahasa Indonesia**.
+
+## 2. Aturan kerja (wajib)
+
+- Ikuti `CONTRIBUTING.md`. Wilayah ADV: `app/Modules/Advisor/**` dan `tests/Modules/Advisor/**`.
+- **Semua pekerjaan ADV dilakukan di branch personal `feature/adv` di fork
+  `Rahmat14032003/filkomhub`** (remote `fork` di laptop; `origin` = repo utama `Flax9/FilkomHub`).
+  Push dengan `git push fork feature/adv`. **Jangan** membuka PR ke repo utama; sinkronisasi
+  ke repo utama dilakukan oleh pemilik repo utama.
+- Jangan mengubah folder modul lain. Perubahan area bersama (`app/Core/**`, `config/`,
+  `database/`, `docker*`, layout) dibuat sebagai commit terpisah berawalan `chore(core):`.
+- Format commit: `feat(adv): ...`, `fix(adv): ...`, `test(adv): ...`.
+- Sebelum commit: `vendor/bin/pint` dan `php artisan test` harus hijau.
+- Jangan mengklaim fitur selesai tanpa tes atau verifikasi; bedakan "ditulis" vs "diuji".
+
+## 3. Yang sudah selesai
+
+### Commit core (di `feature/adv`, perlu disetujui tim saat sinkronisasi)
+- `NotificationRequested`: field opsional `level` (info|penting) dan `idempotency_key`.
+- `EscalationTicketRequested`: field opsional `category`, `case_id`, `consented_at`.
+- Interface baru `App\Core\Contracts\AcademicRecords` (+ DTO `AcademicProfile`, `CourseRecord`,
+  exception `AcademicSystemUnavailable`), terpisah dari `AcademicSystem` milik FAC.
+- Peran baru `staf_ult`, `staf_akademik` + akun demo (Dewi Anggraini, Hendra Wijaya).
+- Satu baris di `app/Modules/Portal/routes/web.php` (peran baru boleh membuka beranda Portal)
+  – **perlu persetujuan Jildan**. Portal belum menyimpan `level`/`idempotency_key` (tugas POR).
+- `AdvisorSeeder` didaftarkan di `DatabaseSeeder`.
+
+### Sprint A (ADV-F-01, 02, 03, 09, 13 sebagian)
+- Tabel schema `advisor`: curricula, courses (rumpun + prasyarat), academic_profiles,
+  course_histories, regulation_params (berversi tanggal), portfolio_documents,
+  advisor_assignments, audit_logs. **Revisi ERD Phase 1**: `courses` dan `course_histories`
+  ditambahkan karena ADV-F-02/F-12 butuh riwayat nilai per semester.
+- `AkademikRecordsDummyAdapter` membaca `Database/data/akademik_dummy.php` dan katalog
+  `Database/data/kurikulum_tif_2020.php` (DATA SINTETIS). Simulasi sistem akademik mati:
+  `ADVISOR_AKADEMIK_AVAILABLE=false`.
+- `AcademicSyncService` + `php artisan advisor:sync-akademik` (terjadwal harian 02.00).
+- Domain murni: `GradeScale`, `AcademicCalculator`, `Cluster`.
+- Dasbor kemajuan studi (`/advisor`): sisa SKS, SKM terverifikasi, MK wajib belum lulus,
+  IP per semester (batang CSS + angka, tanpa library grafik), banner data terakhir.
+
+### Sprint B (ADV-F-04, 13, NF-04, UC-06)
+- Rencana studi (`/advisor/rencana-studi`): `StudyPlanValidator` (batas SKS menurut IP
+  semester terakhir, prasyarat, sudah lulus ≥ C, di luar kurikulum), autosave setiap perubahan,
+  cadangan draf di localStorage + pemulihan saat online, ajukan ke Dosen PA hanya bila lolos.
+- Dosen PA (`/advisor/bimbingan`): hanya mahasiswa bimbingan, setujui / minta revisi
+  (catatan wajib), notifikasi ke mahasiswa, audit akses dan akses ditolak (403).
+- Parameter regulasi (`/advisor/regulasi`, Staf Akademik): versi bertanggal
+  (Berlaku/Terjadwal/Lampau), audit nilai lama & baru.
+- Tes: 80 passed (termasuk 48 tes ADV). Diverifikasi visual pada 1280 px dan 360 px.
+
+### Akun demo (SSO dummy)
+| Akun | Peran | Catatan |
+|---|---|---|
+| Rani Putri Lestari (225150200111001) | Mahasiswa | Smt 9, IPK 3,41, 125/144 SKS, SKM 60/100 |
+| Budi Santoso | Dosen | Dosen PA Rani |
+| Hendra Wijaya | Staf Akademik | Parameter regulasi |
+| Dewi Anggraini | Staf ULT | (verifikasi portofolio – Sprint C) |
+
+## 4. Asumsi yang perlu dikonfirmasi
+
+- Nilai D/D+ lulus, E tidak lulus; MK diulang memakai nilai terbaik.
+- MK boleh diulang bila nilai terbaik < C.
+- Batas SKS dari IP semester terakhir yang nilainya sudah keluar:
+  IP ≥ 3,00: 24 · ≥ 2,50: 21 · ≥ 2,00: 18 · lainnya 15.
+- Syarat lulus 144 SKS, SKM 100 poin, masa studi maks 14 semester, target 18 SKS/semester.
+- Ambang early warning (ADV-F-12): IP semester < 2,00, tertinggal ≥ 12 SKS, sisa ≤ 2 semester.
+- Semua angka di atas tersimpan sebagai data (seeder/regulasi), mudah diubah.
+
+## 5. Rencana Sprint C (berikutnya)
+
+1. **Portofolio (ADV-F-08)**: unggah PDF/JPG/PNG ≤ 5 MB (kategori, rumpun, tingkat, poin SKM),
+   antrean verifikasi Staf ULT (setujui / tolak + alasan wajib), notifikasi (ditolak = penting),
+   audit. Hanya dokumen Terverifikasi dihitung (sudah diterapkan di ProgressService).
+2. **Early warning (ADV-F-12)**: tabel `early_warnings`, aturan memakai `ambang_early_warning`,
+   dijalankan setelah sinkron; banner di dasbor + notifikasi **penting** ke mahasiswa dan
+   Dosen PA dengan `idempotency_key`; ditandai selesai bila kondisi hilang (ADV-AC-11.3).
+3. **Rekomendasi + rasionalisasi (ADV-F-05, 06, NF-07)**:
+   - `AIAdapter` interface; `RuleOnlyAIAdapter` (fallback) dan `HttpAIAdapter` (timeout 5 dtk)
+     dengan feature flag `ADVISOR_AI_ENABLED`.
+   - Container `ai-service/` (FastAPI + scikit-learn) – **perubahan `docker-compose.yml` adalah
+     area bersama**, buat sebagai commit `chore(core):` terpisah.
+   - Model B (jalur karier, Decision Tree max_depth 3–5, pembanding Logistic Regression,
+     stratified k-fold, macro-F1). Fitur: `nilai_rumpun_{pemrograman,data_ai,jaringan_keamanan,
+     sistem_informasi,uiux}` (rata-rata berbobot SKS), `n_sertifikat_per_rumpun`, `skor_prestasi`
+     (lokal 1, nasional 2, internasional 3), `n_workshop_seminar`, `skm_total`, `ipk_kumulatif`.
+     Target: Software Engineering, Data/AI, Jaringan & Keamanan, Sistem Informasi, UI/UX.
+   - Model A (risiko studi Rendah/Sedang/Tinggi) opsional, dijalankan batch setelah sinkron.
+   - Skill gap = max(0, target_jalur − nilai_rumpun), target jalur disimpan sebagai data.
+   - Rekomendasi MK = MK pilihan yang menutup gap, **wajib lolos `StudyPlanValidator`**.
+   - Rasionalisasi: jalur keputusan pohon + data dasar + `predict_proba` sebagai keyakinan;
+     simpan `model_version` dan `sumber` (ai | rule_only) di tabel `recommendations`.
+   - **Data latih sintetis**: bangkitkan dengan distribusi realistis + noise label 5–10%;
+     nyatakan sebagai keterbatasan di laporan (model tidak diklaim akurat untuk data nyata).
+   - Penilaian "membantu / tidak membantu" (ADV-AC-03.5).
+   - Visual: radar/bar skill gap dan bar probabilitas; teks pendamping wajib (WCAG);
+     PDF (DomPDF) tidak menjalankan JS, jadi grafik PDF memakai HTML/CSS.
+4. **Sprint D**: eskalasi ke Dosen PA / tiket POR dengan persetujuan eksplisit (ADV-F-07),
+   ganti tombol "Kirim eskalasi uji"; ringkasan studi PDF berlabel "dokumen tidak resmi"
+   (ADV-F-11); lalu test plan, test case dari 45 AC, defect log, evaluasi kualitas.
+
+## 6. Perintah penting (Docker di laptop)
+
+```powershell
+docker compose up -d --build                       # nyalakan; buka http://localhost:8080
+docker compose exec app php artisan test           # semua tes
+docker compose exec app php artisan test --testsuite=Advisor
+docker compose exec app vendor/bin/pint            # rapikan kode
+docker compose exec app php artisan migrate:fresh --seed
+docker compose exec app npm run build              # setelah mengubah Blade/Tailwind
+git push fork feature/adv                          # kirim ke fork pribadi
+```
