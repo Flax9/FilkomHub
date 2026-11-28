@@ -92,7 +92,7 @@
                             default => 'bg-idle-bg text-idle-fg ring-idle-line',
                         };
                         $from = TimeSlot::format($cell['start']);
-                        $bookable = $canBook && $a->isAvailable();
+                        $bookable = $canBook && $a->isRequestable($needsApproval);
                     @endphp
                     @if ($bookable)
                         <a href="{{ route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date, 'start' => str_replace('.', ':', $from), 'end' => str_replace('.', ':', TimeSlot::format($cell['end']))]) }}"

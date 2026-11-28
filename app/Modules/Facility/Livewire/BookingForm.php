@@ -134,7 +134,7 @@ class BookingForm extends Component
         $bookings = app(BookingService::class);
         $room = $this->room();
         $slot = $this->slot();
-        $check = $bookings->preview($room, $slot, ctype_digit($this->participants) ? (int) $this->participants : null);
+        $check = $bookings->preview($room, $slot, ctype_digit($this->participants) ? (int) $this->participants : null, null, auth()->user());
 
         return view('facility::livewire.booking-form', [
             'room' => $room,

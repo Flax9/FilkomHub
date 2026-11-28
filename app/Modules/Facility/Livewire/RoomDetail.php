@@ -2,6 +2,7 @@
 
 namespace App\Modules\Facility\Livewire;
 
+use App\Core\Models\Role;
 use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Models\Room;
 use App\Modules\Facility\Services\RoomAvailabilityService;
@@ -43,6 +44,7 @@ class RoomDetail extends Component
             'grid' => $availability->hourlyGrid($room, $date),
             'segments' => $availability->segments($room, $date),
             'canBook' => auth()->user()->hasRole(...FacilityAccess::PEMESAN),
+            'needsApproval' => $room->requires_approval || auth()->user()->hasRole(Role::PENGURUS_ORGANISASI),
         ])->title("{$room->code} {$room->name}");
     }
 }

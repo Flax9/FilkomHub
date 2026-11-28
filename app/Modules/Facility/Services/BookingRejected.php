@@ -15,4 +15,9 @@ class BookingRejected extends RuntimeException
     {
         parent::__construct(implode(' ', $errors));
     }
+
+    public function firstMessage(): string
+    {
+        return (string) (array_values($this->errors)[0] ?? $this->getMessage());
+    }
 }

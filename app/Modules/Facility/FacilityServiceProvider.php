@@ -6,7 +6,9 @@ use App\Core\Contracts\AcademicSystem;
 use App\Core\Contracts\RoomSnapshotProvider;
 use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
+use App\Modules\Facility\Console\ExpireBookings;
 use App\Modules\Facility\Console\SyncClassSchedules;
+use App\Modules\Facility\Livewire\ApprovalQueue;
 use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
 use App\Modules\Facility\Livewire\MyBookings;
@@ -50,15 +52,27 @@ class FacilityServiceProvider extends ServiceProvider
         Livewire::component('facility.booking-form', BookingForm::class);
         Livewire::component('facility.booking-result', BookingResult::class);
         Livewire::component('facility.my-bookings', MyBookings::class);
+        Livewire::component('facility.approval-queue', ApprovalQueue::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncClassSchedules::class]);
+            $this->commands([SyncClassSchedules::class, ExpireBookings::class]);
         }
 
         // Penjadwal (service `scheduler`): jadwal kuliah tersinkron paling lambat tiap jam (FAC-NF-11).
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->command('facility:sync-class-schedules')->hourly()->withoutOverlapping();
+            // Pengajuan yang tidak diputuskan sampai waktu mulai menjadi Kedaluwarsa (FAC-AC-04.4).
+            $schedule->command('facility:expire-bookings')->everyMinute()->withoutOverlapping();
         });
+
+        $this->app->make(NavigationRegistry::class)->add(
+            group: 'Fasilitas',
+            label: 'Persetujuan booking',
+            route: 'facility.approvals.index',
+            icon: 'inbox',
+            roles: FacilityAccess::ADMIN,
+            active: 'facility.approvals.*',
+        );
 
         $this->app->make(NavigationRegistry::class)->add(
             group: 'Fasilitas',

@@ -76,7 +76,7 @@ class BookingFlowTest extends TestCase
             ->assertSee('Wajib diisi.')
             ->assertSee('Pilih jenis kegiatan.');
 
-        $this->assertDatabaseCount('facility.bookings', 3);
+        $this->assertDatabaseCount('facility.bookings', 5);
     }
 
     public function test_jam_bentrok_tampil_langsung_sebelum_dikirim(): void
@@ -88,7 +88,7 @@ class BookingFlowTest extends TestCase
 
     public function test_kirim_jam_bentrok_ditolak_dengan_banner(): void // FAC-AC-02.3
     {
-        $this->filled($this->form('A2.5', '14:00', '15:00'))
+        $this->filled($this->form('F2.3', '11:00', '12:00'))
             ->call('submit')
             ->assertHasErrors('conflict')
             ->assertSee('Waktu yang dipilih bentrok')

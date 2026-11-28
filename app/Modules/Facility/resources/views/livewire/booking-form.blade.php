@@ -24,6 +24,8 @@
                 </x-banner>
             @elseif ($liveConflict)
                 <x-banner tone="warn" icon="clock" title="Jam ini tidak tersedia">{{ $liveConflict }}</x-banner>
+            @elseif ($check->notice)
+                <x-banner tone="info" icon="info" title="Ada pengajuan lain untuk waktu ini">{{ $check->notice }}</x-banner>
             @endif
 
             @php($e = $err('title'))

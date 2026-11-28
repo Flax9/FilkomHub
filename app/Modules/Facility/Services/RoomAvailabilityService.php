@@ -18,7 +18,11 @@ use Carbon\CarbonImmutable;
  */
 class RoomAvailabilityService
 {
-    public function evaluate(Room $room, TimeSlot $slot, ?int $ignoreBookingId = null): Availability
+    /**
+     * @param  bool  $ignorePending  abaikan booking Diajukan: dipakai saat pengajuan pada ruang perlu persetujuan
+     *                               boleh bersaing dengan pengajuan lain (FAC-AC-14.3, keputusan KD-01)
+     */
+    public function evaluate(Room $room, TimeSlot $slot, ?int $ignoreBookingId = null, bool $ignorePending = false): Availability
     {
         if (! $room->is_active) {
             return new Availability(Availability::TIDAK_TERSEDIA, 'nonaktif',
@@ -51,13 +55,19 @@ class RoomAvailabilityService
                 "Jadwal kuliah: {$class->label()} (".TimeSlot::format(RoomRule::toMinutes($class->starts_at)).'–'.TimeSlot::format(RoomRule::toMinutes($class->ends_at)).')');
         }
 
-        /** @var Booking|null $booking */
-        $booking = $room->bookings->first(fn (Booking $b) => $b->id !== $ignoreBookingId
-            && $b->isActive() && $b->starts_at < $end && $b->ends_at > $start);
-        if ($booking) {
+        $overlapping = $room->bookings->filter(fn (Booking $b) => $b->id !== $ignoreBookingId
+            && $b->isActive() && $b->starts_at < $end && $b->ends_at > $start
+            && ! ($ignorePending && $b->status === Booking::STATUS_DIAJUKAN));
+        if ($overlapping->isNotEmpty()) {
+            // Tampilkan booking yang sudah disetujui lebih dulu; bila semuanya masih menunggu, tandai pendingOnly.
+            $approved = $overlapping->first(fn (Booking $b) => $b->status === Booking::STATUS_DISETUJUI);
+            /** @var Booking $booking */
+            $booking = $approved ?? $overlapping->first();
+
             return new Availability(Availability::TERPAKAI, 'booking',
                 'Sudah dibooking '.$this->rangeLabel($booking->starts_at, $booking->ends_at)
-                .($booking->status === Booking::STATUS_DIAJUKAN ? ' (menunggu persetujuan)' : ''));
+                .($approved === null ? ' (menunggu persetujuan)' : ''),
+                pendingOnly: $approved === null);
         }
 
         return Availability::available();

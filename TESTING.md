@@ -7,8 +7,9 @@ Dokumen terkait:
 | Dokumen | Isi |
 |---|---|
 | [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
-| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 43 skenario uji antarmuka (UI-FAC-01 s.d. 43) beserta kolom hasil |
-| [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-06), termasuk temuan lingkungan |
+| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 55 skenario uji antarmuka (UI-FAC-01 s.d. 55) beserta kolom hasil |
+| [docs/fac/defect-log.md](docs/fac/defect-log.md) | Defect aplikasi (DEF-xx) dengan severity, priority, dan status |
+| [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-07), termasuk temuan lingkungan |
 
 ## Lingkungan uji
 
@@ -23,15 +24,16 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 28 November 2026, commit `486d472`.
+Status per 28 November 2026, setelah commit I3.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
 | Fondasi (Core, Portal, Advisor) | 30 tes, lulus | – | – |
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Belum dijalankan |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | Belum dijalankan (UI-FAC-01 s.d. 27) |
-| I2 booking inti | 37 tes, lulus | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
-| **Total** | **100 tes, 271 assertion, lulus** | | **0 dari 43 skenario** |
+| I2 booking inti | 40 tes, lulus (3 tes ditambah di I3 untuk KD-01) | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
+| I3 persetujuan admin | 19 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-44 s.d. 55) |
+| **Total** | **122 tes, 347 assertion, lulus** | | **0 dari 55 skenario** |
 
 ## Inventaris tes otomatis
 
@@ -48,8 +50,10 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/RoomAvailabilityServiceTest.php` | 14 | Tidak | Status Tersedia/Terpakai/Tidak tersedia beserta penyebab, garis waktu, grid per jam, "kosong sampai" | FAC-AC-01.1, 01.4 |
 | `tests/Modules/Facility/RoomSearchTest.php` | 10 | Ya | Pencarian dan filter, saran saat kosong, detail ruang, sinkron jadwal kuliah, panel halaman masuk, exclusion constraint | FAC-AC-01.1–01.5, FAC-F-05, FAC-NF-07 |
 | `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
-| `tests/Modules/Facility/BookingServiceTest.php` | 16 | Ya | Status awal, bentrok (kuliah, booking, perawatan, nonaktif), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
+| `tests/Modules/Facility/BookingServiceTest.php` | 19 | Ya | Status awal, bentrok (kuliah, booking, perawatan, nonaktif), pengajuan bersaing di ruang perlu persetujuan (KD-01), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
 | `tests/Modules/Facility/BookingFlowTest.php` | 13 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal, Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
+| `tests/Modules/Facility/BookingApprovalServiceTest.php` | 11 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
+| `tests/Modules/Facility/ApprovalQueueTest.php` | 8 | Ya | Layar antrean: penanda, setujui, galat saat bentrok, tolak wajib beralasan, alasan tampil di Booking saya, 403, jalur pengajuan bersaing dari pencarian dan formulir | FAC-AC-04.1–04.3, 14.3, 11.3 |
 
 ## Log pengujian
 
@@ -120,9 +124,19 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **A1–A6, B1–B5, C1–C4 lulus semua.** Database menolak booking ganda (`bookings_no_overlap`); riwayat status, audit log, dan notifikasi Portal tercatat dengan kunci idempotensi unik |
 | Catatan | A4 dijalankan dari host (`npm run build`) karena build di container gagal (TMN-03). Bagian D belum dijalankan |
 
+### T-LOG-08 · 28 Nov 2026 · I3 persetujuan admin (commit I3)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Antrean persetujuan per unit, penanda bentrok dan prioritas akademik, setujui dan tolak, penolakan otomatis, kedaluwarsa; penyesuaian I2 untuk KD-01 |
+| Cara | Tes per berkas lalu seluruh suite di container; Pint; `schedule:list`; migrasi di database development; uji asap lewat nginx sebagai Sari (admin Sarpras) |
+| Hasil | BookingApprovalService 11/11, ApprovalQueue 8/8, tes I1–I2 yang disesuaikan lulus. Seluruh suite **122 lulus (347 assertion)**. Jadwal `facility:expire-bookings` (tiap menit) dan `facility:sync-class-schedules` (tiap jam) terdaftar. `/facility` mengarahkan admin ke antrean; halaman antrean 200 dengan "Antrean (1)" |
+| Catatan | Tes menemukan **DEF-01** (galat server saat menolak tanpa alasan) sebelum commit; sudah diperbaiki dan diberi tes regresi. Lima tes I1–I2 diperbarui karena KD-01 dan bertambahnya data contoh (3 menjadi 5 booking) |
+
 ## Temuan selama pengujian
 
-Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di `docs/fac/defect-log.md` (dibuat saat defect pertama ditemukan; sejauh ini belum ada).
+Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01, sudah diverifikasi).
 
 | ID | Tanggal | Temuan | Dampak | Penanganan | Status |
 |---|---|---|---|---|---|
@@ -135,13 +149,13 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 43 skenario di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Uji antarmuka manual | 55 skenario di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
 | Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
 | UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
-| I3–I6 | Persetujuan, kelola ruang, fitur Should, perawatan | Mengikuti iterasi |
+| I4–I6 | Kelola ruang, fitur Should, perawatan | Mengikuti iterasi |
 
 ## Templat entri baru
 

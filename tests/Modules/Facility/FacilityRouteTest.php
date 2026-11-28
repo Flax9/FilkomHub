@@ -24,7 +24,8 @@ class FacilityRouteTest extends TestCase
     {
         $user = $this->userWithRole($role);
 
-        $this->actingAs($user)->get('/facility')->assertRedirect('/facility/ruang');
+        $home = $role === Role::ADMIN_FASILITAS ? '/facility/persetujuan' : '/facility/ruang';
+        $this->actingAs($user)->get('/facility')->assertRedirect($home);
         $this->actingAs($user)->get('/facility/ruang')->assertOk()->assertSee('Cari ruang');
     }
 

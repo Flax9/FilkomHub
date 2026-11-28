@@ -18,12 +18,21 @@ final readonly class Availability
 
     /**
      * @param  string|null  $kind  penyebab: nonaktif | jam | perawatan | kuliah | booking
+     * @param  bool  $pendingOnly  terpakai hanya oleh pengajuan yang belum disetujui; pada ruang perlu
+     *                             persetujuan, pengguna tetap boleh mengajukan (FAC-AC-14.3, KD-01)
      */
     public function __construct(
         public string $status,
         public ?string $kind = null,
         public ?string $reason = null,
+        public bool $pendingOnly = false,
     ) {}
+
+    /** Boleh dipilih untuk diajukan oleh pemesan yang pengajuannya selalu lewat persetujuan. */
+    public function isRequestable(bool $needsApproval): bool
+    {
+        return $this->isAvailable() || ($needsApproval && $this->pendingOnly);
+    }
 
     public static function available(): self
     {

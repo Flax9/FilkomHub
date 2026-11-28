@@ -14,6 +14,9 @@ final class RuleCheck
     /** @var list<array{label: string, ok: bool}> */
     public array $rules = [];
 
+    /** Informasi non-galat, mis. ada pengajuan lain yang menunggu untuk waktu yang sama. */
+    public ?string $notice = null;
+
     public function rule(string $label, bool $ok): void
     {
         $this->rules[] = ['label' => $label, 'ok' => $ok];

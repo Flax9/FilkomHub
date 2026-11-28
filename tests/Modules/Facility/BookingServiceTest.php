@@ -82,8 +82,34 @@ class BookingServiceTest extends TestCase
 
     public function test_bentrok_booking_lain_ditolak_dengan_penyebab(): void
     {
-        $this->assertRejected('conflict', 'Bentrok dengan booking lain: 13.00–15.30 (menunggu persetujuan).',
-            fn () => $this->submit($this->userWithRole(Role::DOSEN), 'A2.5', self::MONDAY, '14:00', '15:00'));
+        // F2.3 langsung disetujui, jadi bentrok dengan booking apa pun ditolak.
+        $this->assertRejected('conflict', 'Bentrok dengan booking lain: 15.00–17.00.',
+            fn () => $this->submit($this->userWithRole(Role::MAHASISWA), 'F2.3', '2026-11-29', '16:00', '17:00'));
+    }
+
+    public function test_ruang_langsung_disetujui_menolak_bentrok_dengan_pengajuan_menunggu(): void
+    {
+        $this->submit($this->userWithRole(Role::PENGURUS_ORGANISASI), 'F2.3', self::MONDAY, '15:30', '17:00'); // Diajukan
+
+        $this->assertRejected('conflict', 'Bentrok dengan booking lain: 15.30–17.00 (menunggu persetujuan).',
+            fn () => $this->submit($this->userWithRole(Role::MAHASISWA), 'F2.3', self::MONDAY, '16:00', '17:00'));
+    }
+
+    public function test_ruang_perlu_persetujuan_boleh_bersaing_dengan_pengajuan_menunggu(): void // AC-14.3, KD-01
+    {
+        // A2.5 Senin 13.00–15.30 sudah ada pengajuan Arif (Diajukan).
+        $booking = $this->submit($this->userWithRole(Role::DOSEN), 'A2.5', self::MONDAY, '14:00', '15:00');
+
+        $this->assertSame(Booking::STATUS_DIAJUKAN, $booking->status);
+    }
+
+    public function test_pengajuan_tetap_ditolak_bila_bentrok_dengan_booking_disetujui(): void
+    {
+        $room = Room::query()->where('code', 'A2.5')->firstOrFail();
+        Booking::query()->where('code', 'BK-DEMO-0003')->update(['status' => Booking::STATUS_DISETUJUI]);
+
+        $this->assertRejected('conflict', 'Bentrok dengan booking lain: 13.00–15.30.',
+            fn () => $this->service->submit($this->userWithRole(Role::DOSEN), $room, $this->request(self::MONDAY, '14:00', '15:00')));
     }
 
     public function test_bentrok_jadwal_perawatan_ditolak_dengan_penyebab(): void
@@ -109,7 +135,7 @@ class BookingServiceTest extends TestCase
         $this->assertRejected('participants', 'Melebihi kapasitas ruang (10 orang). Kurangi peserta atau pilih ruang lain.',
             fn () => $this->submit($user, 'F4.8', self::MONDAY, '13:00', '15:00', participants: 20));
 
-        $this->assertDatabaseCount('facility.bookings', 3); // hanya booking contoh seeder
+        $this->assertDatabaseCount('facility.bookings', 5); // hanya booking contoh seeder
     }
 
     public function test_exclusion_constraint_menolak_bila_pemeriksaan_aplikasi_terlewati(): void
@@ -119,7 +145,7 @@ class BookingServiceTest extends TestCase
         {
             public function __construct() {}
 
-            public function find(Room $room, TimeSlot $slot, ?int $ignoreBookingId = null): ?string
+            public function find(Room $room, TimeSlot $slot, ?int $ignoreBookingId = null, bool $allowPending = false): ?string
             {
                 return null;
             }
@@ -134,7 +160,7 @@ class BookingServiceTest extends TestCase
             $this->assertSame('Waktu ini baru saja dibooking orang lain. Pilih jam lain atau ruang lain.', $e->errors['conflict']);
         }
 
-        $this->assertDatabaseCount('facility.bookings', 3);
+        $this->assertDatabaseCount('facility.bookings', 5);
     }
 
     public function test_ubah_waktu_diperiksa_ulang_dan_tetap_disetujui(): void

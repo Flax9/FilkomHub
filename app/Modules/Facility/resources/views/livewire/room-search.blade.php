@@ -132,6 +132,7 @@
                                                      :pick-start="$slot->startMinutes" :pick-end="$slot->endMinutes" />
                             @endif
 
+                            @php($requestable = $canBook && $availability->isRequestable($room->requires_approval || $isOrganization))
                             @if ($availability->isAvailable())
                                 <p class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-ok-fg">
                                     <x-icon name="circle-check" class="h-4 w-4" />Kosong {{ $slot->label() }}
@@ -140,6 +141,9 @@
                                 <p class="mt-3 flex items-start gap-1.5 text-sm font-medium text-ink">
                                     <x-icon name="info" class="mt-0.5 h-4 w-4 text-ink-soft" />{{ $availability->reason }}
                                 </p>
+                                @if ($requestable)
+                                    <p class="mt-1 text-sm text-ink-soft">Anda tetap bisa mengajukan; admin unit yang memutuskan.</p>
+                                @endif
                             @endif
 
                             <div class="mt-2 flex flex-wrap gap-1.5">
@@ -157,7 +161,7 @@
                                 <x-button variant="secondary" size="sm"
                                           :href="route('facility.rooms.show', ['room' => $room, 'date' => $date])"
                                           wire:navigate>Detail</x-button>
-                                @if ($canBook && $availability->isAvailable())
+                                @if ($requestable)
                                     <x-button size="sm" class="flex-1" wire:navigate
                                               :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date, 'start' => $start, 'end' => $end])">Pilih ruang ini</x-button>
                                 @endif

@@ -17,10 +17,22 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 |---|---|---|
 | Langkah 0 (prasyarat Core) | Selesai | C4 (paket XLSX) dipindah ke I5; C5 lewat `storage:link` |
 | I1 katalog dan pencarian | Selesai | Termasuk panel "Hari ini di FILKOM" di halaman masuk |
-| I2 booking inti | Selesai | Uji konkurensi dua koneksi sungguhan dijadwalkan di Langkah 2 |
-| I3–I6 | Belum | |
+| I2 booking inti | Selesai | Uji konkurensi dua koneksi sungguhan dijadwalkan di Langkah 2; disesuaikan di I3 (KD-01) |
+| I3 persetujuan admin | Selesai | KD-01 s.d. KD-04 |
+| I4–I6 | Belum | |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
+
+## Keputusan desain
+
+Keputusan yang menyimpang dari dokumen Tahap 1–4 atau mengisi hal yang belum diatur. Aturan di CLAUDE.md: bila ada konflik, SRS dan acceptance criteria menang.
+
+| ID | Tanggal | Keputusan | Alasan | Dampak |
+|---|---|---|---|---|
+| KD-01 | 2026-11-28 | Pada ruang perlu persetujuan, atau bila pemesan pengurus organisasi, pengajuan **boleh bentrok** dengan pengajuan lain yang masih Diajukan; semuanya bersaing di antrean admin. Exclusion constraint hanya untuk status Disetujui. Booking yang langsung disetujui tetap ditolak bila bentrok dengan booking aktif apa pun | ERD 7.4 (constraint untuk Diajukan dan Disetujui) bertentangan dengan FAC-AC-14.3 dan layar persetujuan prototipe (dua pengajuan bentrok dengan penanda prioritas). AC menang | Menyimpang dari ERD 7.4. Nol double booking (FAC-NF-07) tetap dijamin karena dua booking Disetujui tidak mungkin bentrok. FAC-AC-02.4 ("hanya satu yang berhasil") ditafsirkan: hanya satu yang akhirnya **disetujui**, yang lain ditolak (KD-03) |
+| KD-02 | 2026-11-28 | Prioritas akademik hanya **penanda**: tag "Prioritas: akademik" dan urutan tampil (akademik dulu, lalu yang diajukan lebih dulu). Admin tetap bebas memilih | Bunyi FAC-AC-14.3: "ditandai berprioritas lebih tinggi"; FAC-F-07 menempatkan keputusan di admin | Tidak ada keputusan otomatis oleh sistem |
+| KD-03 | 2026-11-28 | Saat satu pengajuan disetujui, pengajuan lain yang bentrok **otomatis ditolak** dengan alasan "Waktu ini sudah disetujui untuk kegiatan lain…" dan pemesannya diberi notifikasi Penting | Admin cukup satu klik; pemesan segera tahu agar bisa mencari ruang lain | Tercatat di audit sebagai `booking.auto_reject` dengan admin sebagai pelaku |
+| KD-04 | 2026-11-28 | Notifikasi kedaluwarsa bertingkat **Penting** | SRS 2.4 tidak menyebut tingkatnya; dampaknya setara penolakan (pemesan tidak mendapat ruang) | Selalu dikirim ke aplikasi dan email |
 
 ## Posisi saat ini (awal Phase 2)
 
@@ -60,7 +72,7 @@ Urutan mengikuti MoSCoW 7.1: Must dulu (F-01–F-07, F-09, F-16), lalu Should (F
 ### I2. Booking inti (F-03, F-04, F-05, F-06, F-08)
 
 - `ConflictDetector` memeriksa tiga sumber bentrok (booking aktif, jadwal kuliah, perawatan) di dalam transaksi dengan `lockForUpdate` pada baris ruang.
-- Pengaman terakhir di database: **exclusion constraint** `btree_gist` pada `room_id` dan rentang waktu untuk status Diajukan/Disetujui (NF-07, nol double booking).
+- Pengaman terakhir di database: **exclusion constraint** `btree_gist` pada `room_id` dan rentang waktu untuk status **Disetujui** (NF-07, nol double booking). Semula Diajukan dan Disetujui sesuai ERD; diubah di I3 karena keputusan KD-01.
 - `BookingRuleChecker`: jam operasional, durasi maksimum, batas pengajuan (H-2), dan prioritas kegiatan akademik (F-08).
 - `BookingService`: ajukan, ubah, batal; status awal Disetujui atau Diajukan sesuai aturan; slot langsung dilepas saat batal.
 - Command `facility:sync-class-schedules` (dijadwalkan tiap jam) menyalin data `AcademicSystem` ke `class_schedules` (F-05).

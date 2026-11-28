@@ -1,6 +1,6 @@
 # Skenario uji antarmuka Modul Facility (FAC)
 
-Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), dan I2 (booking inti, SCR-14 sampai SCR-16).
+Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), dan I3 (persetujuan admin, SCR-17).
 Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 
 | Atribut | Isi |
@@ -28,9 +28,10 @@ Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 | Jadwal kuliah Senin | F2.3 10.00–12.30 Pemrograman Lanjut (TI-B); G1.4 07.00–09.30 dan 13.00–15.30 |
 | Perawatan | F4.8, hari ini 13.00–16.00, Perbaikan AC |
 | Booking disetujui | F2.3, besok 15.00–17.00 |
-| Booking menunggu persetujuan | A2.5, lusa 13.00–15.30 |
+| Booking menunggu persetujuan | A2.5, lusa 13.00–15.30, Arif (non-akademik), unit Sarpras |
+| Pengajuan bentrok (I3) | G1.4, 4 hari lagi 10.00–12.00: Budi "Praktikum Pengganti Struktur Data" (akademik) dan Arif "Pelatihan Git untuk Pengurus" (non-akademik), unit Lab |
 | Jam operasional | E3.2 dan G1.4 07.00–17.00; ruang lain 07.00–21.00 (F1.1 sampai 22.00) |
-| Akun | Rani (mahasiswa), Budi (dosen), Arif (pengurus LO/LSO), Sari (admin, Sarpras), Hendra (admin, Lab), Yoga (admin portal), Joko (keamanan), Agus (pemeliharaan), Prof. Wahyu (pimpinan) |
+| Akun | Rani (mahasiswa), Budi (dosen), Arif (pengurus LO/LSO), Sari (admin unit Sarpras: F2.3, F4.8, A2.5, E3.2, F1.1, C1.2), Hendra (admin unit Lab: G1.4), Yoga (admin portal), Joko (keamanan), Agus (pemeliharaan), Prof. Wahyu (pimpinan) |
 
 ## Skenario
 
@@ -96,10 +97,33 @@ Catatan I2:
 - Tombol **Batalkan** berwarna netral, bukan merah: varian merah menunggu catatan T-05. Ini bukan defect.
 - Bila UI-FAC-37 atau UI-FAC-40 tidak menampilkan notifikasi, pastikan prasyarat 6 sudah dijalankan, lalu periksa `docker compose logs queue`.
 
+### Skenario I3: persetujuan admin (SCR-17)
+
+Jalankan **berurutan** setelah `migrate:fresh --seed` pada hari uji (boleh langsung setelah skenario I2). Keputusan desain yang diuji: KD-01 (pengajuan boleh bersaing), KD-02 (prioritas akademik hanya penanda), KD-03 (yang bentrok otomatis ditolak), KD-04 (kedaluwarsa bertingkat Penting); lihat `docs/fac/rencana-phase2.md`. "Lusa" mengikuti data uji (tanggal pengajuan A2.5 milik Arif).
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-44 | 1 | FAC-AC-11.2, SCR-17 | Hendra | Masuk | Langsung diarahkan ke **Persetujuan booking**; menu "Persetujuan booking" tampil di grup Fasilitas, menu "Booking saya" tidak; subjudul "Unit Laboratorium: 2 pengajuan menunggu, … Hanya ruang milik unit Anda yang tampil." | | |
+| UI-FAC-45 | 2 | FAC-AC-14.3, FAC-AC-04.2 | Hendra | Perhatikan dua kartu G1.4 | Kartu Budi di atas dengan tag **Akademik**, **Prioritas: akademik**, **Bentrok dengan pengajuan lain**; kartu Arif dengan tag Non-akademik, Bentrok dengan pengajuan lain, **Organisasi**. Tiap kartu memuat nama pemesan, PJ, waktu diajukan, nomor booking; "Aturan ruang" bisa dibuka (Buka 07.00–17.00, Maks 4 jam, Ajukan paling lambat H-2) | | |
+| UI-FAC-46 | 3 | FAC-AC-04.2 | Sari | Masuk | Antrean berisi **hanya** A2.5 milik Arif (unit Sarpras), tanpa tag bentrok; pengajuan G1.4 tidak tampil | | |
+| UI-FAC-47 | 4 | FAC-AC-14.3, KD-01 | Budi | Cari ruang pada **lusa** 13:00–15:00 | Kartu A2.5 "Sudah dibooking 13.00–15.30 (menunggu persetujuan)" dengan keterangan "Anda tetap bisa mengajukan; admin unit yang memutuskan." dan tombol **Pilih ruang ini**. Di formulir tampil banner biru "Ada pengajuan lain untuk waktu ini". Kirim sebagai **Akademik** → hasil "Booking diajukan" | | |
+| UI-FAC-48 | 5 | KD-01 | Sari | Buka Persetujuan booking | Antrean (2): pengajuan Budi di atas dengan **Prioritas: akademik**; keduanya bertag Bentrok dengan pengajuan lain | | |
+| UI-FAC-49 | 6 | KD-01 | Arif lalu Rani | Arif booking F2.3 Senin 18:00–19:30 (hasil "Booking diajukan"). Lalu Rani cari ruang Senin 18:00–19:30 | Bagi Rani, kartu F2.3 "Terpakai, Sudah dibooking 18.00–19.30 (menunggu persetujuan)" **tanpa** tombol Pilih ruang ini (F2.3 ruang langsung disetujui, jadi tidak boleh bersaing). **Catat nomor booking Arif** untuk UI-FAC-53 | | |
+| UI-FAC-50 | 7 | FAC-AC-04.3 | Sari | Klik **Tolak** pada pengajuan A2.5 Arif, kosongkan alasan, klik **Tolak booking**; lalu isi "Ruang dipakai rapat pimpinan." dan kirim lagi | Pertama: kolom alasan merah "Alasan wajib diisi saat menolak…". Kedua: toast "Booking BK-DEMO-0003 ditolak. Alasan dikirim ke pemesan."; tag bentrok pada pengajuan Budi hilang | | |
+| UI-FAC-51 | 8 | FAC-AC-04.3 | Sari | Klik **Setujui** pada pengajuan A2.5 Budi | Toast "Booking … disetujui. Pemesan sudah diberi tahu." (tanpa penolakan otomatis); Antrean (0) | | |
+| UI-FAC-52 | 9 | FAC-AC-04.3, KD-03 | Hendra | Klik **Setujui** pada kartu Budi (G1.4), lalu buka tab **Riwayat keputusan** | Toast "Booking BK-DEMO-0004 disetujui. Pemesan sudah diberi tahu. 1 pengajuan yang bentrok otomatis ditolak."; Antrean (0). Riwayat: BK-DEMO-0004 Disetujui dan BK-DEMO-0005 Ditolak, keduanya "Diputuskan oleh Hendra Kurniawan, …", yang ditolak dengan "Alasan: Waktu ini sudah disetujui untuk kegiatan lain…" | | |
+| UI-FAC-53 | 10 | FAC-AC-04.4, KD-04 | (penguji) lalu Arif | Paksa pengajuan Arif dari UI-FAC-49 lewat waktu mulai: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "update facility.bookings set starts_at = now() - interval '1 minute' where code = '<nomor booking UI-FAC-49>'"`. Tunggu sampai 1 menit (penjadwal), lalu Arif buka **Booking saya** tab Riwayat | Booking itu berstatus **Kedaluwarsa** dengan keterangan "Tidak diputuskan admin sebelum waktu mulai, jadi otomatis kedaluwarsa."; di Portal ada notifikasi Penting "Booking kedaluwarsa: …" | | |
+| UI-FAC-54 | 11 | FAC-AC-03.1, FAC-AC-04.3 | Arif, lalu Budi | Arif buka beranda Portal dan **Booking saya** tab Riwayat; Budi buka beranda Portal | Arif: notifikasi Penting "Booking ditolak: Seminar Karier BEM" (alasan Sari) dan "Booking ditolak: Pelatihan Git untuk Pengurus"; di Riwayat tertulis "Alasan penolakan: …" untuk keduanya. Budi: notifikasi Penting "Booking disetujui" untuk A2.5 dan G1.4 | | |
+| UI-FAC-55 | 12 | FAC-AC-11.3, FAC-NF-05 | Rani, Joko, Hendra | Rani dan Joko buka `/facility/persetujuan`; Hendra buka antrean di lebar 360 px | Rani dan Joko: 403 dan menu Persetujuan booking tidak tampil. Hendra di 360 px: tanpa gulir horizontal; tombol Tolak dan Setujui berdampingan selebar kartu | | |
+
+Catatan I3:
+- Tombol **Tolak** berwarna netral, bukan merah: varian merah menunggu catatan T-05. Menu Persetujuan booking belum menampilkan badge jumlah (catatan T-07). Keduanya bukan defect.
+- UI-FAC-53 mengubah data langsung di database untuk mensimulasikan waktu berjalan; jalankan hanya di lingkungan development.
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 43 | | | |
+| 55 | | | |
 
 Kesimpulan penguji:

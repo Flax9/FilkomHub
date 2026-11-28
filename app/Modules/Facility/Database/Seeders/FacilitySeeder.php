@@ -78,6 +78,9 @@ class FacilitySeeder extends Seeder
             ['BK-DEMO-0001', 'E3.2', '198203152008121001', 'Sidang Skripsi: Rekomendasi Mata Kuliah', Booking::ACTIVITY_AKADEMIK, $today->setTime(9, 0), $today->setTime(11, 0), 6, 'Budi Santoso', Booking::STATUS_DISETUJUI],
             ['BK-DEMO-0002', 'F2.3', '225150200111001', 'Belajar kelompok Basis Data', Booking::ACTIVITY_AKADEMIK, $tomorrow->setTime(15, 0), $tomorrow->setTime(17, 0), 12, 'Rani Putri Lestari', Booking::STATUS_DISETUJUI],
             ['BK-DEMO-0003', 'A2.5', '225150700111014', 'Seminar Karier BEM', Booking::ACTIVITY_NON_AKADEMIK, $tomorrow->addDay()->setTime(13, 0), $tomorrow->addDay()->setTime(15, 30), 70, 'Arif Nugroho', Booking::STATUS_DIAJUKAN],
+            // Dua pengajuan bentrok di G1.4 (unit Lab) untuk antrean admin: akademik ditandai prioritas (FAC-AC-14.3).
+            ['BK-DEMO-0004', 'G1.4', '198203152008121001', 'Praktikum Pengganti Struktur Data', Booking::ACTIVITY_AKADEMIK, $today->addDays(4)->setTime(10, 0), $today->addDays(4)->setTime(12, 0), 32, 'Budi Santoso', Booking::STATUS_DIAJUKAN],
+            ['BK-DEMO-0005', 'G1.4', '225150700111014', 'Pelatihan Git untuk Pengurus', Booking::ACTIVITY_NON_AKADEMIK, $today->addDays(4)->setTime(10, 0), $today->addDays(4)->setTime(12, 0), 25, 'Arif Nugroho', Booking::STATUS_DIAJUKAN],
         ];
 
         foreach ($samples as [$code, $room, $nimNip, $title, $activity, $start, $end, $participants, $pic, $status]) {

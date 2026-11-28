@@ -149,6 +149,6 @@ class RoomSearchTest extends TestCase
         Booking::query()->create($attributes + ['code' => 'BK-T-3', 'status' => Booking::STATUS_DITOLAK]);
         Booking::query()->create($attributes + ['code' => 'BK-T-4', 'status' => Booking::STATUS_DIAJUKAN]);
 
-        $this->assertDatabaseCount('facility.bookings', 5); // 3 contoh seeder + 2
+        $this->assertDatabaseCount('facility.bookings', 7); // 5 contoh seeder + 2
     }
 }

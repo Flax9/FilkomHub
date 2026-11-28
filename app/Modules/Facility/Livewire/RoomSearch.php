@@ -2,6 +2,7 @@
 
 namespace App\Modules\Facility\Livewire;
 
+use App\Core\Models\Role;
 use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Services\RoomCatalogService;
 use App\Modules\Facility\Services\TimeSlot;
@@ -90,6 +91,8 @@ class RoomSearch extends Component
             'availableCount' => $rows->filter(fn (array $row) => $row['availability']->isAvailable())->count(),
             'options' => $catalog->filterOptions(),
             'canBook' => auth()->user()->hasRole(...FacilityAccess::PEMESAN),
+            // Pengurus organisasi selalu lewat persetujuan, jadi boleh bersaing dengan pengajuan lain (KD-01).
+            'isOrganization' => auth()->user()->hasRole(Role::PENGURUS_ORGANISASI),
             'hasFilters' => $this->type !== '' || $this->minCapacity !== '' || $this->building !== '' || $this->facilities !== [],
         ]);
     }
