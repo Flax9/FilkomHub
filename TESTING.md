@@ -35,7 +35,7 @@ Status per 28 November 2026, setelah commit I5b.
 | I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | Belum dijalankan (UI-FAC-44 s.d. 55) |
 | I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
 | I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
-| I5b verifikasi keamanan | 6 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
+| I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
 | **Total** | **152 tes, 467 assertion, lulus** | | **0 dari 73 skenario, 0 dari 4 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -199,6 +199,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cakupan | Layar verifikasi booking sah untuk petugas keamanan |
 | Cara | Tes berkas lalu seluruh suite di container; Pint; uji asap lewat nginx sebagai Joko: halaman awal, pemeriksaan E3.2, lalu baris audit di PostgreSQL |
 | Hasil | SecurityVerification 6/6; FacilityRoute disesuaikan (halaman awal keamanan); seluruh suite **152 lulus (467 assertion)**. Joko diarahkan ke `/facility/verifikasi`; pemeriksaan E3.2 menampilkan booking sah dan tercatat `booking.verify_view` dengan `{"date":"2026-11-28","approved_bookings":1}` |
+
+### T-LOG-15 · 28 Nov 2026 · Pengecekan manual I5b oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I5b verifikasi booking oleh petugas keamanan |
+| Cara | Daftar pengecekan I5b bagian A (persiapan), B (tes otomatis), C (database) |
+| Hasil | **A1–A3, B1–B3, C1–C2 lulus semua.** Build aset dari host, 9 route Facility termasuk `facility/verifikasi`; SecurityVerification 6/6, seluruh suite 152 lulus, Pint lulus; daftar booking sah hari ini terbaca dari database dan jumlah awal catatan `booking.verify_view` tercatat sebagai pembanding DB-FAC-04 |
+| Catatan | Bagian D (UI-FAC-68 s.d. 73) dan DB-FAC-04 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
 ## Temuan selama pengujian
 
