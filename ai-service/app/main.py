@@ -5,7 +5,8 @@
 Endpoint (terpisah per model; kedua model dimuat SEKALI saat start):
 - GET  /health           versi dan spec_sha256 kedua model
 - POST /predict/jalur    satu mahasiswa -> jalur karier, probabilitas 5 jalur, faktor (LR)
-- POST /predict/risiko   1-500 mahasiswa -> tingkat risiko, probabilitas, jalur keputusan (pohon)
+- POST /predict/risiko   1-500 mahasiswa (fitur + konteks) -> tingkat risiko, probabilitas, jalur
+                         keputusan (pohon), penyesuaian aturan konsistensi label (DEF-ADV-012)
 
 Permintaan wajib menyertakan spec_sha256 model; bila berbeda, 409 (Laravel memakai fallback).
 Port tidak dibuka ke host (docker-compose: expose saja); hanya container app yang memanggil.
@@ -41,9 +42,17 @@ class CareerRequest(BaseModel):
     fitur: dict[str, Number]
 
 
+class RiskContext(BaseModel):
+    """Konteks aturan konsistensi label (BUKAN fitur model; dihitung extractor Laravel)."""
+    semester_berjalan: StrictInt = Field(ge=1, le=30)
+    sks_lulus: StrictInt = Field(ge=0, le=300)
+    sks_berjalan: StrictInt = Field(ge=0, le=60)
+
+
 class RiskItem(BaseModel):
     id: str = Field(min_length=1, max_length=64)
     fitur: dict[str, Number]
+    konteks: RiskContext
 
 
 class RiskRequest(BaseModel):
@@ -81,6 +90,6 @@ def predict_jalur(req: CareerRequest) -> dict:
 def predict_risiko(req: RiskRequest) -> dict:
     m = _check("risiko", req.spec_sha256)
     try:
-        return predict_risk(m, [(it.id, it.fitur) for it in req.items])
+        return predict_risk(m, [(it.id, it.fitur, it.konteks.model_dump()) for it in req.items])
     except ValueError as e:
         raise HTTPException(422, str(e)) from e

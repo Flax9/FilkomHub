@@ -163,6 +163,26 @@ def risk_features(spec: dict, student: Student) -> dict[str, float]:
     return {name: out[name] for name in feature_names(spec, "risiko")}
 
 
+def risk_context(spec: dict, student: Student) -> dict[str, int]:
+    """Konteks aturan konsistensi label Model A (BUKAN fitur model); identik dengan
+    RiskFeatureExtractor::context() di Laravel.
+
+    sks_berjalan = SKS MK yang sedang diambil (belum bernilai) dan belum pernah lulus; MK yang
+    diulang untuk memperbaiki nilai lulus tidak dihitung agar SKS tidak ganda.
+    """
+    best = best_attempts(spec, student["history"])
+    passed = {c for c, (_, g, _) in best.items() if _point(spec, g) > 0}
+    running: dict[str, int] = {}
+    for code, _, grade, sks in _known(spec, student["history"]):
+        if grade is None and code not in passed:
+            running[code] = sks
+    return {
+        "semester_berjalan": int(student["current_semester"]),
+        "sks_lulus": credits_passed(spec, student["history"]),
+        "sks_berjalan": sum(running.values()),
+    }
+
+
 def extract(spec: dict, model: str, student: Student) -> dict[str, float]:
     if model == "jalur":
         return career_features(spec, student)

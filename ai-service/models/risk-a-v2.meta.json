@@ -27,7 +27,7 @@
     "tinggi"
   ],
   "spec_version": "2026.11-1",
-  "spec_sha256": "5754f665df80ed49a23fad265c35d48e5f0c585bb791c133c07015fa192bd888",
+  "spec_sha256": "be462550a24896ad74b115322b2f2d266124b5612cf5f4bec643d003094a8a35",
   "generator": {
     "berkas": "config/generator_a.yaml",
     "n": 3000,
@@ -329,18 +329,23 @@
       "harapan": [
         "sedang"
       ],
-      "prediksi": "rendah",
-      "keyakinan": 0.8793526238352133,
-      "sesuai": false,
+      "prediksi": "sedang",
+      "keyakinan": 0.7032520325203252,
+      "sesuai": true,
       "probabilitas": {
-        "rendah": 0.8793526238352133,
-        "sedang": 0.08484551250613045,
-        "tinggi": 0.0358018636586562
+        "rendah": 0.0,
+        "sedang": 0.7032520325203252,
+        "tinggi": 0.2967479674796748
       },
       "di_luar_rentang": [],
       "label_harapan": [
         "Sedang"
       ],
+      "sebelum_aturan": {
+        "prediksi": "rendah",
+        "keyakinan": 0.8793526238352133
+      },
+      "penyesuaian": "Semester berjalan 9 dan SKS lulus 125 + SKS berjalan 6 = 131 < 144: lulus <= semester 9 tidak lagi mungkin.",
       "v1": {
         "prediksi": "rendah",
         "keyakinan": 0.8793526238352133
@@ -354,12 +359,12 @@
         "tinggi"
       ],
       "prediksi": "sedang",
-      "keyakinan": 0.724373576309795,
+      "keyakinan": 0.8784530386740331,
       "sesuai": true,
       "probabilitas": {
-        "rendah": 0.17539863325740318,
-        "sedang": 0.724373576309795,
-        "tinggi": 0.10022779043280182
+        "rendah": 0.0,
+        "sedang": 0.8784530386740331,
+        "tinggi": 0.12154696132596683
       },
       "di_luar_rentang": [
         "semester_selesai"
@@ -368,6 +373,11 @@
         "Sedang",
         "Tinggi"
       ],
+      "sebelum_aturan": {
+        "prediksi": "sedang",
+        "keyakinan": 0.724373576309795
+      },
+      "penyesuaian": "Semester berjalan 13 > 9: lulus <= semester 9 tidak lagi mungkin.",
       "v1": {
         "prediksi": "sedang",
         "keyakinan": 0.724373576309795
@@ -391,6 +401,11 @@
       "label_harapan": [
         "Rendah"
       ],
+      "sebelum_aturan": {
+        "prediksi": "rendah",
+        "keyakinan": 0.8793526238352133
+      },
+      "penyesuaian": null,
       "v1": {
         "prediksi": "rendah",
         "keyakinan": 0.8793526238352133
@@ -416,6 +431,11 @@
       "label_harapan": [
         "Rendah"
       ],
+      "sebelum_aturan": {
+        "prediksi": "rendah",
+        "keyakinan": 0.8793526238352133
+      },
+      "penyesuaian": null,
       "v1": {
         "prediksi": "rendah",
         "keyakinan": 0.8793526238352133
@@ -428,17 +448,22 @@
         "tinggi"
       ],
       "prediksi": "tinggi",
-      "keyakinan": 0.5684210526315789,
+      "keyakinan": 0.5934065934065934,
       "sesuai": true,
       "probabilitas": {
-        "rendah": 0.042105263157894736,
-        "sedang": 0.3894736842105263,
-        "tinggi": 0.5684210526315789
+        "rendah": 0.0,
+        "sedang": 0.4065934065934066,
+        "tinggi": 0.5934065934065934
       },
       "di_luar_rentang": [],
       "label_harapan": [
         "Tinggi"
       ],
+      "sebelum_aturan": {
+        "prediksi": "tinggi",
+        "keyakinan": 0.5684210526315789
+      },
+      "penyesuaian": "Semester berjalan 11 > 9: lulus <= semester 9 tidak lagi mungkin.",
       "v1": {
         "prediksi": "tinggi",
         "keyakinan": 0.5684210526315789
@@ -451,23 +476,170 @@
         "sedang",
         "tinggi"
       ],
-      "prediksi": "rendah",
-      "keyakinan": 0.5446428571428571,
-      "sesuai": false,
+      "prediksi": "sedang",
+      "keyakinan": 0.9607843137254902,
+      "sesuai": true,
       "probabilitas": {
-        "rendah": 0.5446428571428571,
-        "sedang": 0.4375,
-        "tinggi": 0.017857142857142856
+        "rendah": 0.0,
+        "sedang": 0.9607843137254902,
+        "tinggi": 0.0392156862745098
       },
       "di_luar_rentang": [],
       "label_harapan": [
         "Sedang",
         "Tinggi"
       ],
+      "sebelum_aturan": {
+        "prediksi": "rendah",
+        "keyakinan": 0.5446428571428571
+      },
+      "penyesuaian": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin.",
       "v1": {
         "prediksi": "rendah",
         "keyakinan": 0.5446428571428571
       }
     }
-  ]
+  ],
+  "aturan_konsistensi": {
+    "nama": "konsistensi_label",
+    "kelas_dinolkan": "rendah",
+    "semester_rendah_maks": 9,
+    "definisi": "Label rendah = lulus <= semester_rendah_maks. P(rendah) = 0 bila semester_berjalan > semester_rendah_maks, atau semester_berjalan = semester_rendah_maks dan sks_lulus + sks_berjalan < shared.kurikulum.min_sks. Probabilitas sisa dinormalisasi proporsional; bila sisa 0, seluruh massa ke kelas berikutnya (sedang). Tingkat = argmax baru (DEF-ADV-012).",
+    "min_sks": 144
+  },
+  "evaluasi_dengan_aturan": {
+    "dt": {
+      "macro_f1_rata": 0.7275042806773542,
+      "macro_f1_sd": 0.014389202447540123,
+      "akurasi_rata": 0.8146666666666667,
+      "f1_per_kelas": {
+        "rendah": 0.8987279843444227,
+        "sedang": 0.6161449752883031,
+        "tinggi": 0.667621776504298
+      },
+      "kalibrasi": {
+        "brier": 0.2917017676403782,
+        "brier_prior": 0.506153111111111,
+        "ece": 0.025872511007502923,
+        "reliabilitas": [
+          {
+            "bin": "0.0-0.2",
+            "n": 0,
+            "keyakinan": null,
+            "akurasi": null
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 0,
+            "keyakinan": null,
+            "akurasi": null
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 188,
+            "keyakinan": 0.55746486774927,
+            "akurasi": 0.5212765957446809
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 494,
+            "keyakinan": 0.7137537476701548,
+            "akurasi": 0.6356275303643725
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 2318,
+            "keyakinan": 0.8905175955722993,
+            "akurasi": 0.8766177739430544
+          }
+        ]
+      },
+      "cm": [
+        [
+          1837,
+          117,
+          15
+        ],
+        [
+          207,
+          374,
+          69
+        ],
+        [
+          75,
+          73,
+          233
+        ]
+      ],
+      "disesuaikan_persen": 9.133333333333333,
+      "disesuaikan_label_rendah": 14
+    },
+    "lr": {
+      "macro_f1_rata": 0.7086754293359099,
+      "macro_f1_sd": 0.02274119095907492,
+      "akurasi_rata": 0.8146666666666667,
+      "f1_per_kelas": {
+        "rendah": 0.9034858904434432,
+        "sedang": 0.5817524841915086,
+        "tinggi": 0.6420118343195266
+      },
+      "kalibrasi": {
+        "brier": 0.2968645270183981,
+        "brier_prior": 0.506153111111111,
+        "ece": 0.047734539722313694,
+        "reliabilitas": [
+          {
+            "bin": "0.0-0.2",
+            "n": 0,
+            "keyakinan": null,
+            "akurasi": null
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 15,
+            "keyakinan": 0.3836128495419472,
+            "akurasi": 0.4666666666666667
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 649,
+            "keyakinan": 0.510807361850531,
+            "akurasi": 0.5978428351309707
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 737,
+            "keyakinan": 0.7085620550896209,
+            "akurasi": 0.8222523744911805
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 1599,
+            "keyakinan": 0.903490947061986,
+            "akurasi": 0.9024390243902439
+          }
+        ]
+      },
+      "cm": [
+        [
+          1905,
+          51,
+          13
+        ],
+        [
+          263,
+          322,
+          65
+        ],
+        [
+          80,
+          84,
+          217
+        ]
+      ],
+      "disesuaikan_persen": 9.133333333333333,
+      "disesuaikan_label_rendah": 14
+    }
+  },
+  "model_di_serve": "risk-a-v2 + aturan konsistensi label"
 }

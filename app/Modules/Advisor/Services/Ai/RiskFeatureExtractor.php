@@ -23,6 +23,40 @@ final class RiskFeatureExtractor
         return $this->extract(RawStudent::fromProfile($profile));
     }
 
+    /** @return array{semester_berjalan: int, sks_lulus: int, sks_berjalan: int} */
+    public function contextForProfile(AcademicProfile $profile): array
+    {
+        return $this->context(RawStudent::fromProfile($profile));
+    }
+
+    /**
+     * Konteks aturan konsistensi label (BUKAN fitur model), identik dengan
+     * ai-service/app/features.py risk_context(). Dikirim ke /predict/risiko sebagai "konteks".
+     * sks_berjalan = SKS MK yang sedang diambil (belum bernilai) dan belum pernah lulus; MK yang
+     * diulang untuk memperbaiki nilai lulus tidak dihitung agar SKS tidak ganda.
+     *
+     * @param  array{current_semester: int, history: list<array>, portfolio?: list<array<string, mixed>>}  $student
+     * @return array{semester_berjalan: int, sks_lulus: int, sks_berjalan: int}
+     */
+    public function context(array $student): array
+    {
+        $records = RawStudent::records($student['history'], $this->spec->catalog());
+        $passed = array_keys(array_filter(AcademicCalculator::bestAttempts($records), fn ($r) => GradeScale::isPassed($r->grade)));
+
+        $running = [];
+        foreach ($records as $r) {
+            if ($r->grade === null && ! in_array($r->courseCode, $passed, true)) {
+                $running[$r->courseCode] = $r->credits;
+            }
+        }
+
+        return [
+            'semester_berjalan' => (int) $student['current_semester'],
+            'sks_lulus' => AcademicCalculator::creditsPassed($records),
+            'sks_berjalan' => array_sum($running),
+        ];
+    }
+
     /** @param array{current_semester: int, history: list<array>, portfolio: list<array<string, mixed>>} $student */
     public function extract(array $student): FeatureVector
     {

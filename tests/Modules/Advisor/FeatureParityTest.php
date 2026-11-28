@@ -81,6 +81,20 @@ class FeatureParityTest extends TestCase
         $this->assertVectorMatches($student['expected'][$model], $vector->toArray(), "{$id}/{$model}");
     }
 
+    /** Konteks aturan konsistensi label Model A (DEF-ADV-012) identik dengan Python. */
+    #[DataProvider('contextCases')]
+    public function test_paritas_konteks_risiko_dengan_python(string $id): void
+    {
+        $student = collect(self::fixture()['mahasiswa'])->firstWhere('id', $id);
+
+        $this->assertSame($student['expected']['konteks_risiko'], app(RiskFeatureExtractor::class)->context($student));
+    }
+
+    public static function contextCases(): array
+    {
+        return collect(self::fixture()['mahasiswa'])->mapWithKeys(fn ($s) => [$s['id'] => [$s['id']]])->all();
+    }
+
     public function test_hash_spec_per_model_sama_dengan_python(): void
     {
         $expected = self::fixture()['spec_sha256'];

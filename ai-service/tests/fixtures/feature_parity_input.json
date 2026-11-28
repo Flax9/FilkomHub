@@ -41,6 +41,16 @@
       "portfolio": []
     },
     {
+      "id": "semester_9_berjalan",
+      "current_semester": 9,
+      "history": [
+        ["CIF61101", 1, "A"], ["CIF61102", 1, "A"], ["CIF61106", 1, "B"],
+        ["CIF61202", 2, "E"], ["CIF61402", 4, "D"],
+        ["CIF61801", 9, null], ["CIF61202", 9, null], ["CIF61402", 9, null], ["XXX99999", 9, null]
+      ],
+      "portfolio": []
+    },
+    {
       "id": "semester_pertama",
       "current_semester": 1,
       "history": [

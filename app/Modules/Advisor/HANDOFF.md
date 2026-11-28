@@ -220,7 +220,8 @@ Rencana disetujui pemilik ADV pada 29-11-2026: 11 tahap (T1–T11), review per t
 secara independen: pytest/PHPUnit lulus, sha256 CSV identik), **T3–T4** (training + evaluasi;
 direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** (serving FastAPI,
 `chore(core)` compose/.env/CONTRIBUTING; direview: respons identik) dan **pemantapan model**
-(DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; menunggu review).
+(DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; direview) dan
+**aturan konsistensi label Model A** (DEF-ADV-012 Fixed; menunggu retest Claude untuk Verified).
 **T7 ditunda** atas keputusan pemilik ADV sampai model mantap. Belum: adapter AI (T7), batch
 risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
 
@@ -334,16 +335,30 @@ risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   dipasang di T7); CONTRIBUTING: `ai-service/**` milik ADV, definisi service di compose tetap area
   bersama. **`.env` lokal tidak diubah**: salin dua baris itu sendiri saat T7.
 - **Pemantapan model (setelah review T5–T6; laporan evaluasi bagian 3a–3e)**:
-  - **DEF-ADV-012 (Medium, Open)**: `risk-a-v1` memprediksi Rani Rendah 0,88 padahal Rani tidak
-    mungkin lulus ≤ semester 9. Diterapkan: fitur `semester_selesai` (semester berjalan − 1) di spec
-    Model A (`versi_fitur` 2; hash Model B **tidak berubah**, dijaga tes), paritas Python/PHP, model
-    `risk-a-v2` (di-serve; v1 riwayat, tidak dapat dimuat dengan spec baru). **Gejala tidak hilang**:
-    pohon v2 identik dengan v1 dan tidak memakai `semester_selesai`; Rani tetap Rendah 0,88;
-    5,7 % mahasiswa latih smt ≥ 10 diprediksi Rendah walau mustahil menurut definisi label.
-    Macro-F1 v1 0,730 ± 0,009 → v2 0,722 ± 0,014. Diagnostik (tidak diterapkan): pohon 4–8 → Rani
-    Rendah 0,55; fitur proyeksi SKS → Rani Rendah 0,88. **Usulan untuk diputuskan:** batasan logis
-    dari definisi label, P(Rendah) = 0 bila semester berjalan ≥ 10, atau = 9 dan SKS lulus + SKS
-    berjalan < 144. Rincian di `docs/defect-log.md`.
+  - **DEF-ADV-012 (Medium, Fixed; Verified menunggu retest Claude)**: `risk-a-v1` memprediksi Rani
+    Rendah 0,88 padahal Rani tidak mungkin lulus ≤ semester 9.
+    - Perbaikan 1: fitur `semester_selesai` (semester berjalan − 1) di spec Model A (`versi_fitur` 2;
+      hash Model B **tidak berubah**, dijaga tes), paritas Python/PHP, model `risk-a-v2`. **Gejala
+      tidak hilang**: pohon v2 identik dengan v1, Rani tetap Rendah 0,88; macro-F1 0,730 → 0,722.
+    - **Perbaikan 2 (keputusan pemilik ADV): aturan konsistensi label**, post-processing di
+      ai-service (`app/consistency.py`), dipakai sama oleh evaluasi, serving, dan (nanti) Laravel:
+      P(Rendah) = 0 bila semester berjalan ≥ 10, atau = 9 dan `sks_lulus + sks_berjalan` < `min_sks`;
+      sisa dinormalisasi proporsional; tingkat = argmax baru. Parameter di spec
+      (`models.risiko.aturan_konsistensi`, `konteks`), sehingga hash risiko berubah dan meta
+      `risk-a-v2` ditulis ulang (estimator `.joblib` **identik**, sha256 `3b20b728…`).
+    - `konteks` (`semester_berjalan`, `sks_lulus`, `sks_berjalan`) **bukan fitur model**; Laravel
+      menghitungnya dengan `RiskFeatureExtractor::context()` (paritas dengan Python diuji).
+      `sks_berjalan` = SKS MK sedang diambil yang belum pernah lulus (MK diulang untuk memperbaiki
+      nilai lulus tidak dihitung, agar tidak ganda). `/predict/risiko` mewajibkan `konteks` per item.
+    - Respons memuat **`penyesuaian`** (`aturan`, `alasan`, `tingkat_sebelum`,
+      `probabilitas_sebelum`); `jalur_keputusan` tetap jalur pohon sebelum aturan. **Kartu T8 wajib
+      menyebutnya**, misalnya "disesuaikan dengan aturan konsistensi: lulus ≤ semester 9 tidak lagi mungkin".
+    - Model A disebut **"model + aturan konsistensi label"**. Out-of-fold pohon sebelum → sesudah
+      aturan: macro-F1 0,722 → **0,728**, Brier 0,297 → 0,292, ECE 0,021 → 0,026 (sedikit memburuk,
+      masih baik). Aturan berlaku pada 9,1 % mahasiswa latih; 14 di antaranya berlabel Rendah (noise η).
+    - Live: Rani → **Sedang 0,70** (sebelum aturan Rendah 0,88); Andi tetap Sedang (0,72 → 0,88).
+    - Diagnostik yang ditolak (tidak diterapkan): pohon 4–8 (Rani Rendah 0,55); fitur proyeksi SKS
+      (Rani Rendah 0,88).
   - **Kalibrasi** (out-of-fold, model di-serve): B LR Brier 0,538 (prior 0,774), ECE 0,025; A pohon
     Brier 0,297 (prior 0,506), ECE 0,021. Keduanya baik; tidak ada kalibrasi ulang.
   - **Uji perilaku** (200 profil, `tests/test_behavior.py`): B: 9/10 uji tanpa pelanggaran;
@@ -355,12 +370,12 @@ risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
     Frekuensi pada data latih: B 9,1 %, A 8,5 % profil mendapat ≥ 1 peringatan. Andi mendapat
     peringatan `semester_selesai` 12 > p99 11 (data latih hanya sampai smt 12 berjalan).
   - **Uji kewajaran**: B 6/6 sesuai (Rani Data/AI 0,55; Andi SI 0,42; jaringan/UI-UX/SI/pemrograman
-    kuat tepat). A 4/6: **tidak sesuai** Rani (Rendah, harapan Sedang; DEF-ADV-012) dan
-    `smt10_tertinggal` (Rendah 0,54, harapan Sedang/Tinggi; gejala yang sama).
+    kuat tepat). A (model + aturan) **6/6**: Rani Sedang 0,70, `smt10_tertinggal` Sedang 0,96 (sebelum
+    aturan keduanya Rendah, 4/6). Uji kewajaran 6/6 dijaga `tests/test_consistency.py`.
   - Fixture `ai-service/tests/fixtures/demo_students.json` (Rani, Andi pada DB bersih) dijaga
     `FeatureParityTest::test_fixture_demo_sama_dengan_data_dummy_dan_seeder`.
-- Tes: pytest **69 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
-  148 passed (`FeatureParityTest` 12).
+- Tes: pytest **91 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko;
+  `test_consistency.py` 14); PHPUnit **154 passed** (`FeatureParityTest` 18, termasuk paritas konteks).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |

@@ -3,7 +3,7 @@
   "spec_version": "2026.11-1",
   "spec_sha256": {
     "jalur": "d47f819acbd48bf113700a971f993146508e8364c46c59e5457a45fe556a1447",
-    "risiko": "5754f665df80ed49a23fad265c35d48e5f0c585bb791c133c07015fa192bd888"
+    "risiko": "be462550a24896ad74b115322b2f2d266124b5612cf5f4bec643d003094a8a35"
   },
   "mahasiswa": [
     {
@@ -293,6 +293,11 @@
           "rasio_skm": 1.1,
           "ipk_kumulatif": 3.28,
           "semester_selesai": 5
+        },
+        "konteks_risiko": {
+          "semester_berjalan": 6,
+          "sks_lulus": 92,
+          "sks_berjalan": 8
         }
       }
     },
@@ -357,6 +362,100 @@
           "rasio_skm": 0.0,
           "ipk_kumulatif": 3.13,
           "semester_selesai": 1
+        },
+        "konteks_risiko": {
+          "semester_berjalan": 2,
+          "sks_lulus": 8,
+          "sks_berjalan": 2
+        }
+      }
+    },
+    {
+      "id": "semester_9_berjalan",
+      "current_semester": 9,
+      "history": [
+        [
+          "CIF61101",
+          1,
+          "A"
+        ],
+        [
+          "CIF61102",
+          1,
+          "A"
+        ],
+        [
+          "CIF61106",
+          1,
+          "B"
+        ],
+        [
+          "CIF61202",
+          2,
+          "E"
+        ],
+        [
+          "CIF61402",
+          4,
+          "D"
+        ],
+        [
+          "CIF61801",
+          9,
+          null
+        ],
+        [
+          "CIF61202",
+          9,
+          null
+        ],
+        [
+          "CIF61402",
+          9,
+          null
+        ],
+        [
+          "XXX99999",
+          9,
+          null
+        ]
+      ],
+      "portfolio": [],
+      "expected": {
+        "jalur": {
+          "nilai_rumpun_pemrograman": 3.0,
+          "nilai_rumpun_data_ai": 0.0,
+          "nilai_rumpun_jaringan_keamanan": 1.0,
+          "nilai_rumpun_sistem_informasi": 0.0,
+          "nilai_rumpun_uiux": 0.0,
+          "n_sertifikat_pemrograman": 0,
+          "n_sertifikat_data_ai": 0,
+          "n_sertifikat_jaringan_keamanan": 0,
+          "n_sertifikat_sistem_informasi": 0,
+          "n_sertifikat_uiux": 0,
+          "skor_prestasi": 0,
+          "n_workshop_seminar": 0,
+          "skm_total": 0,
+          "ipk_kumulatif": 2.13
+        },
+        "risiko": {
+          "ip_rata_3_terakhir": 1.5,
+          "tren_ip": -0.6428571428571428,
+          "variasi_ip": 1.4719601443879744,
+          "penurunan_ip_terbesar": 3.5,
+          "n_mk_tidak_lulus": 1,
+          "rasio_mk_tidak_lulus": 0.2,
+          "n_mk_diulang": 2,
+          "rasio_sks_lulus_target": 0.08333333333333333,
+          "n_mk_wajib_tertunda": 30,
+          "rasio_skm": 0.0,
+          "ipk_kumulatif": 2.13,
+          "semester_selesai": 8
+        },
+        "konteks_risiko": {
+          "semester_berjalan": 9,
+          "sks_lulus": 12,
+          "sks_berjalan": 9
         }
       }
     },
@@ -414,6 +513,11 @@
           "rasio_skm": 0.0,
           "ipk_kumulatif": 0.0,
           "semester_selesai": 0
+        },
+        "konteks_risiko": {
+          "semester_berjalan": 1,
+          "sks_lulus": 0,
+          "sks_berjalan": 6
         }
       }
     }

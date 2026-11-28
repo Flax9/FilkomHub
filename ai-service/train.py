@@ -40,8 +40,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-from app import analysis, generator_a, generator_b
-from app.features import extract
+from app import analysis, consistency, generator_a, generator_b
+from app.features import extract, risk_context
 from app.generate import dataset
 from app.generator_common import load_config
 from app.rules import RISK_RULE, RuleClassifier
@@ -51,7 +51,7 @@ ROOT = Path(__file__).resolve().parent
 SETTINGS = {
     "jalur": {"version": "career-b-v2", "final": "lr", "generator": generator_b, "config": "b", "label": "Model B: jalur karier",
               "dt_grid": {"max_depth": [3, 4, 5]}, "lr_grid": {"lr__C": [0.1, 1.0, 10.0]}},
-    "risiko": {"version": "risk-a-v2", "final": "dt", "generator": generator_a, "config": "a", "label": "Model A: risiko studi",
+    "risiko": {"version": "risk-a-v2", "final": "dt", "generator": generator_a, "config": "a", "label": "Model A: risiko studi (model + aturan konsistensi label)",
                "dt_grid": {"max_depth": [3, 4, 5], "class_weight": [None, "balanced"]},
                "lr_grid": {"lr__C": [0.1, 1.0, 10.0], "lr__class_weight": [None, "balanced"]}},
 }
@@ -72,6 +72,28 @@ def build_data(model: str, n: int | None, seed: int | None):
     return spec, cfg, names, classes, X, y, latent
 
 
+def risk_contexts(spec: dict, cfg: dict, n: int | None, seed: int | None) -> list[dict[str, int]]:
+    """Konteks aturan konsistensi label per mahasiswa (generator A dengan seed sama = data identik)."""
+    return [risk_context(spec, st) for st in generator_a.generate(spec, cfg, n=n, seed=seed)]
+
+
+def after_rule(spec, classes, y, res, contexts) -> dict[str, dict]:
+    """Metrik out-of-fold SESUDAH aturan konsistensi label untuk dt dan lr (fold yang sama)."""
+    out = {}
+    for w in ("dt", "lr"):
+        P, mask = consistency.adjust_matrix(spec, classes, res[w]["proba"], contexts)
+        pred = P.argmax(axis=1)
+        folds = res["_fold"]
+        f1s = [f1_score(y[folds == f], pred[folds == f], average="macro", labels=range(len(classes)), zero_division=0)
+               for f in sorted(set(folds.tolist()))]
+        accs = [accuracy_score(y[folds == f], pred[folds == f]) for f in sorted(set(folds.tolist()))]
+        out[w] = {"f1": f1s, "acc": accs, "proba": P, "oof": pred, "disesuaikan": mask,
+                  "f1_per_kelas": f1_score(y, pred, average=None, labels=range(len(classes)), zero_division=0).tolist(),
+                  "cm": confusion_matrix(y, pred, labels=range(len(classes))).tolist(),
+                  "kalibrasi": analysis.calibration(y, P, len(classes))}
+    return out
+
+
 def make(model: str, which: str, spec: dict, names: list[str], classes: list[str], seed: int, folds: int):
     inner = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
     s = SETTINGS[model]
@@ -88,7 +110,9 @@ def make(model: str, which: str, spec: dict, names: list[str], classes: list[str
 def evaluate(model, spec, names, classes, X, y, seed, folds):
     outer = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
     res = {w: {"f1": [], "acc": [], "oof": np.zeros_like(y), "params": [], "proba": np.zeros((len(y), len(classes)))} for w in ESTIMATORS}
-    for train, test in outer.split(X, y):
+    res["_fold"] = np.zeros(len(y), dtype=int)
+    for fold, (train, test) in enumerate(outer.split(X, y)):
+        res["_fold"][test] = fold
         for w in ESTIMATORS:
             est = make(model, w, spec, names, classes, seed, folds).fit(X[train], y[train])
             pred = est.predict(X[test])
@@ -151,13 +175,20 @@ def sanity(model, spec, names, classes, final, out_dir: Path, ranges: dict) -> l
     for c in cases:
         feats = extract(spec, model, c["mahasiswa"])
         x = np.array([[feats[k] for k in names]])
-        p = np.zeros(len(classes))
-        p[final.classes_] = final.predict_proba(x)[0]
+        p0 = np.zeros(len(classes))
+        p0[final.classes_] = final.predict_proba(x)[0]
+        reason = None
+        p = p0
+        if model == "risiko":  # Model A = pohon + aturan konsistensi label (DEF-ADV-012)
+            p, reason = consistency.adjust(spec, classes, p0, risk_context(spec, c["mahasiswa"]))
         k = int(np.argmax(p))
         row = {"id": c["id"], "deskripsi": c["deskripsi"], "harapan": c["harapan"], "prediksi": classes[k],
                "keyakinan": float(p[k]), "sesuai": classes[k] in c["harapan"],
                "probabilitas": {cl: float(v) for cl, v in zip(classes, p)},
                "di_luar_rentang": analysis.out_of_range(feats, ranges), "label_harapan": [labels[h] for h in c["harapan"]]}
+        if model == "risiko":
+            row["sebelum_aturan"] = {"prediksi": classes[int(np.argmax(p0))], "keyakinan": float(p0.max())}
+            row["penyesuaian"] = reason
         if v1 is not None:
             est, v1_names = v1
             pv = np.zeros(len(classes))
@@ -371,6 +402,38 @@ def analysis_sections(model, classes, labels, res, meta) -> list[str]:
                          f"{e['akurasi_rata']:.3f} | " + " | ".join(f"{e['f1_per_kelas'][k]:.3f}" for k in classes) + " |")
             L += ["", "Prediksi v1 untuk setiap profil uji kewajaran ada di kolom v1 bagian 3e.", ""]
 
+    if model == "risiko" and "evaluasi_dengan_aturan" in meta:
+        r = meta["aturan_konsistensi"]
+        L += ["## 3a-2. Aturan konsistensi label (keputusan pemilik ADV, perbaikan DEF-ADV-012)", "",
+              f"Model A yang di-serve adalah **model + aturan konsistensi label**: setelah prediksi pohon, P(Rendah) = 0 "
+              f"bila semester berjalan > {r['semester_rendah_maks']}, atau semester berjalan = {r['semester_rendah_maks']} dan "
+              f"SKS lulus + SKS berjalan < {r['min_sks']} (min_sks dari spec); sisa probabilitas dinormalisasi proporsional, "
+              "tingkat = argmax baru. Aturan diturunkan dari definisi label (Rendah = lulus <= semester "
+              f"{r['semester_rendah_maks']}), bukan disetel dari data. Konteks (semester berjalan, SKS lulus, SKS berjalan) "
+              "dikirim terpisah dari fitur; generator A menyediakan konteks yang sama (beban SKS pada semester observasi).", "",
+              "Metrik out-of-fold **sebelum dan sesudah** aturan (fold luar yang sama):", "",
+              "| Kandidat | Macro-F1 | Akurasi | " + " | ".join(f"F1 {labels[k]}" for k in classes) + " | Brier | ECE |",
+              "|---|---|---|" + "---|" * len(classes) + "---|---|"]
+        for w in ("dt", "lr"):
+            e, cal = meta["evaluasi"][w], meta["kalibrasi"][w]
+            a = meta["evaluasi_dengan_aturan"][w]
+            tag = " **(di-serve)**" if w == served else ""
+            L.append(f"| {NAMES[w].split(' (')[0]} | {e['macro_f1_rata']:.3f} ± {e['macro_f1_sd']:.3f} | {e['akurasi_rata']:.3f} | "
+                     + " | ".join(f"{e['f1_per_kelas'][k]:.3f}" for k in classes) + f" | {cal['brier']:.3f} | {cal['ece']:.3f} |")
+            L.append(f"| {NAMES[w].split(' (')[0]} + aturan{tag} | {a['macro_f1_rata']:.3f} ± {a['macro_f1_sd']:.3f} | {a['akurasi_rata']:.3f} | "
+                     + " | ".join(f"{a['f1_per_kelas'][k]:.3f}" for k in classes) + f" | {a['kalibrasi']['brier']:.3f} | {a['kalibrasi']['ece']:.3f} |")
+        a = meta["evaluasi_dengan_aturan"][served]
+        L += ["", f"Aturan berlaku pada {a['disesuaikan_persen']:.1f} % mahasiswa data latih. Di antara mereka, "
+                  f"{a['disesuaikan_label_rendah']} berlabel Rendah (hanya mungkin lewat noise label eta), sehingga aturan "
+                  "dapat menurunkan skor pada sampel noise itu.", "",
+              f"Confusion matrix {NAMES[served].split(' (')[0]} + aturan (out-of-fold):", "",
+              "| Sebenarnya \\ Prediksi | " + " | ".join(labels[k] for k in classes) + " |", "|---|" + "---|" * len(classes)]
+        for i, k in enumerate(classes):
+            L.append(f"| {labels[k]} | " + " | ".join(str(v) for v in a["cm"][i]) + " |")
+        L += ["", "Bagian 3b (kalibrasi) dan 3c (uji perilaku) di bawah memakai probabilitas pohon **sebelum** aturan; "
+                  "kalibrasi sesudah aturan ada di tabel di atas. Aturan hanya memindahkan massa dari Rendah, sehingga "
+                  "arah uji perilaku P(Tinggi) tidak dapat memburuk karenanya.", ""]
+
     L += ["## 3b. Kalibrasi (probabilitas out-of-fold)", "",
           "Brier multikelas = rata-rata sum_c (p_c - y_c)^2 (0 = sempurna); pembanding = Brier bila selalu memprediksi "
           "proporsi kelas data latih. ECE = rata-rata tertimbang |keyakinan - akurasi| per bin. Keyakinan = probabilitas kelas terprediksi.", "",
@@ -433,13 +496,15 @@ def analysis_sections(model, classes, labels, res, meta) -> list[str]:
     L.append("")
 
     L += ["## 3e. Uji kewajaran", "", "Harapan ditulis sebelum melihat hasil; model tidak diubah demi tabel ini.", "",
-          "| Profil | Deskripsi | Harapan | Prediksi (keyakinan) | Sesuai | Di luar rentang |"
-          + (" v1 |" if model == "risiko" else ""),
-          "|---|---|---|---|---|---|" + ("---|" if model == "risiko" else "")]
+          ("| Profil | Deskripsi | Harapan | Prediksi model + aturan (keyakinan) | Sesuai | Di luar rentang | Sebelum aturan | Aturan berlaku | v1 |"
+           if model == "risiko" else "| Profil | Deskripsi | Harapan | Prediksi (keyakinan) | Sesuai | Di luar rentang |"),
+          "|---|---|---|---|---|---|" + ("---|---|---|" if model == "risiko" else "")]
     for r in meta["uji_kewajaran"]:
         line = (f"| `{r['id']}` | {r['deskripsi']} | {' / '.join(r['label_harapan'])} | {labels[r['prediksi']]} ({r['keyakinan']:.2f}) | "
                 f"{'ya' if r['sesuai'] else '**tidak**'} | {', '.join(f'`{x}`' for x in r['di_luar_rentang']) or '–'} |")
         if model == "risiko":
+            sb = r["sebelum_aturan"]
+            line += f" {labels[sb['prediksi']]} ({sb['keyakinan']:.2f}) | {'ya' if r['penyesuaian'] else '–'} |"
             line += f" {labels[r['v1']['prediksi']]} ({r['v1']['keyakinan']:.2f}) |" if "v1" in r else " – |"
         L.append(line)
     n_ok = sum(r["sesuai"] for r in meta["uji_kewajaran"])
@@ -501,6 +566,17 @@ def run(model: str, report: str | None, out_dir: str | None = None, n: int | Non
     # Uji perilaku dan uji kewajaran model final.
     meta["uji_perilaku"] = analysis.behavior_checks(model, final, spec, X, names, classes)
     meta["uji_kewajaran"] = sanity(model, spec, names, classes, final, out, meta["rentang_latih"])
+    if model == "risiko":
+        # Evaluasi "model + aturan konsistensi label" pada probabilitas out-of-fold yang sama.
+        after = after_rule(spec, classes, y, res, risk_contexts(spec, cfg, n, seed))
+        meta["aturan_konsistensi"] = consistency.rule(spec)
+        meta["evaluasi_dengan_aturan"] = {
+            w: {"macro_f1_rata": float(np.mean(a["f1"])), "macro_f1_sd": float(np.std(a["f1"])),
+                "akurasi_rata": float(np.mean(a["acc"])), "f1_per_kelas": dict(zip(classes, a["f1_per_kelas"])),
+                "kalibrasi": a["kalibrasi"], "cm": a["cm"], "disesuaikan_persen": float(a["disesuaikan"].mean() * 100),
+                "disesuaikan_label_rendah": int(((y == classes.index("rendah")) & a["disesuaikan"]).sum())}
+            for w, a in after.items()}
+        meta["model_di_serve"] = f"{version} + aturan konsistensi label"
     (out / f"{version}.meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if report:
         Path(report).write_text(report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) + "\n", encoding="utf-8")

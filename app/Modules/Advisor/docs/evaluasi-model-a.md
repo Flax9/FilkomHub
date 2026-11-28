@@ -1,4 +1,4 @@
-# Laporan evaluasi Model A: risiko studi (`risk-a-v2`)
+# Laporan evaluasi Model A: risiko studi (model + aturan konsistensi label) (`risk-a-v2`)
 
 > **DATA SINTETIS.** Seluruh angka di laporan ini dihitung pada data yang dibangkitkan generator
 > `ai-service/app/generator_a.py` dengan parameter di bawah,
@@ -173,6 +173,31 @@ Confusion matrix Baseline aturan (baris = label sebenarnya, kolom = prediksi, ou
 
 Prediksi v1 untuk setiap profil uji kewajaran ada di kolom v1 bagian 3e.
 
+## 3a-2. Aturan konsistensi label (keputusan pemilik ADV, perbaikan DEF-ADV-012)
+
+Model A yang di-serve adalah **model + aturan konsistensi label**: setelah prediksi pohon, P(Rendah) = 0 bila semester berjalan > 9, atau semester berjalan = 9 dan SKS lulus + SKS berjalan < 144 (min_sks dari spec); sisa probabilitas dinormalisasi proporsional, tingkat = argmax baru. Aturan diturunkan dari definisi label (Rendah = lulus <= semester 9), bukan disetel dari data. Konteks (semester berjalan, SKS lulus, SKS berjalan) dikirim terpisah dari fitur; generator A menyediakan konteks yang sama (beban SKS pada semester observasi).
+
+Metrik out-of-fold **sebelum dan sesudah** aturan (fold luar yang sama):
+
+| Kandidat | Macro-F1 | Akurasi | F1 Rendah | F1 Sedang | F1 Tinggi | Brier | ECE |
+|---|---|---|---|---|---|---|---|
+| Decision Tree | 0.722 ± 0.014 | 0.811 | 0.896 | 0.605 | 0.666 | 0.297 | 0.021 |
+| Decision Tree + aturan **(di-serve)** | 0.728 ± 0.014 | 0.815 | 0.899 | 0.616 | 0.668 | 0.292 | 0.026 |
+| Logistic Regression multinomial | 0.695 ± 0.021 | 0.806 | 0.898 | 0.547 | 0.642 | 0.309 | 0.055 |
+| Logistic Regression multinomial + aturan | 0.709 ± 0.023 | 0.815 | 0.903 | 0.582 | 0.642 | 0.297 | 0.048 |
+
+Aturan berlaku pada 9.1 % mahasiswa data latih. Di antara mereka, 14 berlabel Rendah (hanya mungkin lewat noise label eta), sehingga aturan dapat menurunkan skor pada sampel noise itu.
+
+Confusion matrix Decision Tree + aturan (out-of-fold):
+
+| Sebenarnya \ Prediksi | Rendah | Sedang | Tinggi |
+|---|---|---|---|
+| Rendah | 1837 | 117 | 15 |
+| Sedang | 207 | 374 | 69 |
+| Tinggi | 75 | 73 | 233 |
+
+Bagian 3b (kalibrasi) dan 3c (uji perilaku) di bawah memakai probabilitas pohon **sebelum** aturan; kalibrasi sesudah aturan ada di tabel di atas. Aturan hanya memindahkan massa dari Rendah, sehingga arah uji perilaku P(Tinggi) tidak dapat memburuk karenanya.
+
 ## 3b. Kalibrasi (probabilitas out-of-fold)
 
 Brier multikelas = rata-rata sum_c (p_c - y_c)^2 (0 = sempurna); pembanding = Brier bila selalu memprediksi proporsi kelas data latih. ECE = rata-rata tertimbang |keyakinan - akurasi| per bin. Keyakinan = probabilitas kelas terprediksi.
@@ -235,21 +260,21 @@ Proporsi profil data latih yang akan mendapat >= 1 peringatan: **8.5 %** (acuan 
 
 Harapan ditulis sebelum melihat hasil; model tidak diubah demi tabel ini.
 
-| Profil | Deskripsi | Harapan | Prediksi (keyakinan) | Sesuai | Di luar rentang | v1 |
-|---|---|---|---|---|---|---|
-| `rani` | Akun demo (Smt 9, kurang 19 SKS, smt ini hanya skripsi: lulus paling cepat smt 10 (label Sedang)) | Sedang | Rendah (0.88) | **tidak** | – | Rendah (0.88) |
-| `andi` | Akun demo (Smt 13, IP 3 smt terakhir 1,33, 140/144 SKS: lulus smt 13-14 atau tidak lulus) | Sedang / Tinggi | Sedang (0.72) | ya | `semester_selesai` | Sedang (0.72) |
-| `ipk_tinggi_smt4` | Smt 4 berjalan; semua MK A/B+, tanpa MK gagal | Rendah | Rendah (0.88) | ya | – | Rendah (0.88) |
-| `lancar_smt8` | Smt 8 berjalan; semua MK B, MK pilihan sesuai paket, tanpa MK gagal | Rendah | Rendah (0.88) | ya | `variasi_ip` | Rendah (0.88) |
-| `smt11_banyak_gagal` | Smt 11 berjalan; nilai bawaan C, 8 MK wajib awal E (diulang dengan C), sedikit MK pilihan | Tinggi | Tinggi (0.57) | ya | – | Tinggi (0.57) |
-| `smt10_tertinggal` | Smt 10 berjalan; nilai bawaan C+, 4 MK wajib E tidak diulang, MK pilihan minim | Sedang / Tinggi | Rendah (0.54) | **tidak** | – | Rendah (0.54) |
+| Profil | Deskripsi | Harapan | Prediksi model + aturan (keyakinan) | Sesuai | Di luar rentang | Sebelum aturan | Aturan berlaku | v1 |
+|---|---|---|---|---|---|---|---|---|
+| `rani` | Akun demo (Smt 9, kurang 19 SKS, smt ini hanya skripsi: lulus paling cepat smt 10 (label Sedang)) | Sedang | Sedang (0.70) | ya | – | Rendah (0.88) | ya | Rendah (0.88) |
+| `andi` | Akun demo (Smt 13, IP 3 smt terakhir 1,33, 140/144 SKS: lulus smt 13-14 atau tidak lulus) | Sedang / Tinggi | Sedang (0.88) | ya | `semester_selesai` | Sedang (0.72) | ya | Sedang (0.72) |
+| `ipk_tinggi_smt4` | Smt 4 berjalan; semua MK A/B+, tanpa MK gagal | Rendah | Rendah (0.88) | ya | – | Rendah (0.88) | – | Rendah (0.88) |
+| `lancar_smt8` | Smt 8 berjalan; semua MK B, MK pilihan sesuai paket, tanpa MK gagal | Rendah | Rendah (0.88) | ya | `variasi_ip` | Rendah (0.88) | – | Rendah (0.88) |
+| `smt11_banyak_gagal` | Smt 11 berjalan; nilai bawaan C, 8 MK wajib awal E (diulang dengan C), sedikit MK pilihan | Tinggi | Tinggi (0.59) | ya | – | Tinggi (0.57) | ya | Tinggi (0.57) |
+| `smt10_tertinggal` | Smt 10 berjalan; nilai bawaan C+, 4 MK wajib E tidak diulang, MK pilihan minim | Sedang / Tinggi | Sedang (0.96) | ya | – | Rendah (0.54) | ya | Rendah (0.54) |
 
-Sesuai harapan: 4 dari 6 profil.
+Sesuai harapan: 6 dari 6 profil.
 
 ## 4. Model final (dipakai serving)
 
 - Versi: `risk-a-v2` (DecisionTreeClassifier); artefak `ai-service/models/risk-a-v2.joblib` (sha256 `3b20b728dc3c20319524f148288b7b17dc0d230ebaded8258871699049db509d`).
-- `spec_sha256` `5754f665df80ed49a23fad265c35d48e5f0c585bb791c133c07015fa192bd888`; hiperparameter `{'class_weight': None, 'max_depth': 3}`.
+- `spec_sha256` `be462550a24896ad74b115322b2f2d266124b5612cf5f4bec643d003094a8a35`; hiperparameter `{'class_weight': None, 'max_depth': 3}`.
 - Kedalaman aktual 3, 8 daun.
 
 Kepentingan fitur (impurity, model final):

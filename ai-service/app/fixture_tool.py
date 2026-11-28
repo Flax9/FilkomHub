@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .features import extract
+from .features import extract, risk_context
 from .spec import MODELS, load_spec, model_hash
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
@@ -22,6 +22,7 @@ def build() -> dict:
     data = json.loads((FIXTURES / "feature_parity_input.json").read_text(encoding="utf-8"))
     for st in data["mahasiswa"]:
         st["expected"] = {m: extract(spec, m, st) for m in MODELS}
+        st["expected"]["konteks_risiko"] = risk_context(spec, st)
     return {
         "keterangan": "DIHASILKAN oleh python -m app.fixture_tool dari feature_parity_input.json. Jangan diedit manual.",
         "spec_version": spec["spec_version"],

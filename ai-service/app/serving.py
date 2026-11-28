@@ -24,6 +24,7 @@ from typing import Any
 import joblib
 import numpy as np
 
+from . import consistency
 from .spec import class_codes, feature_names, load_spec, model_hash
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
@@ -163,14 +164,29 @@ def decision_path(m: LoadedModel, row: list[float]) -> list[dict]:
     return steps
 
 
-def predict_risk(m: LoadedModel, items: list[tuple[str, dict[str, float]]]) -> dict:
-    rows = [validate_features(m, f) for _, f in items]
+def predict_risk(m: LoadedModel, items: list[tuple[str, dict[str, float], dict[str, int]]]) -> dict:
+    """Model A = pohon + aturan konsistensi label (DEF-ADV-012).
+
+    `tingkat` dan `probabilitas` adalah hasil SETELAH aturan; `penyesuaian` berisi aturan yang
+    diterapkan beserta tingkat dan probabilitas sebelum aturan (null bila aturan tidak berlaku).
+    `jalur_keputusan` tetap jalur pohon (sebelum aturan).
+    """
+    spec = load_spec()
+    rows = [validate_features(m, f) for _, f, _ in items]
     P = _probabilities(m, np.array(rows))
     hasil = []
-    for (sid, _), row, p in zip(items, rows, P):
+    for (sid, _, ctx), row, p0 in zip(items, rows, P):
+        p, reason = consistency.adjust(spec, m.classes, p0, ctx)
         k = int(np.argmax(p))
+        adjusted = None
+        if reason is not None:
+            k0 = int(np.argmax(p0))
+            adjusted = {"aturan": consistency.rule(spec)["nama"], "alasan": reason,
+                        "tingkat_sebelum": m.classes[k0],
+                        "probabilitas_sebelum": {c: round(float(p0[i]), 4) for i, c in enumerate(m.classes)}}
         hasil.append({"id": sid, "tingkat": m.classes[k], "label": m.labels[m.classes[k]],
                       "probabilitas": {c: round(float(p[i]), 4) for i, c in enumerate(m.classes)},
+                      "penyesuaian": adjusted,
                       "jalur_keputusan": decision_path(m, row),
                       "peringatan": warnings_for(m, row)})
     return {"model_version": m.version, "spec_sha256": m.spec_sha256, "hasil": hasil}

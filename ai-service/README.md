@@ -112,7 +112,7 @@ dengan meta atau `spec_sha256` model tidak sama dengan spec saat ini.
 |---|---|---|
 | `GET /health` | – | `status`, `spec_version`, per model: `model_version`, `algoritma`, `spec_sha256` |
 | `POST /predict/jalur` | `{spec_sha256, fitur: {14 fitur}}` | `model_version`, `kelas`, `label`, `probabilitas` (5 jalur), `faktor` (3 kontribusi teratas: `fitur`, `label`, `nilai`, `kontribusi`), `peringatan`, `jalur_kedua` (`kelas`, `probabilitas`, `selisih_probabilitas`, `faktor_pembeda`) |
-| `POST /predict/risiko` | `{spec_sha256, items: [{id, fitur: {12 fitur}}]}` (1–500) | `model_version`, `hasil[]`: `id`, `tingkat`, `label`, `probabilitas` (3 kelas), `jalur_keputusan` (`fitur`, `label`, `ambang`, `nilai`, `arah`), `peringatan` |
+| `POST /predict/risiko` | `{spec_sha256, items: [{id, fitur: {12 fitur}, konteks: {semester_berjalan, sks_lulus, sks_berjalan}}]}` (1–500) | `model_version`, `hasil[]`: `id`, `tingkat`, `label`, `probabilitas` (3 kelas, **setelah** aturan konsistensi label), `penyesuaian` (null, atau `aturan`, `alasan`, `tingkat_sebelum`, `probabilitas_sebelum`), `jalur_keputusan` (pohon), `peringatan` |
 
 Kode status: 409 bila `spec_sha256` berbeda (Laravel memakai fallback `rule_only`); 422 bila fitur
 kurang/lebih, bukan angka, atau di luar rentang spec, atau ukuran batch di luar 1–500.
@@ -125,6 +125,16 @@ berasal dari fitur bernilai **rendah** bila koefisiennya negatif (mis. nilai pem
 `.meta.json` sebagai `rentang_latih`): `fitur`, `label`, `nilai`, `p1`, `p99`, `arah` ("di bawah" /
 "di atas"). Kosong bila aman. Dasar kalimat UI "keyakinan rendah: data Anda berbeda dari data contoh".
 Sekitar 9 % profil data latih sendiri memicu ≥ 1 peringatan (lihat laporan evaluasi bagian 3d).
+
+### Model A = model + aturan konsistensi label (DEF-ADV-012)
+
+Setelah prediksi pohon, `app/consistency.py` menerapkan aturan dari definisi label (Rendah = lulus
+≤ semester 9; parameter di `feature_spec.json` → `models.risiko.aturan_konsistensi`, `min_sks` dari
+kurikulum): P(Rendah) = 0 bila semester berjalan ≥ 10, atau = 9 dan `sks_lulus + sks_berjalan` <
+144; sisa dinormalisasi proporsional, tingkat = argmax baru. `konteks` bukan fitur model; dihitung
+`features.risk_context()` (Python) dan `RiskFeatureExtractor::context()` (Laravel), paritasnya diuji.
+`sks_berjalan` = SKS MK yang sedang diambil dan belum pernah lulus. Evaluasi (`train.py`) memakai
+aturan yang sama; laporan Model A memuat metrik sebelum dan sesudah aturan (bagian 3a-2).
 
 ## Analisis model (laporan evaluasi bagian 3a–3e)
 

@@ -16,6 +16,7 @@ SPEC = load_spec()
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "feature_parity.json").read_text(encoding="utf-8"))
 JALUR = next(s for s in FIXTURE["mahasiswa"] if s["id"] == "ulang_dan_portofolio")["expected"]["jalur"]
 RISIKO = next(s for s in FIXTURE["mahasiswa"] if s["id"] == "ulang_dan_portofolio")["expected"]["risiko"]
+KONTEKS = next(s for s in FIXTURE["mahasiswa"] if s["id"] == "ulang_dan_portofolio")["expected"]["konteks_risiko"]  # smt 6: aturan tidak berlaku
 
 
 @pytest.fixture(scope="module")
@@ -67,7 +68,7 @@ def test_kontribusi_sama_dengan_hitungan_manual(client):
 
 
 def test_predict_risiko_batch_dan_jalur_keputusan(client):
-    items = [{"id": "a", "fitur": RISIKO}, {"id": "b", "fitur": RISIKO | {"ip_rata_3_terakhir": 1.2, "ipk_kumulatif": 1.9}}]
+    items = [{"id": "a", "fitur": RISIKO, "konteks": KONTEKS}, {"id": "b", "fitur": RISIKO | {"ip_rata_3_terakhir": 1.2, "ipk_kumulatif": 1.9}, "konteks": KONTEKS}]
     r = client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": items})
     assert r.status_code == 200
     b = r.json()
@@ -88,14 +89,14 @@ def test_predict_risiko_batch_dan_jalur_keputusan(client):
 
 @pytest.mark.parametrize("n,status", [(0, 422), (1, 200), (500, 200), (501, 422)])
 def test_ukuran_batch_risiko(client, n, status):
-    items = [{"id": str(i), "fitur": RISIKO} for i in range(n)]
+    items = [{"id": str(i), "fitur": RISIKO, "konteks": KONTEKS} for i in range(n)]
     assert client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": items}).status_code == status
 
 
 def test_spec_hash_berbeda_ditolak(client):
     assert client.post("/predict/jalur", json={"spec_sha256": "x" * 64, "fitur": JALUR}).status_code == 409
     assert client.post("/predict/jalur", json={"spec_sha256": model_hash(SPEC, "risiko"), "fitur": JALUR}).status_code == 409
-    assert client.post("/predict/risiko", json={"spec_sha256": "x", "items": [{"id": "a", "fitur": RISIKO}]}).status_code == 409
+    assert client.post("/predict/risiko", json={"spec_sha256": "x", "items": [{"id": "a", "fitur": RISIKO, "konteks": KONTEKS}]}).status_code == 409
 
 
 @pytest.mark.parametrize("fitur", [
@@ -163,8 +164,51 @@ def test_peringatan_jalur_kosong_bila_aman_dan_terisi_bila_di_luar_rentang(clien
 def test_peringatan_risiko_per_item(client):
     safe = _safe_vector("risiko")
     p1 = load_model("risiko").train_ranges["ipk_kumulatif"]["p1"]
-    items = [{"id": "aman", "fitur": safe}, {"id": "rendah", "fitur": safe | {"ipk_kumulatif": max(0.0, p1 - 0.3)}}]
+    items = [{"id": "aman", "fitur": safe, "konteks": KONTEKS}, {"id": "rendah", "fitur": safe | {"ipk_kumulatif": max(0.0, p1 - 0.3)}, "konteks": KONTEKS}]
     hasil = client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": items}).json()["hasil"]
     assert hasil[0]["peringatan"] == []
     assert [x["fitur"] for x in hasil[1]["peringatan"]] == ["ipk_kumulatif"]
     assert hasil[1]["peringatan"][0]["arah"] == "di bawah"
+
+
+# ---------- aturan konsistensi label Model A (DEF-ADV-012) ----------
+
+DEMO = json.loads((Path(__file__).parent / "fixtures" / "demo_students.json").read_text(encoding="utf-8"))
+
+
+def _demo(sid: str) -> dict:
+    from app.features import risk_context, risk_features
+    st = next(s for s in DEMO["mahasiswa"] if s["id"] == sid)
+    return {"id": sid, "fitur": risk_features(SPEC, st), "konteks": risk_context(SPEC, st)}
+
+
+def test_penyesuaian_untuk_rani_dan_tidak_untuk_semester_awal(client):
+    early = {"id": "awal", "fitur": RISIKO, "konteks": KONTEKS}
+    b = client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": [_demo("rani"), early]}).json()
+    rani, awal = b["hasil"]
+
+    adj = rani["penyesuaian"]
+    assert adj["aturan"] == "konsistensi_label"
+    assert "tidak lagi mungkin" in adj["alasan"] and "125" in adj["alasan"] and "6" in adj["alasan"]
+    assert adj["tingkat_sebelum"] == "rendah"
+    assert rani["tingkat"] != "rendah"
+    assert rani["probabilitas"]["rendah"] == 0.0
+    assert sum(rani["probabilitas"].values()) == pytest.approx(1.0, abs=1e-3)
+    before = adj["probabilitas_sebelum"]
+    # Normalisasi proporsional: rasio sedang:tinggi tetap.
+    assert rani["probabilitas"]["sedang"] / rani["probabilitas"]["tinggi"] == pytest.approx(before["sedang"] / before["tinggi"], rel=1e-2)
+    assert len(rani["jalur_keputusan"]) >= 1  # jalur pohon (sebelum aturan) tetap dikirim
+
+    assert awal["penyesuaian"] is None
+
+
+@pytest.mark.parametrize("konteks", [
+    None,                                                                   # tanpa konteks
+    {"semester_berjalan": 0, "sks_lulus": 10, "sks_berjalan": 0},           # semester < 1
+    {"semester_berjalan": 9, "sks_lulus": -1, "sks_berjalan": 0},           # negatif
+    {"semester_berjalan": 9, "sks_lulus": 120, "sks_berjalan": "6"},        # bukan bilangan bulat
+    {"semester_berjalan": 9, "sks_lulus": 120},                             # kurang field
+])
+def test_konteks_wajib_dan_divalidasi(client, konteks):
+    item = {"id": "x", "fitur": RISIKO} | ({} if konteks is None else {"konteks": konteks})
+    assert client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": [item]}).status_code == 422

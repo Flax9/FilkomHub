@@ -757,7 +757,27 @@
                     "max": 14,
                     "definisi": "Semester berjalan - 1 (min 0). Konteks waktu yang dibutuhkan definisi label (hasil studi dalam semester absolut), bukan pemicu early warning (DEF-ADV-012)."
                 }
-            ]
+            ],
+            "konteks": [
+                {
+                    "nama": "semester_berjalan",
+                    "definisi": "Semester yang sedang berjalan (current_semester). BUKAN fitur model; dipakai aturan konsistensi label."
+                },
+                {
+                    "nama": "sks_lulus",
+                    "definisi": "SKS lulus dari nilai terbaik per MK (sama dengan AcademicCalculator::creditsPassed). BUKAN fitur model."
+                },
+                {
+                    "nama": "sks_berjalan",
+                    "definisi": "SKS MK yang sedang diambil (belum bernilai) dan belum pernah lulus; MK yang diulang untuk memperbaiki nilai lulus tidak dihitung agar SKS tidak ganda. BUKAN fitur model."
+                }
+            ],
+            "aturan_konsistensi": {
+                "nama": "konsistensi_label",
+                "kelas_dinolkan": "rendah",
+                "semester_rendah_maks": 9,
+                "definisi": "Label rendah = lulus <= semester_rendah_maks. P(rendah) = 0 bila semester_berjalan > semester_rendah_maks, atau semester_berjalan = semester_rendah_maks dan sks_lulus + sks_berjalan < shared.kurikulum.min_sks. Probabilitas sisa dinormalisasi proporsional; bila sisa 0, seluruh massa ke kelas berikutnya (sedang). Tingkat = argmax baru (DEF-ADV-012)."
+            }
         }
     }
 }
