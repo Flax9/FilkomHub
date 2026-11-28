@@ -123,6 +123,13 @@ class DamageReportTest extends TestCase
 
     // ---------- layar ----------
 
+    public function test_kode_ruang_huruf_kecil_di_tautan_tetap_terpilih(): void // DEF-03
+    {
+        Livewire::withQueryParams(['ruang' => ' f2.3 '])->actingAs($this->userWithRole(Role::DOSEN))
+            ->test(DamageReportPage::class)
+            ->assertSet('roomCode', 'F2.3');
+    }
+
     public function test_formulir_dari_tautan_ruang_dan_laporan_saya(): void // AC-08.1, F-20
     {
         $reporter = $this->userWithRole(Role::DOSEN);

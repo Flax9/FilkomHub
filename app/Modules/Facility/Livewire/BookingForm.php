@@ -59,6 +59,8 @@ class BookingForm extends Component
 
     public function mount(): void
     {
+        $this->roomCode = strtoupper(trim($this->roomCode));
+
         if ($this->roomCode === '') {
             $this->redirectRoute('facility.rooms.index', array_filter(['asal' => $this->source]), navigate: true);
 

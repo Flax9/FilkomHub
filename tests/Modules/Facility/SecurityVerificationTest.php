@@ -57,6 +57,14 @@ class SecurityVerificationTest extends TestCase
             ->assertSee('Tidak ada booking sah');
     }
 
+    public function test_kode_ruang_huruf_kecil_di_tautan_dinormalkan(): void // DEF-03
+    {
+        Livewire::withQueryParams(['ruang' => 'a2.5', 'date' => '2026-11-30'])
+            ->actingAs($this->userWithRole(Role::PETUGAS_KEAMANAN))
+            ->test(SecurityVerification::class)
+            ->assertSet('roomCode', 'A2.5');
+    }
+
     public function test_ruang_tanpa_booking_menyatakan_tidak_ada_booking_sah(): void // AC-07.2
     {
         Livewire::actingAs($this->userWithRole(Role::PETUGAS_KEAMANAN))->test(SecurityVerification::class)

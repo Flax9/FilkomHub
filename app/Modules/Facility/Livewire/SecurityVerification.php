@@ -27,6 +27,7 @@ class SecurityVerification extends Component
 
     public function mount(): void
     {
+        $this->roomCode = strtoupper(trim($this->roomCode));
         $this->date = $this->date ?: CarbonImmutable::today()->toDateString();
         $this->logCheck();
     }

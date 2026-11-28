@@ -54,6 +54,15 @@ class BookingFlowTest extends TestCase
             ->assertSee('Jam operasional 07.00–21.00');
     }
 
+    public function test_kode_ruang_huruf_kecil_di_tautan_tetap_dikenali(): void // DEF-03
+    {
+        $this->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->get('/facility/booking/baru?ruang=f2.3')
+            ->assertOk()
+            ->assertSee('Isi data kegiatan')
+            ->assertSee('Ruang Kelas');
+    }
+
     public function test_formulir_tanpa_ruang_kembali_ke_pencarian(): void
     {
         Livewire::actingAs($this->userWithRole(Role::MAHASISWA))

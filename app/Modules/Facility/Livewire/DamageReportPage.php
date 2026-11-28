@@ -63,6 +63,12 @@ class DamageReportPage extends Component
         ];
     }
 
+    public function mount(): void
+    {
+        // Kode ruang dari tautan bisa ditulis huruf kecil (?ruang=f2.3); pilihan ruang memakai huruf besar.
+        $this->roomCode = strtoupper(trim($this->roomCode));
+    }
+
     public function updatedPhoto(): void
     {
         $this->validateOnly('photo');
