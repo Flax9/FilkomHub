@@ -17,7 +17,8 @@ Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 2. Untuk data yang bersih, jalankan `docker compose exec app php artisan migrate:fresh --seed`.
 3. Catat **tanggal seeder dijalankan**. Itu menjadi "hari ini" pada data uji di bawah.
 4. Masuk lewat **Masuk dengan SSO UB**, lalu pilih akun pada kolom *Akun*.
-5. Setelah menarik kode baru, mulai ulang worker antrean agar notifikasi diproses dengan kode terbaru: `docker compose restart queue`.
+5. Build aset tampilan **dari host** (bukan dari container, lihat catatan T-06): `npm run build`.
+6. Setelah menarik kode baru, mulai ulang worker antrean agar notifikasi diproses dengan kode terbaru: `docker compose restart queue`.
 
 ## Data uji (dari seeder)
 
