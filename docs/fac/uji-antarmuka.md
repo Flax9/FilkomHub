@@ -1,6 +1,6 @@
 # Skenario uji antarmuka Modul Facility (FAC)
 
-Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), I3 (persetujuan admin, SCR-17), dan I4 (kelola ruang dan hak akses, SCR-18).
+Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), I3 (persetujuan admin, SCR-17), I4 (kelola ruang dan hak akses, SCR-18), dan I5 (fitur Should, per bagian I5a s.d. I5e).
 Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 
 | Atribut | Isi |
@@ -17,8 +17,9 @@ Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 2. Untuk data yang bersih, jalankan `docker compose exec app php artisan migrate:fresh --seed`.
 3. Catat **tanggal seeder dijalankan**. Itu menjadi "hari ini" pada data uji di bawah.
 4. Masuk lewat **Masuk dengan SSO UB**, lalu pilih akun pada kolom *Akun*.
-5. Build aset tampilan **dari host** (bukan dari container, lihat catatan T-06): `npm run build`.
-6. Setelah menarik kode baru, mulai ulang worker antrean dan penjadwal agar memakai kode terbaru: `docker compose restart queue scheduler`.
+5. Database berjalan di zona waktu **UTC**, sedangkan aplikasi menyimpan waktu dalam **WIB**. Perintah SQL yang menggeser waktu booking selalu memakai `timezone('Asia/Jakarta', now())`, bukan `now()`.
+6. Build aset tampilan **dari host** (bukan dari container, lihat catatan T-06): `npm run build`.
+7. Setelah menarik kode baru, mulai ulang worker antrean dan penjadwal agar memakai kode terbaru: `docker compose restart queue scheduler`.
 
 ## Data uji (dari seeder)
 
@@ -112,7 +113,7 @@ Jalankan **berurutan** setelah `migrate:fresh --seed` pada hari uji (boleh langs
 | UI-FAC-50 | 7 | FAC-AC-04.3 | Sari | Klik **Tolak** pada pengajuan A2.5 Arif, kosongkan alasan, klik **Tolak booking**; lalu isi "Ruang dipakai rapat pimpinan." dan kirim lagi | Pertama: kolom alasan merah "Alasan wajib diisi saat menolak…". Kedua: toast "Booking BK-DEMO-0003 ditolak. Alasan dikirim ke pemesan."; tag bentrok pada pengajuan Budi hilang | | |
 | UI-FAC-51 | 8 | FAC-AC-04.3 | Sari | Klik **Setujui** pada pengajuan A2.5 Budi | Toast "Booking … disetujui. Pemesan sudah diberi tahu." (tanpa penolakan otomatis); Antrean (0) | | |
 | UI-FAC-52 | 9 | FAC-AC-04.3, KD-03 | Hendra | Klik **Setujui** pada kartu Budi (G1.4), lalu buka tab **Riwayat keputusan** | Toast "Booking BK-DEMO-0004 disetujui. Pemesan sudah diberi tahu. 1 pengajuan yang bentrok otomatis ditolak."; Antrean (0). Riwayat: BK-DEMO-0004 Disetujui dan BK-DEMO-0005 Ditolak, keduanya "Diputuskan oleh Hendra Kurniawan, …", yang ditolak dengan "Alasan: Waktu ini sudah disetujui untuk kegiatan lain…" | | |
-| UI-FAC-53 | 10 | FAC-AC-04.4, KD-04 | (penguji) lalu Arif | Paksa pengajuan Arif dari UI-FAC-49 lewat waktu mulai: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "update facility.bookings set starts_at = now() - interval '1 minute' where code = '<nomor booking UI-FAC-49>'"`. Tunggu sampai 1 menit (penjadwal), lalu Arif buka **Booking saya** tab Riwayat | Booking itu berstatus **Kedaluwarsa** dengan keterangan "Tidak diputuskan admin sebelum waktu mulai, jadi otomatis kedaluwarsa."; di Portal ada notifikasi Penting "Booking kedaluwarsa: …" | | |
+| UI-FAC-53 | 10 | FAC-AC-04.4, KD-04 | (penguji) lalu Arif | Paksa pengajuan Arif dari UI-FAC-49 lewat waktu mulai: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "update facility.bookings set starts_at = timezone('Asia/Jakarta', now()) - interval '1 minute' where code = '<nomor booking UI-FAC-49>'"`. Tunggu sampai 1 menit (penjadwal), lalu Arif buka **Booking saya** tab Riwayat | Booking itu berstatus **Kedaluwarsa** dengan keterangan "Tidak diputuskan admin sebelum waktu mulai, jadi otomatis kedaluwarsa."; di Portal ada notifikasi Penting "Booking kedaluwarsa: …" | | |
 | UI-FAC-54 | 11 | FAC-AC-03.1, FAC-AC-04.3 | Arif, lalu Budi | Arif buka beranda Portal dan **Booking saya** tab Riwayat; Budi buka beranda Portal | Arif: notifikasi Penting "Booking ditolak: Seminar Karier BEM" (alasan Sari) dan "Booking ditolak: Pelatihan Git untuk Pengurus"; di Riwayat tertulis "Alasan penolakan: …" untuk keduanya. Budi: notifikasi Penting "Booking disetujui" untuk A2.5 dan G1.4 | | |
 | UI-FAC-55 | 12 | FAC-AC-11.3, FAC-NF-05 | Rani, Joko, Hendra | Rani dan Joko buka `/facility/persetujuan`; Hendra buka antrean di lebar 360 px | Rani dan Joko: 403 dan menu Persetujuan booking tidak tampil. Hendra di 360 px: tanpa gulir horizontal; tombol Tolak dan Setujui berdampingan selebar kartu | | |
 
@@ -155,10 +156,25 @@ Catatan I4:
 |---|---|---|---|---|---|---|
 | DB-FAC-02 | I4 | FAC-NF-08, FAC-AC-05.4, FAC-AC-11.3 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_type, object_id, actor_user_id, old_values->>'lead_days' as lead_lama, new_values->>'lead_days' as lead_baru, created_at from facility.audit_logs where action like 'room.%' or action in ('booking.cancel_room_inactive', 'access.denied') order by id"` | Berurutan sesuai skenario: `room.create` F3.7; `room.update` F4.8 dengan lead_lama 0 dan lead_baru 1; `room.deactivate` F2.3; `booking.cancel_room_inactive` untuk tiap booking terdampak; `room.activate` F2.3; `access.denied` dengan `object_id` `facility.manage.index` (Rani) dan `facility.approvals.index` (Joko). Semua aksi ruang berpelaku Sari | | |
 
+### Skenario I5a: pengingat 1 jam sebelum mulai (FAC-F-19)
+
+Waktu disimulasikan dengan menggeser jadwal booking lewat SQL, karena pengingat dikirim penjadwal 1 jam sebelum mulai.
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-66 | 1 | FAC-AC-03.2 | Rani, lalu penguji | Rani booking **F4.8** (langsung disetujui) untuk lusa 10:00–12:00 dan catat nomornya. Penguji menggeser booking itu agar mulai 30 menit lagi: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "update facility.bookings set starts_at = timezone('Asia/Jakarta', now()) + interval '30 minutes', ends_at = timezone('Asia/Jakarta', now()) + interval '90 minutes' where code = '<nomor booking>'"`. Tunggu sampai 1 menit, lalu Rani buka beranda Portal | Lonceng bertambah satu; notifikasi Info berlabel Facility "Pengingat: <nama kegiatan> mulai pukul <jam>" berisi kode ruang F4.8, tanggal, dan jam | | |
+| UI-FAC-67 | 2 | FAC-NF-11 | Rani | Tunggu 2 menit lagi, lalu muat ulang beranda Portal | Tidak ada pengingat kedua untuk booking yang sama | | |
+
+#### Pemeriksaan database I5a
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-03 | I5a | FAC-F-19, FAC-AC-02.5 | Setelah UI-FAC-67, Rani **Ubah waktu** booking itu ke besok 10:00–12:00 di Booking saya. Lalu: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select code, starts_at, reminder_sent_at from facility.bookings where code = '<nomor booking UI-FAC-66>'"` | `reminder_sent_at` kosong lagi (pengingat akan dikirim ulang 1 jam sebelum waktu baru) dan `starts_at` sesuai waktu baru | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 65 skenario UI + 2 pemeriksaan database (DB-FAC-01, DB-FAC-02) | | | |
+| 67 skenario UI + 3 pemeriksaan database (DB-FAC-01 s.d. 03) | | | |
 
 Kesimpulan penguji:

@@ -34,6 +34,12 @@ class BookingJournal
     /** Kunci idempotensi unik per perubahan status: facility:booking-<event>:<booking>:<riwayat>. */
     public function notify(Booking $booking, string $event, BookingStatusHistory $history, string $level, string $title, string $message): void
     {
+        $this->notifyWithKey($booking, "facility:booking-{$event}:{$booking->id}:{$history->id}", $level, $title, $message);
+    }
+
+    /** Notifikasi ke pemesan dengan tautan ke detail booking (Booking saya) dan kunci idempotensi tertentu. */
+    public function notifyWithKey(Booking $booking, string $idempotencyKey, string $level, string $title, string $message): void
+    {
         NotificationRequested::dispatch(
             $booking->user_id,
             'facility',
@@ -41,7 +47,7 @@ class BookingJournal
             $message,
             route('facility.bookings.index', ['booking' => $booking->code]),
             $level,
-            "facility:booking-{$event}:{$booking->id}:{$history->id}",
+            $idempotencyKey,
         );
     }
 

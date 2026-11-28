@@ -123,7 +123,8 @@ class BookingService
             $previousStatus = $booking->status;
             $status = $needsApproval ? Booking::STATUS_DIAJUKAN : $previousStatus;
 
-            $booking->update(['starts_at' => $slot->start(), 'ends_at' => $slot->end(), 'status' => $status]);
+            // Waktu baru: pengingat 1 jam sebelum mulai dikirim ulang untuk waktu baru (FAC-F-19).
+            $booking->update(['starts_at' => $slot->start(), 'ends_at' => $slot->end(), 'status' => $status, 'reminder_sent_at' => null]);
             $history = $this->journal->recordStatus($booking, $status, $user->id, 'Waktu diubah');
             $this->journal->audit($user->id, 'booking.reschedule', $booking, $old);
 

@@ -7,7 +7,7 @@ Dokumen terkait:
 | Dokumen | Isi |
 |---|---|
 | [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
-| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 65 skenario uji antarmuka (UI-FAC-01 s.d. 65) dan 2 pemeriksaan database (DB-FAC-01, 02) beserta kolom hasil |
+| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 67 skenario uji antarmuka (UI-FAC-01 s.d. 67) dan 3 pemeriksaan database (DB-FAC-01 s.d. 03) beserta kolom hasil |
 | [docs/fac/defect-log.md](docs/fac/defect-log.md) | Defect aplikasi (DEF-xx) dengan severity, priority, dan status |
 | [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-08), termasuk temuan lingkungan |
 
@@ -24,7 +24,7 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 28 November 2026, setelah commit I4.
+Status per 28 November 2026, setelah commit I5a.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
@@ -34,7 +34,8 @@ Status per 28 November 2026, setelah commit I4.
 | I2 booking inti | 40 tes, lulus (3 tes ditambah di I3 untuk KD-01) | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
 | I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | Belum dijalankan (UI-FAC-44 s.d. 55) |
 | I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
-| **Total** | **140 tes, 431 assertion, lulus** | | **0 dari 65 skenario, 0 dari 2 pemeriksaan database** |
+| I5a pengingat 1 jam | 6 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
+| **Total** | **146 tes, 446 assertion, lulus** | | **0 dari 67 skenario, 0 dari 3 pemeriksaan database** |
 
 ## Inventaris tes otomatis
 
@@ -56,6 +57,7 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/BookingApprovalServiceTest.php` | 11 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
 | `tests/Modules/Facility/RoomManagementServiceTest.php` | 10 | Ya | Daftar per unit, tambah (kode unik, lantai dari kode), ubah aturan tercatat nilai lama dan baru, aturan baru hanya untuk booking baru, unit lain dan bukan admin ditolak, nonaktifkan membatalkan booking mendatang, aktifkan | FAC-AC-05.1–05.4; KD-05, KD-06 |
 | `tests/Modules/Facility/RoomManagementTest.php` | 8 | Ya | Layar Kelola ruang: tabel per unit, tambah dan validasi, ubah aturan, nonaktifkan dengan booking terdampak, unit lain 403 dan tercatat, akses halaman di luar peran 403 dan tercatat | FAC-AC-05.1–05.3, 11.3; KD-07 |
+| `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-11 |
 | `tests/Modules/Facility/ApprovalQueueTest.php` | 8 | Ya | Layar antrean: penanda, setujui, galat saat bentrok, tolak wajib beralasan, alasan tampil di Booking saya, 403, jalur pengajuan bersaing dari pencarian dan formulir | FAC-AC-04.1–04.3, 14.3, 11.3 |
 
 ## Log pengujian
@@ -167,6 +169,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **A1–A5, B1–B4, C1–C2 lulus semua.** Build aset dari host, data bersih lewat `migrate:fresh --seed`, 8 route Facility termasuk `facility/kelola-ruang`; RoomManagementService 10/10, RoomManagement 8/8, seluruh suite 140 lulus, Pint lulus; 7 ruang dengan unit dan status nonaktif C1.2 sesuai, belum ada catatan `access.denied` pada data bersih |
 | Catatan | Bagian D (UI-FAC-56 s.d. 65) dan DB-FAC-02 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
+### T-LOG-12 · 28 Nov 2026 · I5a pengingat 1 jam (commit I5a)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Pengingat ke Portal 1 jam sebelum booking disetujui dimulai |
+| Cara | Tes berkas lalu seluruh suite di container; migrasi di database development; `schedule:list`; uji ujung-ke-ujung di lingkungan development: booking sementara mulai 30 menit lagi, jalankan `facility:send-reminders`, tunggu worker antrean memproses, periksa `portal.notifications`, lalu hapus data uji |
+| Hasil | BookingReminder 6/6; seluruh suite **146 lulus (446 assertion)**. Jadwal `facility:send-reminders` tiap menit terdaftar. Uji ujung-ke-ujung: "1 pengingat dikirim", notifikasi Info tersimpan lewat worker Redis dengan kunci `facility:booking-reminder:<id>:<waktu mulai>`, dan `reminder_sent_at` terisi |
+| Catatan | Ditemukan TMN-05 (zona waktu database UTC); perintah SQL di buku uji disesuaikan |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 dan DEF-02, keduanya sudah diverifikasi).
@@ -176,19 +188,20 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 | TMN-01 | 28 Nov 2026 | Docker Desktop tidak bisa start (VM tidak muncul, RAM hampir penuh) | Tes database tertunda sampai T-LOG-04 | Ditangani di laptop ketua dev; Docker hidup sebelum I2 | Selesai |
 | TMN-02 | 28 Nov 2026 | Perintah C2–C4 di daftar pengecekan I1 ditulis dengan singkatan `...` sehingga tidak bisa disalin | Pengecekan C2 gagal dijalankan | Perintah lengkap diberikan; daftar berikutnya selalu memakai perintah utuh | Selesai |
 | TMN-03 | 28 Nov 2026 | `npm run build` di container gagal: *Cannot find module @rollup/rollup-linux-x64-musl*, karena `node_modules` dipakai bersama host Windows dan container Linux | A4 tidak bisa dijalankan di container | Build dari host; perbaikan permanen dicatat sebagai T-06 | Sementara |
+| TMN-05 | 28 Nov 2026 | PostgreSQL di container memakai zona waktu UTC, sedangkan aplikasi menyimpan waktu booking dalam WIB (kolom tanpa zona waktu) | Perintah SQL manual yang memakai `now()` menggeser waktu 7 jam lebih awal dari maksud | Semua perintah SQL di buku uji memakai `timezone('Asia/Jakarta', now())`; UI-FAC-53 diperbaiki | Selesai |
 | TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 | Selesai, menunggu uji D |
 
 ## Belum diuji
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 65 skenario dan 2 pemeriksaan database (DB-FAC-01, 02) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Uji antarmuka manual | 67 skenario dan 3 pemeriksaan database (DB-FAC-01 s.d. 03) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
 | Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
 | UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
-| I5–I6 | Fitur Should (pengingat, verifikasi keamanan, laporan kerusakan, tautan Portal, laporan utilisasi), perawatan | Mengikuti iterasi |
+| I5b–I6 | Verifikasi keamanan, laporan kerusakan, tautan Portal, laporan utilisasi, perawatan | Mengikuti iterasi |
 
 ## Templat entri baru
 

@@ -52,7 +52,7 @@ class Booking extends Model
     protected $fillable = [
         'code', 'room_id', 'user_id', 'title', 'activity_type', 'starts_at', 'ends_at',
         'participants', 'person_in_charge', 'needs', 'note', 'status',
-        'decided_by', 'decided_at', 'rejection_reason',
+        'decided_by', 'decided_at', 'rejection_reason', 'reminder_sent_at',
     ];
 
     protected function casts(): array
@@ -61,6 +61,7 @@ class Booking extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'decided_at' => 'immutable_datetime',
+            'reminder_sent_at' => 'immutable_datetime',
             'needs' => 'array',
             'participants' => 'integer',
         ];
