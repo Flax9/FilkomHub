@@ -1,0 +1,35 @@
+# Generator data sintetis Model B (jalur karier). DATA SINTETIS, bukan data mahasiswa nyata.
+# Parameter dicatat di laporan evaluasi. Jangan setel parameter demi skor model.
+n: 2000
+seed: 20261129
+
+# Urutan kelas = models.jalur.kelas di feature_spec.json.
+pi: [0.30, 0.25, 0.18, 0.17, 0.10]          # SE, Data/AI, Jaringan, SI, UI/UX
+
+# mu[jalur][rumpun], urutan rumpun = shared.rumpun_kompetensi
+# (pemrograman, data_ai, jaringan_keamanan, sistem_informasi, uiux)
+mu:
+  - [3.5, 2.9, 2.7, 2.9, 2.9]   # Software Engineering
+  - [3.0, 3.5, 2.6, 2.8, 2.6]   # Data/AI
+  - [2.9, 2.6, 3.5, 2.7, 2.5]   # Jaringan & Keamanan
+  - [2.8, 2.8, 2.6, 3.5, 2.9]   # Sistem Informasi
+  - [2.9, 2.6, 2.5, 2.9, 3.5]   # UI/UX
+mu_umum: 2.9
+
+sigma: 0.45        # sebaran kemampuan individu per rumpun
+tau: 0.35          # noise nilai per MK (sebelum dibulatkan ke huruf)
+eta: 0.08          # noise label (label diganti jalur lain secara acak)
+gamma: 1.5         # kecenderungan memilih MK pilihan di rumpun kuat: softmax(gamma * a_k)
+
+semester_berjalan: [4, 9]       # semester berjalan ~ Uniform{4..9}; fitur dari semester < s
+# Jumlah MK pilihan yang diambil per semester (MK pilihan tersedia bila semester anjuran <= j).
+kuota_pilihan: {5: 3, 6: 4, 7: 3, 8: 3}
+
+portofolio:
+  sertifikat: {lambda: 0.35, beta: 1.2}   # per rumpun: Poisson(lambda * f * exp(beta * (a_k - 2.5)))
+  prestasi: {lambda: 0.25, beta: 1.0, peluang_tingkat: [0.6, 0.3, 0.1]}   # lokal, nasional, internasional
+  workshop_seminar: {lambda: 1.5, beta: 0.3}   # terhadap rata-rata kemampuan
+  organisasi: {lambda: 1.0}
+  # f = (s - 1) / 8: dokumen bertambah seiring masa studi.
+  peluang_belum_terverifikasi: 0.10   # dokumen Menunggu/Ditolak (tidak dihitung fitur)
+  poin_skm: {sertifikat: 15, prestasi: {lokal: 10, nasional: 20, internasional: 30}, workshop_seminar: 5, organisasi: 10}

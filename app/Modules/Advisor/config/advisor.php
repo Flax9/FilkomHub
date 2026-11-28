@@ -14,4 +14,12 @@ return [
         'TIF-2020' => __DIR__.'/../Database/data/kurikulum_tif_2020.php',
     ],
 
+    /*
+    | Lapisan AI (ADV-F-05, ADV-F-06). Spesifikasi fitur dipakai bersama dengan ai-service/
+    | (generator, training, serving) agar fitur aplikasi identik dengan fitur latih.
+    */
+    'ai' => [
+        'feature_spec_path' => base_path('ai-service/feature_spec.json'),
+    ],
+
 ];

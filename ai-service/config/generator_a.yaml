@@ -1,0 +1,36 @@
+# Generator data sintetis Model A (risiko studi). DATA SINTETIS, bukan data mahasiswa nyata.
+# Label = hasil studi sintetis dari simulasi lanjutan sampai semester 14 (bukan dari fitur).
+# Laporkan proporsi kelas aktual; jangan setel parameter demi skor model.
+n: 3000
+seed: 20261130
+
+kemampuan:            # b = b0 - b_r * r + N(0, b_sd^2), r ~ N(0, 1)
+  b0: 3.10
+  b_r: 0.45
+  b_sd: 0.25
+tren:                 # delta = -d_r * r + N(0, d_sd^2) per semester
+  d_r: 0.06
+  d_sd: 0.04
+volatilitas:          # omega = w0 + w_r * max(r, 0)
+  w0: 0.25
+  w_r: 0.10
+tau: 0.35             # noise nilai per MK di sekitar IP target semester
+gagal:                # p_gagal = sigmoid(f0 + f_r * r); nilai dipaksa E
+  f0: -3.0
+  f_r: 1.1
+p_ulang: 0.70         # peluang MK bernilai E diambil ulang di semester berikutnya
+p_perbaikan: 0.30     # peluang MK bernilai D/D+ diambil ulang untuk memperbaiki
+beban_target: 18      # SKS yang diincar per semester saat mengisi MK pilihan (tidak melebihi batas)
+semester_pilihan_mulai: 5
+observasi: [3, 12]    # semester berjalan s ~ Uniform{3..min(12, semester lulus)}
+label:                # semester lulus -> kelas
+  rendah_maks: 9      # lulus <= 9 semester
+  sedang_maks: 14     # lulus 10..14 semester; tidak lulus sampai 14 = tinggi
+eta: 0.07
+
+portofolio:           # jumlah dokumen ~ Poisson(lambda * f * exp(-k_r * r)), f = (s - 1) / 8
+  lambda: 5.0
+  k_r: 0.3
+  peluang_kategori: {sertifikat: 0.3, prestasi: 0.15, workshop_seminar: 0.35, organisasi: 0.2}
+  peluang_belum_terverifikasi: 0.10
+  poin_skm: {sertifikat: 15, prestasi: 20, workshop_seminar: 5, organisasi: 10}

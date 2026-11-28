@@ -1,0 +1,756 @@
+{
+    "spec_version": "2026.11-1",
+    "deskripsi": "Spesifikasi fitur bersama Model B (jalur karier) dan Model A (risiko studi) modul Advisor. Dipakai generator, training, serving (Python) dan FeatureExtractor (Laravel). Ubah berkas ini = ubah hash model terkait; latih ulang model.",
+    "shared": {
+        "skala_nilai": {
+            "A": 4.0,
+            "B+": 3.5,
+            "B": 3.0,
+            "C+": 2.5,
+            "C": 2.0,
+            "D+": 1.5,
+            "D": 1.0,
+            "E": 0.0
+        },
+        "aturan_nilai": "Lulus bila bobot > 0. Nilai terbaik per MK (bila sama, pengambilan terakhir). Pengambilan tanpa nilai (sedang berjalan) diabaikan untuk IP/IPK/SKS lulus.",
+        "pembulatan_ip": {
+            "desimal": 2,
+            "mode": "half_up",
+            "berlaku_untuk": "IP semester dan IPK (sama dengan AcademicCalculator)"
+        },
+        "poin_tingkat_prestasi": {
+            "lokal": 1,
+            "nasional": 2,
+            "internasional": 3
+        },
+        "status_dokumen_dihitung": "Terverifikasi",
+        "batas_sks_per_ip": [
+            {
+                "min_ip": 3.0,
+                "max_credits": 24
+            },
+            {
+                "min_ip": 2.5,
+                "max_credits": 21
+            },
+            {
+                "min_ip": 2.0,
+                "max_credits": 18
+            },
+            {
+                "min_ip": 0.0,
+                "max_credits": 15
+            }
+        ],
+        "batas_sks_semester_pertama": 24,
+        "target_sks_per_semester": 18,
+        "rumpun_kompetensi": [
+            "pemrograman",
+            "data_ai",
+            "jaringan_keamanan",
+            "sistem_informasi",
+            "uiux"
+        ],
+        "kurikulum": {
+            "kode": "TIF-2020",
+            "min_sks": 144,
+            "min_skm": 100,
+            "maks_semester": 14,
+            "mata_kuliah": [
+                {
+                    "kode": "CIF61101",
+                    "sks": 2,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61102",
+                    "sks": 2,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61103",
+                    "sks": 2,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61104",
+                    "sks": 3,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61105",
+                    "sks": 3,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61106",
+                    "sks": 4,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61107",
+                    "sks": 3,
+                    "semester": 1,
+                    "jenis": "wajib",
+                    "rumpun": "sistem_informasi",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61201",
+                    "sks": 2,
+                    "semester": 2,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61202",
+                    "sks": 3,
+                    "semester": 2,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61203",
+                    "sks": 3,
+                    "semester": 2,
+                    "jenis": "wajib",
+                    "rumpun": "data_ai",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61204",
+                    "sks": 3,
+                    "semester": 2,
+                    "jenis": "wajib",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61205",
+                    "sks": 4,
+                    "semester": 2,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61106"
+                    ]
+                },
+                {
+                    "kode": "CIF61206",
+                    "sks": 4,
+                    "semester": 2,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61106"
+                    ]
+                },
+                {
+                    "kode": "CIF61301",
+                    "sks": 3,
+                    "semester": 3,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61302",
+                    "sks": 3,
+                    "semester": 3,
+                    "jenis": "wajib",
+                    "rumpun": "data_ai",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61303",
+                    "sks": 3,
+                    "semester": 3,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61206"
+                    ]
+                },
+                {
+                    "kode": "CIF61304",
+                    "sks": 4,
+                    "semester": 3,
+                    "jenis": "wajib",
+                    "rumpun": "sistem_informasi",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61305",
+                    "sks": 3,
+                    "semester": 3,
+                    "jenis": "wajib",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61204"
+                    ]
+                },
+                {
+                    "kode": "CIF61306",
+                    "sks": 3,
+                    "semester": 3,
+                    "jenis": "wajib",
+                    "rumpun": "uiux",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61401",
+                    "sks": 3,
+                    "semester": 4,
+                    "jenis": "wajib",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61305"
+                    ]
+                },
+                {
+                    "kode": "CIF61402",
+                    "sks": 4,
+                    "semester": 4,
+                    "jenis": "wajib",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61403",
+                    "sks": 3,
+                    "semester": 4,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61404",
+                    "sks": 4,
+                    "semester": 4,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61304"
+                    ]
+                },
+                {
+                    "kode": "CIF61405",
+                    "sks": 3,
+                    "semester": 4,
+                    "jenis": "wajib",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61303"
+                    ]
+                },
+                {
+                    "kode": "CIF61406",
+                    "sks": 3,
+                    "semester": 4,
+                    "jenis": "wajib",
+                    "rumpun": "sistem_informasi",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61501",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "wajib",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61405",
+                        "CIF61203"
+                    ]
+                },
+                {
+                    "kode": "CIF61502",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "wajib",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61402"
+                    ]
+                },
+                {
+                    "kode": "CIF61503",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "wajib",
+                    "rumpun": "sistem_informasi",
+                    "prasyarat": [
+                        "CIF61403"
+                    ]
+                },
+                {
+                    "kode": "CIF61504",
+                    "sks": 2,
+                    "semester": 5,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61551",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "pilihan",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61203"
+                    ]
+                },
+                {
+                    "kode": "CIF61552",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "pilihan",
+                    "rumpun": "uiux",
+                    "prasyarat": [
+                        "CIF61306"
+                    ]
+                },
+                {
+                    "kode": "CIF61553",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "pilihan",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61404"
+                    ]
+                },
+                {
+                    "kode": "CIF61554",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "pilihan",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61402"
+                    ]
+                },
+                {
+                    "kode": "CIF61555",
+                    "sks": 3,
+                    "semester": 5,
+                    "jenis": "pilihan",
+                    "rumpun": "sistem_informasi",
+                    "prasyarat": [
+                        "CIF61406"
+                    ]
+                },
+                {
+                    "kode": "CIF61601",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "wajib",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61403"
+                    ]
+                },
+                {
+                    "kode": "CIF61602",
+                    "sks": 2,
+                    "semester": 6,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61603",
+                    "sks": 2,
+                    "semester": 6,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61651",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61501"
+                    ]
+                },
+                {
+                    "kode": "CIF61652",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61304"
+                    ]
+                },
+                {
+                    "kode": "CIF61653",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61502"
+                    ]
+                },
+                {
+                    "kode": "CIF61654",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61402"
+                    ]
+                },
+                {
+                    "kode": "CIF61655",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "uiux",
+                    "prasyarat": [
+                        "CIF61306"
+                    ]
+                },
+                {
+                    "kode": "CIF61656",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "sistem_informasi",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61657",
+                    "sks": 3,
+                    "semester": 6,
+                    "jenis": "pilihan",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61205"
+                    ]
+                },
+                {
+                    "kode": "CIF61701",
+                    "sks": 3,
+                    "semester": 7,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": []
+                },
+                {
+                    "kode": "CIF61751",
+                    "sks": 3,
+                    "semester": 7,
+                    "jenis": "pilihan",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61501"
+                    ]
+                },
+                {
+                    "kode": "CIF61752",
+                    "sks": 3,
+                    "semester": 7,
+                    "jenis": "pilihan",
+                    "rumpun": "data_ai",
+                    "prasyarat": [
+                        "CIF61501"
+                    ]
+                },
+                {
+                    "kode": "CIF61753",
+                    "sks": 3,
+                    "semester": 7,
+                    "jenis": "pilihan",
+                    "rumpun": "jaringan_keamanan",
+                    "prasyarat": [
+                        "CIF61502"
+                    ]
+                },
+                {
+                    "kode": "CIF61754",
+                    "sks": 3,
+                    "semester": 7,
+                    "jenis": "pilihan",
+                    "rumpun": "uiux",
+                    "prasyarat": [
+                        "CIF61552"
+                    ]
+                },
+                {
+                    "kode": "CIF61755",
+                    "sks": 3,
+                    "semester": 7,
+                    "jenis": "pilihan",
+                    "rumpun": "pemrograman",
+                    "prasyarat": [
+                        "CIF61403"
+                    ]
+                },
+                {
+                    "kode": "CIF61801",
+                    "sks": 6,
+                    "semester": 8,
+                    "jenis": "wajib",
+                    "rumpun": "umum",
+                    "prasyarat": [
+                        "CIF61504"
+                    ]
+                }
+            ]
+        }
+    },
+    "models": {
+        "jalur": {
+            "versi_fitur": 1,
+            "kelas": [
+                {
+                    "kode": "software_engineering",
+                    "label": "Software Engineering",
+                    "rumpun_utama": "pemrograman"
+                },
+                {
+                    "kode": "data_ai",
+                    "label": "Data/AI",
+                    "rumpun_utama": "data_ai"
+                },
+                {
+                    "kode": "jaringan_keamanan",
+                    "label": "Jaringan & Keamanan",
+                    "rumpun_utama": "jaringan_keamanan"
+                },
+                {
+                    "kode": "sistem_informasi",
+                    "label": "Sistem Informasi",
+                    "rumpun_utama": "sistem_informasi"
+                },
+                {
+                    "kode": "uiux",
+                    "label": "UI/UX",
+                    "rumpun_utama": "uiux"
+                }
+            ],
+            "fitur": [
+                {
+                    "nama": "nilai_rumpun_pemrograman",
+                    "label": "Nilai rumpun Pemrograman & RPL",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Rata-rata bobot nilai terbaik per MK rumpun pemrograman, berbobot SKS, termasuk E, tanpa MK berjalan; 0 bila belum ada MK bernilai. Tidak dibulatkan."
+                },
+                {
+                    "nama": "nilai_rumpun_data_ai",
+                    "label": "Nilai rumpun Data & AI",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Seperti nilai_rumpun_pemrograman, untuk rumpun data_ai."
+                },
+                {
+                    "nama": "nilai_rumpun_jaringan_keamanan",
+                    "label": "Nilai rumpun Jaringan & Keamanan",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Seperti nilai_rumpun_pemrograman, untuk rumpun jaringan_keamanan."
+                },
+                {
+                    "nama": "nilai_rumpun_sistem_informasi",
+                    "label": "Nilai rumpun Sistem Informasi",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Seperti nilai_rumpun_pemrograman, untuk rumpun sistem_informasi."
+                },
+                {
+                    "nama": "nilai_rumpun_uiux",
+                    "label": "Nilai rumpun UI/UX",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Seperti nilai_rumpun_pemrograman, untuk rumpun uiux."
+                },
+                {
+                    "nama": "n_sertifikat_pemrograman",
+                    "label": "Sertifikat Pemrograman & RPL",
+                    "min": 0,
+                    "max": 50,
+                    "definisi": "Jumlah dokumen kategori sertifikat, Terverifikasi, rumpun pemrograman. Sertifikat tanpa rumpun tidak dihitung."
+                },
+                {
+                    "nama": "n_sertifikat_data_ai",
+                    "label": "Sertifikat Data & AI",
+                    "min": 0,
+                    "max": 50,
+                    "definisi": "Seperti n_sertifikat_pemrograman, rumpun data_ai."
+                },
+                {
+                    "nama": "n_sertifikat_jaringan_keamanan",
+                    "label": "Sertifikat Jaringan & Keamanan",
+                    "min": 0,
+                    "max": 50,
+                    "definisi": "Seperti n_sertifikat_pemrograman, rumpun jaringan_keamanan."
+                },
+                {
+                    "nama": "n_sertifikat_sistem_informasi",
+                    "label": "Sertifikat Sistem Informasi",
+                    "min": 0,
+                    "max": 50,
+                    "definisi": "Seperti n_sertifikat_pemrograman, rumpun sistem_informasi."
+                },
+                {
+                    "nama": "n_sertifikat_uiux",
+                    "label": "Sertifikat UI/UX",
+                    "min": 0,
+                    "max": 50,
+                    "definisi": "Seperti n_sertifikat_pemrograman, rumpun uiux."
+                },
+                {
+                    "nama": "skor_prestasi",
+                    "label": "Skor prestasi",
+                    "min": 0,
+                    "max": 200,
+                    "definisi": "Jumlah poin tingkat (lokal 1, nasional 2, internasional 3) dokumen kategori prestasi Terverifikasi; tingkat kosong = 0."
+                },
+                {
+                    "nama": "n_workshop_seminar",
+                    "label": "Workshop/seminar",
+                    "min": 0,
+                    "max": 100,
+                    "definisi": "Jumlah dokumen kategori workshop_seminar Terverifikasi."
+                },
+                {
+                    "nama": "skm_total",
+                    "label": "Poin SKM terverifikasi",
+                    "min": 0,
+                    "max": 2000,
+                    "definisi": "Jumlah skm_points semua dokumen Terverifikasi."
+                },
+                {
+                    "nama": "ipk_kumulatif",
+                    "label": "IPK",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "IPK dari nilai terbaik per MK, berbobot SKS, dibulatkan 2 desimal half_up (AcademicCalculator::gpa)."
+                }
+            ]
+        },
+        "risiko": {
+            "versi_fitur": 1,
+            "kelas": [
+                {
+                    "kode": "rendah",
+                    "label": "Rendah"
+                },
+                {
+                    "kode": "sedang",
+                    "label": "Sedang"
+                },
+                {
+                    "kode": "tinggi",
+                    "label": "Tinggi"
+                }
+            ],
+            "fitur": [
+                {
+                    "nama": "ip_rata_3_terakhir",
+                    "label": "Rata-rata IP 3 semester terakhir",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Rata-rata IP semester (dibulatkan 2 desimal) dari maksimal 3 semester bernilai terakhir; 0 bila belum ada. Rata-rata tidak dibulatkan."
+                },
+                {
+                    "nama": "tren_ip",
+                    "label": "Tren IP per semester",
+                    "min": -4.0,
+                    "max": 4.0,
+                    "definisi": "Kemiringan regresi linear kuadrat terkecil IP semester terhadap nomor semester, maksimal 4 semester bernilai terakhir; 0 bila kurang dari 2 semester."
+                },
+                {
+                    "nama": "variasi_ip",
+                    "label": "Variasi IP antarsemester",
+                    "min": 0.0,
+                    "max": 2.0,
+                    "definisi": "Simpangan baku populasi (ddof=0) IP semua semester bernilai; 0 bila kurang dari 2 semester."
+                },
+                {
+                    "nama": "penurunan_ip_terbesar",
+                    "label": "Penurunan IP terbesar",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "max(0, IP_j - IP_berikutnya) atas pasangan semester bernilai berurutan; 0 bila kurang dari 2 semester."
+                },
+                {
+                    "nama": "n_mk_tidak_lulus",
+                    "label": "Jumlah pengambilan tidak lulus",
+                    "min": 0,
+                    "max": 100,
+                    "definisi": "Jumlah pengambilan bernilai dengan bobot 0 (E), semua percobaan."
+                },
+                {
+                    "nama": "rasio_mk_tidak_lulus",
+                    "label": "Rasio pengambilan tidak lulus",
+                    "min": 0.0,
+                    "max": 1.0,
+                    "definisi": "n_mk_tidak_lulus / jumlah pengambilan bernilai; 0 bila belum ada."
+                },
+                {
+                    "nama": "n_mk_diulang",
+                    "label": "Jumlah MK diulang",
+                    "min": 0,
+                    "max": 100,
+                    "definisi": "Jumlah kode MK berbeda yang diambil lebih dari sekali (termasuk pengambilan yang sedang berjalan)."
+                },
+                {
+                    "nama": "rasio_sks_lulus_target",
+                    "label": "Rasio SKS lulus terhadap target",
+                    "min": 0.0,
+                    "max": 3.0,
+                    "definisi": "SKS lulus / min(min_sks, target_sks_per_semester x (semester berjalan - 1)); 1 bila target 0."
+                },
+                {
+                    "nama": "n_mk_wajib_tertunda",
+                    "label": "MK wajib tertunda",
+                    "min": 0,
+                    "max": 60,
+                    "definisi": "Jumlah MK wajib kurikulum dengan semester anjuran < semester berjalan yang belum lulus (termasuk yang sedang berjalan atau belum diambil)."
+                },
+                {
+                    "nama": "rasio_skm",
+                    "label": "Rasio SKM terverifikasi",
+                    "min": 0.0,
+                    "max": 20.0,
+                    "definisi": "skm_total (Terverifikasi) / min_skm kurikulum."
+                },
+                {
+                    "nama": "ipk_kumulatif",
+                    "label": "IPK",
+                    "min": 0.0,
+                    "max": 4.0,
+                    "definisi": "Sama dengan ipk_kumulatif Model B."
+                }
+            ]
+        }
+    }
+}

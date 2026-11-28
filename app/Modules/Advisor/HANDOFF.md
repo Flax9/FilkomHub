@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 2: early warning;
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T2: spesifikasi fitur + generator data sintetis; Sprint C bagian 2: early warning;
 sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
@@ -214,6 +214,54 @@ sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe
   (ADV-F-07), sekaligus mengganti tombol "Kirim eskalasi uji".
 - Ikon `siren` dari prototipe belum ada di `components/icon.blade.php` (area bersama); dipakai `circle-alert`.
 
+### Sprint C bagian 3 (berjalan): lapisan AI, Model B jalur karier + Model A risiko studi
+Rencana disetujui pemilik ADV pada 29-11-2026: 11 tahap (T1–T11), review per tahap.
+**Selesai: T1–T2** (spesifikasi fitur, extractor PHP, generator data sintetis). Belum: training
+(T3–T4), serving FastAPI (T5), `chore(core)` compose/.env/CONTRIBUTING (T6), adapter AI (T7),
+batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
+
+- `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
+  CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
+- **Spesifikasi fitur bersama** `ai-service/feature_spec.json`: `shared` (skala nilai, pembulatan
+  half-up, katalog TIF-2020, batas SKS per IP, target 18 SKS/semester, poin prestasi) +
+  `models.jalur` (14 fitur, 5 kelas) + `models.risiko` (11 fitur, 3 kelas). Hash sha256 per model
+  dari JSON kanonik, dihitung identik oleh Python (`app/spec.py`) dan PHP (`Services/Ai/FeatureSpec`).
+- **Extractor PHP** `Services/Ai/{CareerFeatureExtractor, RiskFeatureExtractor, RawStudent}` memakai
+  ulang `AcademicCalculator`/`GradeScale` agar paritas diuji terhadap logika aplikasi sebenarnya.
+  Acuan paritas: `ai-service/tests/fixtures/feature_parity.json` (diuji `pytest` dan
+  `FeatureParityTest`), termasuk pengulangan MK, dokumen Menunggu/Ditolak, kode di luar katalog,
+  dan IP 3,125 (PHP `round()` = 3,13; `round()` Python = 3,12, jadi Python memakai Decimal half-up).
+- **Model B (14 fitur)**: `nilai_rumpun_{5 rumpun}` (rata-rata berbobot SKS nilai terbaik, tidak
+  dibulatkan), `n_sertifikat_{5 rumpun}` (sertifikat tanpa rumpun **tidak dihitung**:
+  keterbatasan), `skor_prestasi`, `n_workshop_seminar`, `skm_total`, `ipk_kumulatif`; hanya
+  dokumen Terverifikasi.
+- **Model A (11 fitur pola, bukan pemicu early warning)**: `ip_rata_3_terakhir`, `tren_ip`,
+  `variasi_ip`, `penurunan_ip_terbesar`, `n_mk_tidak_lulus`, `rasio_mk_tidak_lulus`, `n_mk_diulang`,
+  `rasio_sks_lulus_target`, `n_mk_wajib_tertunda`, `rasio_skm`, `ipk_kumulatif`. Tidak memakai IP
+  semester terakhir, defisit SKS absolut, atau sisa masa studi. Fallback/baseline aturan (T4/T7):
+  Tinggi bila IPK < 2,50 atau rasio SKS < 0,75 atau ≥ 4 MK wajib tertunda; Sedang bila IPK < 3,00
+  atau ≥ 2 MK diulang atau tren IP < −0,15; selain itu Rendah.
+- **Keputusan data sintetis** (dicatat juga di laporan evaluasi T3–T4):
+  - Generator membangkitkan data **mentah** (transkrip + portofolio), lalu fitur dihitung
+    `app/features.py` yang sama dengan serving; nilai MK dibulatkan ke huruf karena aplikasi hanya
+    melihat huruf.
+  - Model B: jalur laten → kemampuan per rumpun (μ, σ 0,45) → nilai per MK (τ 0,35) → MK pilihan
+    softmax(1,5·a_k) → portofolio Poisson; noise label η 0,08; N 2.000, seed 20261129.
+  - Model A: risiko laten r → kemampuan, tren, volatilitas IP → kegagalan sigmoid(−3 + 1,1 r) →
+    **pengulangan MK** (E diulang 0,7; D/D+ diperbaiki 0,3) dengan **batas SKS dari IP semester
+    sebelumnya** → simulasi sampai lulus/semester 14. Label = hasil studi (lulus ≤ 9 rendah,
+    10–14 sedang, tidak lulus tinggi), noise η 0,07; fitur hanya dari semester < s; N 3.000,
+    seed 20261130. Parameter **tidak disetel demi skor**.
+- **Statistik data (T2, apa adanya)**:
+  - B: proporsi laten 29,6/24,7/19,1/16,0/10,6 % (π 30/25/18/17/10); noise 8,3 %; IPK rata-rata
+    2,94, SD hanya 0,21 (lebih sempit dari kenyataan karena IPK = rata-rata banyak MK).
+  - A: proporsi laten **70,0/19,9/10,1 %** (rendah/sedang/tinggi), lebih timpang dari target kasar
+    55/30/15 di rencana; dilaporkan, tidak disetel. Noise 8,0 %. 66,3 % mahasiswa punya MK diulang
+    di riwayat teramati. 28.950 semester tersimulasi: **0** melebihi batas SKS; 5.275 tepat di batas.
+- **Keterbatasan generator**: B tanpa pengulangan MK; A tanpa prasyarat MK; generator A memakai 24
+  SKS untuk semester 1 (aplikasi: 15 bila belum ada IP); satu kurikulum (TIF-2020).
+- Tes: pytest 27 passed; PHPUnit 147 passed (`FeatureParityTest` 11).
+
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |
 |---|---|---|
@@ -277,7 +325,10 @@ User Manual, dan Technical Documentation. Aturannya:
    - Peran: unggah = mahasiswa; verifikasi = `staf_ult` (akun demo Dewi Anggraini).
 2. ~~**Early warning (ADV-F-12)**~~ – selesai di Sprint C bagian 2 (lihat bagian 3). Sisa: uji
    tampilan banner di peramban dan pembaca layar (TC-ADV-EW-25, Not Run).
-3. **Rekomendasi + rasionalisasi (ADV-F-05, 06, NF-07)**:
+3. **Rekomendasi + rasionalisasi (ADV-F-05, 06, NF-07) + Model A risiko studi**: sedang dikerjakan
+   (T1–T2 selesai, lihat bagian 3 "Sprint C bagian 3"). Catatan rencana awal di bawah sudah
+   diperbarui oleh keputusan 29-11-2026 (14 fitur Model B, Model A ikut dikerjakan, validasi
+   rekomendasi bersama draf rencana studi, tombol "Tambah ke rencana"):
    - `AIAdapter` interface; `RuleOnlyAIAdapter` (fallback) dan `HttpAIAdapter` (timeout 5 dtk)
      dengan feature flag `ADVISOR_AI_ENABLED`.
    - Container `ai-service/` (FastAPI + scikit-learn) – **perubahan `docker-compose.yml` adalah

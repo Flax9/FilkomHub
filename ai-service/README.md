@@ -1,0 +1,79 @@
+# ai-service: lapisan AI modul Advisor (ADV)
+
+Wilayah ADV (lihat `CONTRIBUTING.md`). Berisi spesifikasi fitur bersama, generator **data
+sintetis**, dan (tahap berikutnya) training serta serving dua model:
+
+| Model | Tugas | Kelas | Fitur |
+|---|---|---|---|
+| B `jalur` | Proyeksi jalur karier (ADV-F-05/06) | software_engineering, data_ai, jaringan_keamanan, sistem_informasi, uiux | 14 |
+| A `risiko` | Prediksi risiko studi (pelengkap early warning C-2) | rendah, sedang, tinggi | 11 |
+
+> **Data sintetis.** Seluruh data latih dibangkitkan oleh generator di folder ini, bukan data
+> mahasiswa nyata. Angka evaluasi tidak boleh diklaim berlaku untuk mahasiswa nyata.
+
+## Struktur
+
+| Berkas | Isi |
+|---|---|
+| `feature_spec.json` | Spesifikasi fitur (nama, urutan, rentang, definisi) per model + aturan bersama (skala nilai, katalog TIF-2020, batas SKS). Dibaca Python **dan** Laravel (`App\Modules\Advisor\Services\Ai\FeatureSpec`). Hash per model mencegah training-serving skew. |
+| `app/features.py` | Ekstraksi fitur dari data mentah; identik dengan `CareerFeatureExtractor` / `RiskFeatureExtractor` (PHP). |
+| `app/generator_b.py`, `config/generator_b.yaml` | Generator Model B: jalur laten → kemampuan per rumpun → nilai huruf per MK + portofolio. |
+| `app/generator_a.py`, `config/generator_a.yaml` | Generator Model A: risiko laten → lintasan IP, kegagalan, **pengulangan MK**, batas SKS per IP; label dari hasil studi simulasi. |
+| `app/generate.py` | Tulis dataset CSV (fitur + label) dan sha256-nya. |
+| `app/stats.py` | Statistik ringkas (proporsi kelas, statistik fitur, bukti batas SKS). |
+| `app/fixture_tool.py` | Bangun ulang `tests/fixtures/feature_parity.json` (acuan paritas Python ↔ PHP). |
+
+## Menjalankan (Docker, dari akar repo)
+
+Build image sekali (atau setelah `requirements*.txt` berubah):
+
+```bash
+docker build -t filkomhub-ai:dev ./ai-service
+```
+
+PowerShell (Windows):
+
+```powershell
+docker run --rm -v "${PWD}/ai-service:/srv" filkomhub-ai:dev pytest -v
+docker run --rm -v "${PWD}/ai-service:/srv" filkomhub-ai:dev python -m app.stats --model jalur
+docker run --rm -v "${PWD}/ai-service:/srv" filkomhub-ai:dev python -m app.stats --model risiko
+docker run --rm -v "${PWD}/ai-service:/srv" filkomhub-ai:dev python -m app.generate --model jalur --out data/jalur.csv
+docker run --rm -v "${PWD}/ai-service:/srv" filkomhub-ai:dev python -m app.generate --model risiko --out data/risiko.csv
+```
+
+Git Bash (Windows) perlu `MSYS_NO_PATHCONV=1` dan path Windows:
+
+```bash
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/ai-service:/srv" filkomhub-ai:dev pytest -v
+```
+
+Linux/macOS: ganti `${PWD}` dengan `$(pwd)`.
+
+Opsi generator: `--n` (jumlah mahasiswa) dan `--seed`. Tanpa opsi, nilai dari `config/*.yaml`.
+`data/` tidak di-commit; dataset selalu dapat dibangkitkan ulang.
+
+### Acuan reprodusibilitas
+
+Dengan image ini (Python 3.12.16, numpy 2.1.3, scikit-learn 1.5.2) dan config bawaan:
+
+| Perintah | sha256 CSV |
+|---|---|
+| `python -m app.generate --model jalur --out data/jalur.csv` (N 2.000, seed 20261129) | `7322aa2825ed168f267e20910c56f6f8105f68d17be31f30d467fe551cb1c5be` |
+| `python -m app.generate --model risiko --out data/risiko.csv` (N 3.000, seed 20261130) | `2af778b3b67024e4a9935ce814397eae6f5d5ce759fb95a7d6550fb8cc8e7359` |
+
+Versi numpy berbeda dapat mengubah urutan bilangan acak, sehingga hash ikut berubah.
+
+### Paritas fitur dengan Laravel
+
+`tests/fixtures/feature_parity.json` adalah acuan bersama: `pytest` (tests/test_features.py) dan
+PHPUnit (`tests/Modules/Advisor/FeatureParityTest.php`) harus sama-sama lulus. Bila definisi
+fitur sengaja diubah: ubah `feature_spec.json` / `app/features.py` dan extractor PHP, jalankan
+`python -m app.fixture_tool`, lalu kedua rangkaian tes.
+
+## Keterbatasan yang diketahui (dicatat juga di HANDOFF.md)
+
+- Model B tidak mensimulasikan pengulangan MK; Model A tidak mensimulasikan prasyarat MK.
+- Sertifikat tanpa rumpun tidak masuk fitur `n_sertifikat_*` (hanya `skm_total`).
+- Generator A memakai batas 24 SKS untuk semester 1 (`batas_sks_semester_pertama`); aplikasi
+  memberi batas 15 SKS bila belum ada IP.
+- Satu kurikulum (TIF-2020) di spec.

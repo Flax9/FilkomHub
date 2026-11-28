@@ -15,6 +15,7 @@ use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
 use App\Modules\Advisor\Livewire\SupervisionList;
+use App\Modules\Advisor\Services\Ai\FeatureSpec;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,9 @@ class AdvisorServiceProvider extends ServiceProvider
 
         // Ganti dengan adapter API akademik asli bila sudah tersedia (PLT-AS-02).
         $this->app->singleton(AcademicRecords::class, AkademikRecordsDummyAdapter::class);
+
+        // Spesifikasi fitur bersama Laravel dan ai-service (C-3).
+        $this->app->singleton(FeatureSpec::class, fn () => FeatureSpec::fromFile(config('advisor.ai.feature_spec_path')));
     }
 
     public function boot(): void
