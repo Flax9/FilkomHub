@@ -40,7 +40,7 @@ Status per 29 November 2026, setelah commit I6.
 | I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-83 s.d. 87) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-88 s.d. 96, DB-FAC-06) |
-| I6 jadwal perawatan | 13 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-97 s.d. 105, DB-FAC-07) |
+| I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-97 s.d. 105, DB-FAC-07) |
 | **Total** | **198 tes, 626 assertion, lulus** | | **0 dari 105 skenario, 0 dari 7 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -287,6 +287,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cakupan | Jadwal perawatan sekali dan mingguan, konfirmasi pembatalan booking bentrok, batalkan dan akhiri sekarang |
 | Cara | Tes berkas lalu seluruh suite di container; migrasi `series_id` di database development; Pint sebagai langkah terakhir lalu tes berkas diulang; pemindaian byte NUL; uji asap lewat nginx sebagai Sari |
 | Hasil | Maintenance 13/13; seluruh suite **198 lulus (626 assertion)**; Pint lulus; tidak ada byte NUL. Halaman `/facility/perawatan` 200 untuk Sari |
+
+### T-LOG-23 · 29 Nov 2026 · Pengecekan manual I6 oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I6 jadwal perawatan |
+| Cara | Daftar pengecekan I6 bagian A (persiapan), B (tes otomatis, dijalankan satu per satu), C (database) |
+| Hasil | **A1–A4, B1–B3, C1–C2 lulus semua.** Migrasi `series_id` terpasang, aset dibangun dari host, route `facility/perawatan` terdaftar; Maintenance 13/13, seluruh suite 198 lulus, Pint lulus; kolom `series_id` dan indeksnya ada di `facility.maintenance_schedules`; perawatan contoh F4.8 "Perbaikan AC" terbaca tanpa seri |
+| Catatan | Bagian D (UI-FAC-97 s.d. 105) dan DB-FAC-07 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md`. Dengan ini pengecekan A–C seluruh iterasi konstruksi (Langkah 0, I1–I6) lulus |
 
 ## Temuan selama pengujian
 
