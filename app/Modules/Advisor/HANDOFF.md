@@ -99,9 +99,10 @@ UI prototipe, dokumen uji).
 - Uji browser otomatis C-1 (Playwright, Chromium, oleh Claude, 29-11-2026): 10 Pass, 1 Fail.
   Lulus: DEF-ADV-010 (Verified), fokus/Tab/Esc modal, unggah PDF, alur Staf ULT (SKM 70 +
   notifikasi penolakan), unduh Dosen PA (403 untuk Staf Akademik). Gagal: tombol modal tertutup
-  bottom navigation di 360 px (DEF-ADV-011, High) → diperbaiki dengan `@teleport('body')`,
-  status **Fixed**, menunggu retest browser (TC-ADV-UAT-08). C-1 dijalankan sebelum perbaikan,
-  jadi kasus modal perlu diulang. **Belum**: pembaca layar dan UAT pengguna nyata (F.6).
+  bottom navigation di 360 px (DEF-ADV-011, High) → diperbaiki dengan `@teleport('body')`.
+  Retest setelah perbaikan (Claude, Playwright, 29-11-2026): **13/13 Pass**, DEF-ADV-011
+  **Verified** (tombol Unggah bisa diketuk di 360 px, unggah sungguhan berhasil, fokus/Tab/Esc
+  tetap benar). **Belum**: pembaca layar (TC-ADV-UAT-03) dan UAT pengguna nyata (F.6).
 - Tes: 111 passed (Advisor 81), termasuk regresi DEF-ADV-001/002 di `RegulationPageTest` dan
   DEF-ADV-011 (markup teleport) di `PortfolioTest`.
 - Catatan tes: container tidak punya ekstensi GD, jadi `UploadedFile::fake()->image()` gagal;
