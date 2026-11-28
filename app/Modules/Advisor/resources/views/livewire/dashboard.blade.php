@@ -24,6 +24,8 @@
             </x-empty-state>
         </x-card>
     @else
+        @include('advisor::partials.early-warning', ['warnings' => $warnings, 'audience' => 'mahasiswa', 'lecturer' => $lecturer, 'nim' => $summary->nim])
+
         @unless ($summary->academicSystemAvailable)
             <div role="status" class="mb-4 rounded-card bg-warn-bg px-4 py-3 text-sm text-warn-fg ring-1 ring-warn-line">
                 Sistem akademik sedang tidak tersedia. Menampilkan data sinkron terakhir

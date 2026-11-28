@@ -16,6 +16,9 @@ class RegulationParam extends Model
     /** Target SKS lulus per semester yang sudah ditempuh, untuk deteksi ketertinggalan. */
     public const KEY_CREDITS_PER_SEMESTER = 'target_sks_per_semester';
 
+    /** Ambang early warning (ADV-F-12): {ip_semester_min, sks_tertinggal, sisa_semester}. */
+    public const KEY_EARLY_WARNING = 'ambang_early_warning';
+
     protected $table = 'advisor.regulation_params';
 
     protected $fillable = ['key', 'value', 'effective_from', 'effective_until', 'created_by'];

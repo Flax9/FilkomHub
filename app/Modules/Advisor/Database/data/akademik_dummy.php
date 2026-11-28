@@ -41,4 +41,52 @@ return [
             ['CIF61801', 9, null], // Skripsi sedang berjalan
         ],
     ],
+
+    // Andi Saputra: angkatan 2020, semester 13, demo early warning (ADV-F-12).
+    // Dirancang memicu ip_rendah (IP semester 12 = 1,00 < 2,00) dan masa_studi (sisa 1 semester,
+    // 140 < 144 SKS), tetapi TIDAK sks_tertinggal (target 144, tertinggal 4 < 12).
+    // Akunnya ada di database/seeders/UserSeeder.php (commit chore(core) terpisah).
+    '205150200111002' => [
+        'prodi' => 'Teknik Informatika',
+        'angkatan' => 2020,
+        'curriculum' => 'TIF-2020',
+        'current_semester' => 13,
+        'history' => [
+            ['CIF61101', 1, 'B'], ['CIF61102', 1, 'B+'], ['CIF61103', 1, 'C'], ['CIF61104', 1, 'C'],
+            ['CIF61105', 1, 'C+'], ['CIF61106', 1, 'B'], ['CIF61107', 1, 'B'],
+
+            ['CIF61201', 2, 'B'], ['CIF61202', 2, 'E'], ['CIF61203', 2, 'C'], ['CIF61204', 2, 'C'],
+            ['CIF61205', 2, 'C+'], ['CIF61206', 2, 'C'],
+
+            ['CIF61301', 3, 'C'], ['CIF61302', 3, 'D'], ['CIF61303', 3, 'C'], ['CIF61304', 3, 'B'],
+            ['CIF61305', 3, 'C'], ['CIF61306', 3, 'B'],
+
+            ['CIF61202', 4, 'C'], // mengulang Kalkulus
+            ['CIF61401', 4, 'C'], ['CIF61402', 4, 'D+'], ['CIF61403', 4, 'C+'], ['CIF61404', 4, 'C'],
+            ['CIF61405', 4, 'E'], ['CIF61406', 4, 'B'],
+
+            ['CIF61405', 5, 'C'], // mengulang Kecerdasan Artifisial
+            ['CIF61502', 5, 'C'], ['CIF61503', 5, 'C+'], ['CIF61504', 5, 'B'],
+            ['CIF61551', 5, 'C'], ['CIF61552', 5, 'B'],
+
+            ['CIF61501', 6, 'D+'], ['CIF61601', 6, 'C'], ['CIF61602', 6, 'B'], ['CIF61603', 6, 'B'],
+            ['CIF61554', 6, 'C'], ['CIF61555', 6, 'C'],
+
+            ['CIF61701', 7, 'B'], ['CIF61652', 7, 'C'], ['CIF61654', 7, 'C'], ['CIF61656', 7, 'B'],
+
+            ['CIF61653', 8, 'E'], ['CIF61657', 8, 'C'], ['CIF61655', 8, 'C+'],
+
+            ['CIF61653', 9, 'D'], // mengulang Forensik Digital
+            ['CIF61755', 9, 'C'],
+
+            ['CIF61753', 10, 'C'], ['CIF61751', 10, 'E'],
+
+            ['CIF61752', 11, 'C'],
+
+            ['CIF61751', 12, 'E'], ['CIF61754', 12, 'C'], // IP semester 12 = (0 + 6) / 6 = 1,00
+
+            ['CIF61801', 13, null], // Skripsi sedang berjalan
+            ['CIF61751', 13, null], // mengulang lagi Pemrosesan Bahasa Alami
+        ],
+    ],
 ];

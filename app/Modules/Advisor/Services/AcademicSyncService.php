@@ -27,9 +27,33 @@ class AcademicSyncService
 
     public const RESULT_UNAVAILABLE = 'unavailable';
 
-    public function __construct(private readonly AcademicRecords $records) {}
+    /** @var array{diperiksa: int, dibuat: int, selesai: int} hasil early warning sinkron terakhir */
+    private array $lastWarningOutcome = ['diperiksa' => 0, 'dibuat' => 0, 'selesai' => 0];
 
+    public function __construct(
+        private readonly AcademicRecords $records,
+        private readonly EarlyWarningService $earlyWarnings,
+    ) {}
+
+    /**
+     * Sinkron satu mahasiswa, lalu periksa early warning bila sinkron berhasil (ADV-AC-11.1).
+     * Bila sistem akademik tidak tersedia, peringatan tidak dibuat maupun diselesaikan.
+     */
     public function syncStudent(User $student): string
+    {
+        $this->lastWarningOutcome = ['diperiksa' => 0, 'dibuat' => 0, 'selesai' => 0];
+
+        $result = $this->copyFromSource($student);
+
+        if ($result === self::RESULT_SYNCED) {
+            $profile = AcademicProfile::query()->where('student_id', $student->id)->firstOrFail();
+            $this->lastWarningOutcome = $this->earlyWarnings->evaluate($profile);
+        }
+
+        return $result;
+    }
+
+    private function copyFromSource(User $student): string
     {
         try {
             $profile = $this->records->profile($student->nim_nip);
@@ -77,17 +101,24 @@ class AcademicSyncService
     }
 
     /**
-     * Sinkron semua mahasiswa (dijalankan penjadwal harian, ADV-NF-10).
+     * Sinkron semua mahasiswa (penjadwal harian dan advisor:sync-akademik, ADV-NF-10), lalu
+     * catat SATU baris audit ringkasan early warning untuk seluruh sinkron.
      *
      * @return array<string, int> jumlah per hasil
      */
     public function syncAll(): array
     {
         $summary = [self::RESULT_SYNCED => 0, self::RESULT_NOT_FOUND => 0, self::RESULT_UNAVAILABLE => 0];
+        $warnings = ['diperiksa' => 0, 'dibuat' => 0, 'selesai' => 0];
 
-        User::query()->where('role', Role::MAHASISWA)->each(function (User $student) use (&$summary) {
+        User::query()->where('role', Role::MAHASISWA)->each(function (User $student) use (&$summary, &$warnings) {
             $summary[$this->syncStudent($student)]++;
+            foreach ($this->lastWarningOutcome as $key => $count) {
+                $warnings[$key] += $count;
+            }
         });
+
+        $this->earlyWarnings->recordSummary($warnings, $summary);
 
         return $summary;
     }

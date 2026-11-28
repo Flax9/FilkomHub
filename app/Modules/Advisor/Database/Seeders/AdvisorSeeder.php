@@ -19,6 +19,8 @@ use Illuminate\Database\Seeder;
  */
 class AdvisorSeeder extends Seeder
 {
+    private const NIM_RANI = '225150200111001';
+
     public function run(AcademicSyncService $sync): void
     {
         foreach (config('advisor.curriculum_paths') as $path) {
@@ -27,10 +29,13 @@ class AdvisorSeeder extends Seeder
 
         $this->seedRegulations();
 
-        // Salin data akademik dummy untuk semua akun mahasiswa.
+        // Dosen PA lebih dulu, agar early warning saat sinkron juga sampai ke Dosen PA (ADV-AC-11.1).
+        $this->seedAssignments();
+
+        // Salin data akademik dummy untuk semua akun mahasiswa, lalu periksa early warning.
         $sync->syncAll();
 
-        $this->seedAssignmentsAndPortfolio();
+        $this->seedPortfolio();
     }
 
     /** @param array{curriculum: array<string, mixed>, courses: list<array>} $catalog */
@@ -79,18 +84,24 @@ class AdvisorSeeder extends Seeder
         }
     }
 
-    private function seedAssignmentsAndPortfolio(): void
+    /** Semua mahasiswa demo dibimbing dosen pertama (Budi Santoso di UserSeeder). */
+    private function seedAssignments(): void
     {
         $lecturer = User::query()->where('role', Role::DOSEN)->orderBy('id')->first();
+        if ($lecturer === null) {
+            return;
+        }
 
-        User::query()->where('role', Role::MAHASISWA)->each(function (User $student) use ($lecturer) {
-            if ($lecturer !== null) {
-                AdvisorAssignment::query()->updateOrCreate(
-                    ['student_id' => $student->id],
-                    ['lecturer_id' => $lecturer->id],
-                );
-            }
+        User::query()->where('role', Role::MAHASISWA)->each(fn (User $student) => AdvisorAssignment::query()->updateOrCreate(
+            ['student_id' => $student->id],
+            ['lecturer_id' => $lecturer->id],
+        ));
+    }
 
+    /** Portofolio contoh hanya untuk Rani (akun demo utama). */
+    private function seedPortfolio(): void
+    {
+        User::query()->where('role', Role::MAHASISWA)->where('nim_nip', self::NIM_RANI)->each(function (User $student) {
             $profile = AcademicProfile::query()->where('student_id', $student->id)->first();
             if ($profile === null) {
                 return;

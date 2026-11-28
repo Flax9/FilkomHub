@@ -2,8 +2,8 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA,
-UI prototipe, dokumen uji).
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 2: early warning;
+sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
 
@@ -39,6 +39,8 @@ UI prototipe, dokumen uji).
 - Satu baris di `app/Modules/Portal/routes/web.php` (peran baru boleh membuka beranda Portal)
   – **perlu persetujuan Jildan**. Portal belum menyimpan `level`/`idempotency_key` (tugas POR).
 - `AdvisorSeeder` didaftarkan di `DatabaseSeeder`.
+- Akun demo mahasiswa berisiko **Andi Saputra (205150200111002)** di `database/seeders/UserSeeder.php`
+  untuk demo early warning (commit `chore(core): akun demo mahasiswa berisiko untuk early warning`).
 
 ### Sprint A (ADV-F-01, 02, 03, 09, 13 sebagian)
 - Tabel schema `advisor`: curricula, courses (rumpun + prasyarat), academic_profiles,
@@ -152,11 +154,67 @@ UI prototipe, dokumen uji).
 - Ukuran berkas terenkripsi sekitar 1,37× aslinya (base64); berkas 5 MB menjadi sekitar 7 MB
   dan didekripsi di memori saat unduh.
 
+### Sprint C bagian 2 (ADV-F-12 early warning, ADV-AC-11.1 s.d. 11.4)
+- Migrasi `2026_11_29_300400_create_early_warnings_table`: `advisor.early_warnings`
+  (`profile_id`, `student_id` tanpa FK, `type`, `semester`, `status` Aktif/Selesai, `details` jsonb
+  berisi data dasar + id versi ambang + waktu sinkron, `detected_at`, `resolved_at`), unik
+  `(profile_id, type, semester)`.
+- `Services/Domain/EarlyWarningRules` (murni) + `Services/EarlyWarningService`, dipanggil dari
+  `AcademicSyncService::syncStudent` **hanya bila sinkron berhasil**. Jadi berlaku untuk penjadwal
+  harian dan `advisor:sync-akademik`; bila sistem akademik tidak tersedia, peringatan tidak dibuat
+  dan tidak diselesaikan.
+- Ambang dari `RegulationService::active('ambang_early_warning')` (ikut tanggal berlaku) dan
+  `target_sks_per_semester`; tidak ada angka hard-code. Perubahan ambang berlaku pada sinkron
+  berikutnya (tidak ada evaluasi ulang langsung).
+- Rumus:
+  - `ip_rendah`: IP semester terakhir yang nilainya sudah keluar < `ip_semester_min`.
+  - `sks_tertinggal`: target = min(`min_credits`, `target_sks_per_semester` × (semester berjalan − 1));
+    tertinggal = max(0, target − SKS lulus) ≥ `sks_tertinggal`. Dipilih karena 144 SKS / 8 semester
+    sudah tersimpan sebagai parameter dan MK pilihan ikut terhitung (jumlah SKS MK wajib saja hanya
+    104 sehingga keterlambatan tidak terlihat).
+  - `masa_studi`: sisa = `max_semesters` − semester berjalan ≤ `sisa_semester` **dan** SKS lulus <
+    `min_credits` (lihat keputusan desain di bawah).
+- Notifikasi `NotificationRequested` level **penting** ke mahasiswa **dan** Dosen PA, hanya saat
+  baris peringatan baru dibuat. Kunci: `advisor:early-warning:{student_id}:{jenis}:smt{semester}:{penerima_id}`
+  (penerima masuk kunci agar Portal tidak membuang salah satu bila nanti mendeduplikasi per kunci).
+  Aktif kembali di semester yang sama tidak mengirim ulang; semester berikutnya dengan kondisi sama
+  membuat peringatan baru (yang lama Selesai, alasan `semester_baru`).
+- Audit: `early_warning.dibuat`, `early_warning.selesai`, dan **satu** `early_warning.ringkasan` per
+  `syncAll()` (jumlah diperiksa/dibuat/selesai, hasil sinkron, id + nilai versi ambang). Tidak ada
+  audit per mahasiswa per pemeriksaan (±5.000 baris/hari pada sinkron harian).
+- UI: banner `partials/early-warning.blade.php` (penyebab, data dasar, waktu sinkron) di dasbor
+  mahasiswa dan detail bimbingan; tag "Early warning" + jenis di daftar bimbingan Dosen PA.
+- `AdvisorSeeder`: urutan menjadi penugasan Dosen PA → sinkron → portofolio (agar Dosen PA ikut
+  dinotifikasi); portofolio contoh hanya untuk Rani.
+- Data demo: Andi Saputra (`Database/data/akademik_dummy.php`, smt 13, 140 SKS, IP smt 12 = 1,00)
+  memicu `ip_rendah` + `masa_studi`; Rani memicu `sks_tertinggal` (tertinggal 19). Dosen PA keduanya Budi.
+- Tes: 134 passed (Advisor 104; `EarlyWarningRulesTest` 8, `EarlyWarningTest` 15). Uji di aplikasi
+  berjalan: banner Rani/Andi, tag di daftar Budi, 6 notifikasi penting; sinkron ulang tidak
+  menambah notifikasi. **Belum**: uji tampilan banner di peramban 360 px dan pembaca layar (TC-ADV-EW-25).
+
+#### Keputusan desain: syarat `masa_studi` (klarifikasi requirement)
+- Teks ADV-AC-11.1 menyebut "sisa masa studi ≤ ambang" saja. Pemilik ADV memutuskan (29-11-2026)
+  menambah syarat **SKS lulus < `min_credits`**: mahasiswa semester akhir yang sudah memenuhi SKS
+  (tinggal wisuda/administrasi) tidak semestinya menerima peringatan berlevel penting.
+- Rumus: `max_semesters − current_semester ≤ sisa_semester` **dan** `credits_passed < min_credits`.
+- Dicatat sebagai klarifikasi requirement di `docs/test-cases.md` (TC-ADV-EW-07, TC-ADV-EW-11);
+  perlu disebut di laporan Phase 2 sebagai interpretasi requirement.
+
+#### Keterbatasan sementara: tautan ke Dosen PA (ADV-AC-11.4)
+- Banner mahasiswa memakai tombol `mailto:` ke email Dosen PA (subjek "Early warning akademik -
+  NIM …", isi berisi daftar penyebab) + tautan "Susun rencana studi". Tanpa Dosen PA tampil
+  "Dosen PA belum ditetapkan, hubungi bagian akademik."
+- Ini **solusi sementara**: tidak tercatat di sistem dan bergantung pada klien email pengguna.
+  **Sprint D menggantinya** dengan eskalasi ke Dosen PA / tiket POR dengan persetujuan eksplisit
+  (ADV-F-07), sekaligus mengganti tombol "Kirim eskalasi uji".
+- Ikon `siren` dari prototipe belum ada di `components/icon.blade.php` (area bersama); dipakai `circle-alert`.
+
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |
 |---|---|---|
-| Rani Putri Lestari (225150200111001) | Mahasiswa | Smt 9, IPK 3,41, 125/144 SKS, SKM 60/100 |
-| Budi Santoso | Dosen | Dosen PA Rani |
+| Rani Putri Lestari (225150200111001) | Mahasiswa | Smt 9, IPK 3,41, 125/144 SKS, SKM 60/100; early warning `sks_tertinggal` |
+| Andi Saputra (205150200111002) | Mahasiswa | Smt 13, IPK 2,22, 140/144 SKS; early warning `ip_rendah` + `masa_studi` |
+| Budi Santoso | Dosen | Dosen PA Rani dan Andi |
 | Hendra Wijaya | Staf Akademik | Parameter regulasi |
 | Dewi Anggraini | Staf ULT | Verifikasi portofolio (`/advisor/verifikasi-portofolio`) |
 
@@ -167,7 +225,8 @@ UI prototipe, dokumen uji).
 - Batas SKS dari IP semester terakhir yang nilainya sudah keluar:
   IP ≥ 3,00: 24 · ≥ 2,50: 21 · ≥ 2,00: 18 · lainnya 15.
 - Syarat lulus 144 SKS, SKM 100 poin, masa studi maks 14 semester, target 18 SKS/semester.
-- Ambang early warning (ADV-F-12): IP semester < 2,00, tertinggal ≥ 12 SKS, sisa ≤ 2 semester.
+- Ambang early warning (ADV-F-12): IP semester < 2,00, tertinggal ≥ 12 SKS, sisa ≤ 2 semester
+  (dipakai Sprint C bagian 2; rumus di bagian 3).
 - Semua angka di atas tersimpan sebagai data (seeder/regulasi), mudah diubah.
 - Poin SKM diusulkan mahasiswa (1–100) dan ditetapkan Staf ULT (0–100); belum ada tabel pedoman
   poin per kategori × tingkat. Perlu dikonfirmasi apakah pedoman SKM FILKOM perlu dimodelkan.
@@ -211,9 +270,8 @@ User Manual, dan Technical Documentation. Aturannya:
      Ditolak + modal "Unggah dokumen portofolio" (SCR-29). Antrean Staf ULT (SCR-31)
      berstatus "Pola" di Phase 1, jadi dirancang memakai komponen yang sama.
    - Peran: unggah = mahasiswa; verifikasi = `staf_ult` (akun demo Dewi Anggraini).
-2. **Early warning (ADV-F-12)**: tabel `early_warnings`, aturan memakai `ambang_early_warning`,
-   dijalankan setelah sinkron; banner di dasbor + notifikasi **penting** ke mahasiswa dan
-   Dosen PA dengan `idempotency_key`; ditandai selesai bila kondisi hilang (ADV-AC-11.3).
+2. ~~**Early warning (ADV-F-12)**~~ – selesai di Sprint C bagian 2 (lihat bagian 3). Sisa: uji
+   tampilan banner di peramban dan pembaca layar (TC-ADV-EW-25, Not Run).
 3. **Rekomendasi + rasionalisasi (ADV-F-05, 06, NF-07)**:
    - `AIAdapter` interface; `RuleOnlyAIAdapter` (fallback) dan `HttpAIAdapter` (timeout 5 dtk)
      dengan feature flag `ADVISOR_AI_ENABLED`.

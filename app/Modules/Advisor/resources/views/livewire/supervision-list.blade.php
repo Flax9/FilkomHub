@@ -26,6 +26,14 @@
                                 <td class="py-2.5 pr-3">
                                     <a href="{{ route('advisor.supervision.show', $row['student']->id) }}" class="font-semibold text-brand-700 hover:underline">{{ $row['student']->name }}</a>
                                     <div><x-kode>{{ $row['student']->nim_nip }}</x-kode></div>
+                                    @if ($row['warnings']->isNotEmpty())
+                                        <div class="mt-1 flex flex-wrap gap-1">
+                                            <x-tag tone="bad" icon="circle-alert">Early warning</x-tag>
+                                            @foreach ($row['warnings'] as $warning)
+                                                <span class="text-xs text-bad-fg">{{ $warning->label() }}@unless ($loop->last);@endunless</span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="py-2.5 pr-3 tabular-nums">{{ $row['profile']?->current_semester ?? '–' }}</td>
                                 <td class="py-2.5 pr-3 tabular-nums">{{ $row['profile'] ? number_format((float) $row['profile']->ipk, 2, ',', '.') : '–' }}</td>

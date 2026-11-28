@@ -13,15 +13,19 @@ class RegulationService
 {
     public function value(string $key, ?CarbonInterface $on = null, mixed $default = null): mixed
     {
+        return $this->active($key, $on)?->value ?? $default;
+    }
+
+    /** Versi parameter yang berlaku pada tanggal itu (dipakai bila id versinya perlu dicatat). */
+    public function active(string $key, ?CarbonInterface $on = null): ?RegulationParam
+    {
         $date = ($on ?? now())->toDateString();
 
-        $param = RegulationParam::query()
+        return RegulationParam::query()
             ->where('key', $key)
             ->whereDate('effective_from', '<=', $date)
             ->where(fn ($q) => $q->whereNull('effective_until')->orWhereDate('effective_until', '>=', $date))
             ->orderByDesc('effective_from')
             ->first();
-
-        return $param?->value ?? $default;
     }
 }

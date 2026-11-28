@@ -3,7 +3,10 @@
 namespace App\Modules\Advisor\Livewire;
 
 use App\Core\Models\Role;
+use App\Core\Models\User;
 use App\Modules\Advisor\Models\AcademicProfile;
+use App\Modules\Advisor\Models\AdvisorAssignment;
+use App\Modules\Advisor\Models\EarlyWarning;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Services\Domain\GradeScale;
 use App\Modules\Advisor\Services\EscalationService;
@@ -43,8 +46,14 @@ class Dashboard extends Component
     public function render(ProgressService $progress): View
     {
         $isStudent = auth()->user()->hasRole(Role::MAHASISWA);
+        $lecturerId = $isStudent ? AdvisorAssignment::query()->where('student_id', auth()->id())->value('lecturer_id') : null;
 
         return view('advisor::livewire.dashboard', [
+            // Early warning aktif milik mahasiswa ini saja (ADV-AC-11.1, 11.4).
+            'warnings' => $isStudent
+                ? EarlyWarning::query()->active()->where('student_id', auth()->id())->orderBy('type')->get()
+                : collect(),
+            'lecturer' => $lecturerId ? User::query()->find($lecturerId) : null,
             'isStudent' => $isStudent,
             'summary' => $isStudent ? $progress->forStudent((int) auth()->id()) : null,
             // Kartu Portofolio (prototipe dasbor): dokumen terbaru milik mahasiswa ini saja.

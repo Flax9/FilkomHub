@@ -6,6 +6,8 @@
         </x-slot:actions>
     </x-page-header>
 
+    @include('advisor::partials.early-warning', ['warnings' => $warnings, 'audience' => 'dosen', 'lecturer' => null, 'nim' => $student->nim_nip])
+
     <div class="grid gap-4 lg:grid-cols-2">
         <x-card title="Kemajuan studi">
             @if ($summary)
