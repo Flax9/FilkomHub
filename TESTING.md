@@ -39,7 +39,7 @@ Status per 29 November 2026, setelah commit I5e.
 | I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
 | I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-83 s.d. 87) |
-| I5e laporan utilisasi | 16 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-88 s.d. 96, DB-FAC-06) |
+| I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-88 s.d. 96, DB-FAC-06) |
 | **Total** | **185 tes, 588 assertion, lulus** | | **0 dari 96 skenario, 0 dari 6 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -266,6 +266,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cakupan | Laporan utilisasi per ruang, unit, dan periode; unduhan CSV dan XLSX; akses admin dan pimpinan |
 | Cara | Unit test interval di host; tes laporan di container dengan angka yang dihitung manual; seluruh suite; Pint sebagai langkah terakhir; pemindaian byte NUL; uji asap lewat nginx sebagai pimpinan, lalu XLSX hasil unduhan diperiksa dengan pembaca ZIP Python yang independen |
 | Hasil | MinuteIntervals 4/4, UtilizationReport 12/12 (F2.3 satu minggu: tersedia 98 jam, kuliah 12,5 jam, booking 2 jam, utilisasi 14,8%); FacilityRoute disesuaikan (halaman awal pimpinan); seluruh suite **185 lulus (588 assertion)**. Pimpinan diarahkan ke `/facility/laporan` (200, subtotal dua unit). XLSX: arsip ZIP utuh, 5 bagian SpreadsheetML, XML lembar kerja valid, berisi sel F2.3 dan baris Total |
+
+### T-LOG-21 · 29 Nov 2026 · Pengecekan manual I5e oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I5e laporan utilisasi dan unduhan CSV/XLSX |
+| Cara | Daftar pengecekan I5e bagian A (persiapan), B (tes otomatis, dijalankan satu per satu), C (database) |
+| Hasil | **A1–A3, B1–B4, C1–C2 lulus semua.** Dua route laporan terdaftar; MinuteIntervals 4/4 di host, UtilizationReport 12/12, seluruh suite 185 lulus, Pint lulus; jadwal kuliah F2.3 di database berjumlah 5 slot atau 12,5 jam per minggu (pembanding UI-FAC-91); jumlah awal catatan `report.export` tercatat sebagai pembanding DB-FAC-06 |
+| Catatan | Bagian D (UI-FAC-88 s.d. 96) dan DB-FAC-06 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
 ## Temuan selama pengujian
 
