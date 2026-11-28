@@ -38,7 +38,7 @@ Status per 29 November 2026, setelah commit I5d.
 | I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
 | I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
 | I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
-| I5d tautan dari Portal | 6 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-83 s.d. 87) |
+| I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-83 s.d. 87) |
 | **Total** | **169 tes, 537 assertion, lulus** | | **0 dari 87 skenario, 0 dari 5 pemeriksaan database** |
 
 ## Inventaris tes otomatis
@@ -244,6 +244,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cara | Tes berkas lalu seluruh suite di container; Pint sebagai langkah terakhir; pemindaian byte NUL; uji asap lewat nginx: tamu membuka tautan kerusakan, masuk sebagai Rani, lalu formulir dibuka |
 | Hasil | FacilityLinks 6/6; seluruh suite **169 lulus (537 assertion)**; Pint lulus tanpa perbaikan; tidak ada byte NUL. Tamu diarahkan ke `/login`, setelah masuk kembali ke `/facility/kerusakan?asal=helpdesk&ruang=F2.3` (200) dengan banner helpdesk |
 | Catatan | Laravel mengurutkan parameter query saat menyimpan URL tujuan; tes membandingkan path dan isi parameter. Sisi Portal dicatat sebagai T-09 |
+
+### T-LOG-19 · 29 Nov 2026 · Pengecekan manual I5d oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I5d tautan formulir Facility untuk helpdesk Portal |
+| Cara | Daftar pengecekan I5d bagian A (persiapan), B (tes otomatis, dijalankan satu per satu), C (pemeriksaan tanpa browser) |
+| Hasil | **A1–A3, B1–B3, C1–C2 lulus semua.** Kontrak `FacilityLinks` lewat tinker menghasilkan `/facility/booking/baru?ruang=F2.3&asal=helpdesk` untuk kode `f2.3` dan `/facility/ruang?asal=helpdesk` untuk ruang tidak dikenal; FacilityLinks 6/6, seluruh suite 169 lulus, Pint lulus; batas modul tetap terjaga (ModuleBoundary 6/6) |
+| Catatan | Bagian D (UI-FAC-83 s.d. 87) belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
 ## Temuan selama pengujian
 
