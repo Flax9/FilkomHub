@@ -189,7 +189,7 @@ class DamageReportTest extends TestCase
     {
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABXvMqGgAAAABJRU5ErkJggg==');
 
-        return UploadedFile::fake()->createWithContent($name, str_pad($png, max($bytes, strlen($png)), " "));
+        return UploadedFile::fake()->createWithContent($name, str_pad($png, max($bytes, strlen($png)), "\0"));
     }
 
     private function room(string $code): Room
