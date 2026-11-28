@@ -86,6 +86,39 @@ aturan (`app/rules.py`, sama dengan fallback `rule_only`). Training reprodusibel
 Artefak `.joblib` hanya aman dimuat oleh layanan ini dengan versi scikit-learn yang sama
 (1.5.2); jangan memuat berkas `.joblib` dari sumber lain.
 
+**Model yang di-serve** (keputusan pemilik ADV setelah review T3–T4): Model B = **Logistic
+Regression `career-b-v2`** (pohon `career-b-v1` kalah dari baseline aturan di 5/5 fold; disimpan
+sebagai riwayat, tidak di-serve), Model A = **Decision Tree `risk-a-v1`**. Versi dapat diganti
+lewat env `AI_MODEL_JALUR` / `AI_MODEL_RISIKO`.
+
+## Serving (T5)
+
+Service `ai-service` di `docker-compose.yml` (port **tidak** dibuka ke host; hanya container lain
+di jaringan compose yang dapat memanggil `http://ai-service:8000`):
+
+```powershell
+docker compose up -d --build ai-service
+docker compose ps ai-service                                  # status (healthy)
+docker compose exec app curl -s http://ai-service:8000/health  # uji dari container app
+docker compose run --rm ai-service pytest -v                   # semua tes Python
+```
+
+Saat start, kedua model dimuat sekali; layanan **gagal start** bila sha256 artefak tidak sama
+dengan meta atau `spec_sha256` model tidak sama dengan spec saat ini.
+
+| Endpoint | Masukan | Keluaran |
+|---|---|---|
+| `GET /health` | – | `status`, `spec_version`, per model: `model_version`, `algoritma`, `spec_sha256` |
+| `POST /predict/jalur` | `{spec_sha256, fitur: {14 fitur}}` | `model_version`, `kelas`, `label`, `probabilitas` (5 jalur), `faktor` (3 kontribusi teratas: `fitur`, `label`, `nilai`, `kontribusi`), `jalur_kedua` (`kelas`, `probabilitas`, `selisih_probabilitas`, `faktor_pembeda`) |
+| `POST /predict/risiko` | `{spec_sha256, items: [{id, fitur: {11 fitur}}]}` (1–500) | `model_version`, `hasil[]`: `id`, `tingkat`, `label`, `probabilitas` (3 kelas), `jalur_keputusan` (`fitur`, `label`, `ambang`, `nilai`, `arah`) |
+
+Kode status: 409 bila `spec_sha256` berbeda (Laravel memakai fallback `rule_only`); 422 bila fitur
+kurang/lebih, bukan angka, atau di luar rentang spec, atau ukuran batch di luar 1–500.
+
+Kontribusi LR untuk kelas c = `coef[c, k] × z_k` (z = fitur terstandar). Kontribusi positif dapat
+berasal dari fitur bernilai **rendah** bila koefisiennya negatif (mis. nilai pemrograman rendah
+"mendukung" jalur Sistem Informasi relatif terhadap jalur lain); tampilan perlu menyatakannya.
+
 ### Paritas fitur dengan Laravel
 
 `tests/fixtures/feature_parity.json` adalah acuan bersama: `pytest` (tests/test_features.py) dan

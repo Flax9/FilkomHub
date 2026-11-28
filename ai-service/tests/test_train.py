@@ -28,14 +28,23 @@ def test_artefak_dan_meta(trained):
     assert meta["spec_sha256"] == model_hash(SPEC, model)
     assert meta["fitur"] == feature_names(SPEC, model)
     assert meta["kelas"] == class_codes(SPEC, model)
-    assert meta["hiperparameter"]["max_depth"] in (3, 4, 5)
     assert set(meta["evaluasi"]) == {"dt", "lr", "mayoritas", "aturan"}
     assert "SINTETIS" in meta["catatan"]
 
     clf = joblib.load(out / f"{train.SETTINGS[model]['version']}.joblib")
-    assert clf.get_depth() <= meta["hiperparameter"]["max_depth"]
     assert clf.n_features_in_ == len(meta["fitur"])
     assert sorted(clf.classes_.tolist()) == list(range(len(meta["kelas"])))
+    if model == "jalur":
+        # Keputusan pemilik ADV: Model B di-serve sebagai LR (career-b-v2).
+        assert meta["model_version"] == "career-b-v2"
+        assert meta["algoritma"].startswith("LogisticRegression")
+        assert meta["hiperparameter"]["lr__C"] in (0.1, 1.0, 10.0)
+        assert list(clf.named_steps) == ["scale", "lr"]
+        assert "career-b-v1" in meta["riwayat_tidak_di_serve"]
+    else:
+        assert meta["model_version"] == "risk-a-v1"
+        assert meta["hiperparameter"]["max_depth"] in (3, 4, 5)
+        assert clf.get_depth() <= meta["hiperparameter"]["max_depth"]
 
 
 def test_training_reprodusibel(trained, tmp_path):
@@ -49,10 +58,16 @@ def test_laporan_memuat_baseline_confusion_dan_peringatan(trained):
     model, _, report, _ = trained
     text = report.read_text(encoding="utf-8")
     for needle in ("DATA SINTETIS", "Baseline kelas mayoritas", "Baseline aturan", "Logistic Regression",
-                   "Confusion matrix", "F1 per kelas", "Decision Tree vs baseline aturan", "Struktur pohon"):
+                   "Confusion matrix", "F1 per kelas", "Decision Tree vs baseline aturan", "LR − aturan"):
         assert needle in text, needle
+    # Model final: pohon (risiko) atau koefisien LR (jalur).
+    assert ("Struktur pohon" in text) == (model == "risiko")
+    assert ("Koefisien LR" in text) == (model == "jalur")
     if model == "risiko":
         assert "55/30/15" in text and "tidak disetel" in text
+        assert "fallback" in text and "pesimis" in text
+    else:
+        assert "Logistic Regression (`career-b-v2`)" in text and "bukan akurasi" in text
 
 
 def test_aturan_jalur_rumpun_tertinggi_dan_seri():

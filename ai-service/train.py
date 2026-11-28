@@ -11,7 +11,9 @@ Prosedur (sama untuk kedua model):
 - Kandidat: Decision Tree (max_depth 3-5; risiko juga class_weight) sebagai model utama karena
   rasionalisasi; Logistic Regression multinomial berskala (StandardScaler dalam Pipeline);
   baseline kelas mayoritas; baseline aturan (app.rules, sama dengan fallback rule_only).
-- Model final: Decision Tree dengan hiperparameter terpilih GridSearchCV pada seluruh data.
+- Model final (keputusan pemilik ADV setelah review T3-T4): Model B = Logistic Regression
+  (career-b-v2; career-b-v1 pohon disimpan sebagai riwayat, tidak di-serve), Model A = Decision
+  Tree (risk-a-v1). Hiperparameter final dipilih GridSearchCV pada seluruh data.
 Keluaran: models/<versi>.joblib, models/<versi>.meta.json, dan laporan Markdown.
 """
 
@@ -47,9 +49,9 @@ from app.spec import class_codes, feature_names, load_spec, model_hash
 
 ROOT = Path(__file__).resolve().parent
 SETTINGS = {
-    "jalur": {"version": "career-b-v1", "generator": generator_b, "config": "b", "label": "Model B: jalur karier",
+    "jalur": {"version": "career-b-v2", "final": "lr", "generator": generator_b, "config": "b", "label": "Model B: jalur karier",
               "dt_grid": {"max_depth": [3, 4, 5]}, "lr_grid": {"lr__C": [0.1, 1.0, 10.0]}},
-    "risiko": {"version": "risk-a-v1", "generator": generator_a, "config": "a", "label": "Model A: risiko studi",
+    "risiko": {"version": "risk-a-v1", "final": "dt", "generator": generator_a, "config": "a", "label": "Model A: risiko studi",
                "dt_grid": {"max_depth": [3, 4, 5], "class_weight": [None, "balanced"]},
                "lr_grid": {"lr__C": [0.1, 1.0, 10.0], "lr__class_weight": [None, "balanced"]}},
 }
@@ -177,7 +179,8 @@ def report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) 
            f"- Baseline aturan (sekaligus fallback `rule_only`): {json.dumps(RISK_RULE, ensure_ascii=False)}; selain itu rendah."),
           "- Semua kandidat dievaluasi pada fold luar yang sama. Confusion matrix dan F1 per kelas dari prediksi out-of-fold.", ""]
 
-    L += ["## 3. Hasil", "", "| Kandidat | Macro-F1 (rata-rata ± SD 5 fold) | Akurasi (rata-rata ± SD) |", "|---|---|---|"]
+    L += ["## 3. Hasil", "", "SD di laporan ini adalah SD populasi antar-fold (ddof = 0); SD sampel (ddof = 1) sekitar 12 % lebih besar untuk 5 fold.", "",
+          "| Kandidat | Macro-F1 (rata-rata ± SD 5 fold) | Akurasi (rata-rata ± SD) |", "|---|---|---|"]
     for w in ESTIMATORS:
         L.append(f"| {NAMES[w]} | {ms(res[w]['f1'])} | {ms(res[w]['acc'])} |")
     diff = np.array(res["dt"]["f1"]) - np.array(res["aturan"]["f1"])
@@ -206,6 +209,42 @@ def report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) 
               "aturan rumpun tertinggi secara alami membandingkan antarrumpun. Perubahan fitur atau pilihan model "
               "adalah keputusan pemilik ADV dan belum diterapkan.", ""]
 
+    dt_r, lr_r = np.array(res["dt"]["f1"]) - np.array(res["aturan"]["f1"]), np.array(res["lr"]["f1"]) - np.array(res["aturan"]["f1"])
+    L += ["Selisih macro-F1 per fold luar (fold yang sama untuk semua kandidat):", "",
+          "| Fold | Pohon − aturan | LR − aturan | Pohon − LR |", "|---|---|---|---|"]
+    for i in range(len(dt_r)):
+        L.append(f"| {i + 1} | {dt_r[i]:+.3f} | {lr_r[i]:+.3f} | {dl[i]:+.3f} |")
+    L += [f"| Rata-rata ± SD | {dt_r.mean():+.3f} ± {dt_r.std():.3f} | {lr_r.mean():+.3f} ± {lr_r.std():.3f} | {dl.mean():+.3f} ± {dl.std():.3f} |",
+          f"| Lebih baik di | {int((dt_r > 0).sum())}/{len(dt_r)} fold | {int((lr_r > 0).sum())}/{len(lr_r)} fold | {int((dl > 0).sum())}/{len(dl)} fold |", ""]
+
+    if model == "jalur":
+        L += ["### Keputusan model yang di-serve: Logistic Regression (`career-b-v2`)", "",
+              "Keputusan pemilik ADV setelah review T3-T4 (29-11-2026):", "",
+              "- Pohon (`career-b-v1`) kalah dari baseline aturan di semua fold. Bila pohon di-serve, mode AI-menyala "
+              "akan lebih buruk daripada fallback `rule_only`.",
+              "- Arsitektur Phase 1 menyebut \"decision tree atau logistic regression\"; keduanya kandidat yang "
+              "direncanakan dan dievaluasi dalam nested CV yang sama, jadi pemilihan LR bukan model baru setelah melihat data uji.",
+              "- `career-b-v1` disimpan sebagai riwayat di `ai-service/models/` dan **tidak di-serve**.", "",
+              f"**Pada data sintetis, LR setara dengan baseline aturan, tidak signifikan lebih baik** (LR − aturan "
+              f"{lr_r.mean():+.3f} ± {lr_r.std():.3f}, lebih baik di {int((lr_r > 0).sum())} dari {len(lr_r)} fold). "
+              "Ini sesuai cara label dibentuk: jalur laten menentukan rumpun mana yang **relatif** paling kuat "
+              "(μ[t, rumpun utama] tertinggi), sehingga aturan \"rumpun nilai tertinggi\" sudah hampir optimal untuk "
+              "informasi nilai; LR membandingkan antarrumpun secara linear dan memperoleh hasil serupa. "
+              "Nilai tambah LR dibanding aturan adalah (1) **probabilitas untuk kelima jalur** (proyeksi karier dan "
+              "deteksi dua jalur yang berdekatan), dan (2) **pemanfaatan portofolio** (sertifikat per rumpun, prestasi), "
+              "yang tidak dipakai aturan. Nilai tambahnya **bukan akurasi**.", "",
+              "Rasionalisasi LR di serving: kontribusi fitur k untuk kelas c = `coef[c, k] × z_k`, dengan z_k fitur "
+              "terstandar (StandardScaler model). Tiga kontribusi teratas kelas terprediksi dikirim beserta nilai asli "
+              "dan label fitur; untuk jalur kedua dikirim selisih kontribusi (pembeda).", ""]
+    else:
+        cm = np.array(res["aturan"]["cm"])
+        low, mid = classes.index("rendah"), classes.index("sedang")
+        L += ["### Keterbatasan mode fallback `rule_only`", "",
+              f"Baseline aturan (sekaligus fallback saat AI mati) cenderung **pesimis**: {cm[low, mid]} dari "
+              f"{int(cm[low].sum())} mahasiswa berlabel Rendah diberi Sedang (out-of-fold). Sesuai keputusan pemilik ADV, "
+              "aturan **tidak diubah** karena aturan yang sama dipakai sebagai baseline evaluasi; keterbatasan ini "
+              "dicatat untuk mode fallback.", ""]
+
     L += ["Hiperparameter terpilih per fold luar:", "", "| Fold | Decision Tree | Logistic Regression |", "|---|---|---|"]
     for i, (pd, pl) in enumerate(zip(res["dt"]["params"], res["lr"]["params"]), 1):
         L.append(f"| {i} | `{pd}` | `{pl}` |")
@@ -216,7 +255,7 @@ def report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) 
     for i, k in enumerate(classes):
         L.append(f"| {labels[k]} | " + " | ".join(f"{res[w]['f1_per_kelas'][i]:.3f}" for w in ESTIMATORS) + " |")
     L.append("")
-    for w in ("dt", "aturan"):
+    for w in (("lr", "dt", "aturan") if s["final"] == "lr" else ("dt", "aturan")):
         L += [f"Confusion matrix {NAMES[w]} (baris = label sebenarnya, kolom = prediksi, out-of-fold):", "",
               "| Sebenarnya \\ Prediksi | " + " | ".join(labels[k] for k in classes) + " |",
               "|---|" + "---|" * len(classes)]
@@ -225,13 +264,23 @@ def report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) 
         L.append("")
 
     L += ["## 4. Model final (dipakai serving)", "",
-          f"- Versi: `{s['version']}`; artefak `ai-service/models/{s['version']}.joblib` (sha256 `{meta['artefak_sha256']}`).",
-          f"- Kedalaman aktual {final.get_depth()}, {final.get_n_leaves()} daun; `spec_sha256` `{meta['spec_sha256']}`.", "",
-          "Kepentingan fitur (impurity, model final):", "", "| Fitur | Kepentingan |", "|---|---|"]
-    for k, v in sorted(zip(names, final.feature_importances_), key=lambda kv: -kv[1]):
-        if v > 0:
-            L.append(f"| `{k}` | {v:.3f} |")
-    L += ["", "Struktur pohon:", "", "```", export_text(final, feature_names=names, decimals=3, class_names=[labels[k] for k in classes]).rstrip(), "```", ""]
+          f"- Versi: `{s['version']}` ({meta['algoritma']}); artefak `ai-service/models/{s['version']}.joblib` (sha256 `{meta['artefak_sha256']}`).",
+          f"- `spec_sha256` `{meta['spec_sha256']}`; hiperparameter `{meta['hiperparameter']}`."]
+    if s["final"] == "dt":
+        L += [f"- Kedalaman aktual {final.get_depth()}, {final.get_n_leaves()} daun.", "",
+              "Kepentingan fitur (impurity, model final):", "", "| Fitur | Kepentingan |", "|---|---|"]
+        for k, v in sorted(zip(names, final.feature_importances_), key=lambda kv: -kv[1]):
+            if v > 0:
+                L.append(f"| `{k}` | {v:.3f} |")
+        L += ["", "Struktur pohon:", "", "```", export_text(final, feature_names=names, decimals=3, class_names=[labels[k] for k in classes]).rstrip(), "```", ""]
+    else:
+        scaler, lr = final.named_steps["scale"], final.named_steps["lr"]
+        L += ["", "Koefisien LR pada fitur terstandar (z = (x − rata-rata) / SD dari data latih); kontribusi = koefisien × z:", "",
+              "| Fitur | Rata-rata | SD | " + " | ".join(labels[k] for k in classes) + " |",
+              "|---|---|---|" + "---|" * len(classes)]
+        for j, k in enumerate(names):
+            L.append(f"| `{k}` | {scaler.mean_[j]:.3f} | {scaler.scale_[j]:.3f} | " + " | ".join(f"{lr.coef_[c, j]:+.3f}" for c in range(len(classes))) + " |")
+        L += ["| (intersep) | | | " + " | ".join(f"{v:+.3f}" for v in lr.intercept_) + " |", ""]
 
     L += ["## 5. Keterbatasan", "",
           "- Data sintetis: struktur hubungan fitur-label ditanamkan oleh generator; skor tinggi berarti model memulihkan "
@@ -253,8 +302,9 @@ def run(model: str, report: str | None, out_dir: str | None = None, n: int | Non
     seed_used = cfg["seed"] if seed is None else seed
     res = evaluate(model, spec, names, classes, X, y, seed_used, folds)
 
-    search = make(model, "dt", spec, names, classes, seed_used, folds).fit(X, y)
-    final: DecisionTreeClassifier = search.best_estimator_
+    final_kind = SETTINGS[model]["final"]
+    search = make(model, final_kind, spec, names, classes, seed_used, folds).fit(X, y)
+    final = search.best_estimator_
 
     out = Path(out_dir) if out_dir else ROOT / "models"
     out.mkdir(parents=True, exist_ok=True)
@@ -266,7 +316,9 @@ def run(model: str, report: str | None, out_dir: str | None = None, n: int | Non
     meta = {
         "model_version": version,
         "model": model,
-        "algoritma": "DecisionTreeClassifier",
+        "algoritma": "DecisionTreeClassifier" if final_kind == "dt" else "LogisticRegression multinomial (StandardScaler + LogisticRegression)",
+        "rasionalisasi": ("jalur_keputusan: fitur, ambang, nilai, arah pada simpul yang dilalui" if final_kind == "dt"
+                          else "faktor: kontribusi = coef[c, k] * z_k (fitur terstandar), 3 teratas kelas terprediksi"),
         "hiperparameter": search.best_params_,
         "fitur": names,
         "kelas": classes,
@@ -286,6 +338,7 @@ def run(model: str, report: str | None, out_dir: str | None = None, n: int | Non
     }
     if model == "jalur":
         meta["diagnostik"] = diagnostics_jalur(spec, names, X, y, seed_used, folds)
+        meta["riwayat_tidak_di_serve"] = {"career-b-v1": "Decision Tree max_depth 5; kalah dari baseline aturan di 5/5 fold (review T3-T4)."}
     (out / f"{version}.meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if report:
         Path(report).write_text(report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) + "\n", encoding="utf-8")

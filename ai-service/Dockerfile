@@ -10,5 +10,6 @@ RUN pip install --no-cache-dir -r requirements-dev.txt
 
 COPY . .
 
-# Serving (T5) belum ada; perintah bawaan sementara menjalankan tes.
-CMD ["pytest"]
+# Bawaan: serving. Tes: docker compose run --rm ai-service pytest -v
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

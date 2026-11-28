@@ -2,6 +2,7 @@
   "model_version": "risk-a-v1",
   "model": "risiko",
   "algoritma": "DecisionTreeClassifier",
+  "rasionalisasi": "jalur_keputusan: fitur, ambang, nilai, arah pada simpul yang dilalui",
   "hiperparameter": {
     "class_weight": null,
     "max_depth": 3

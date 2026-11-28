@@ -94,6 +94,8 @@ sha256 dataset (sama dengan `python -m app.generate --model risiko`): `2af778b3b
 
 ## 3. Hasil
 
+SD di laporan ini adalah SD populasi antar-fold (ddof = 0); SD sampel (ddof = 1) sekitar 12 % lebih besar untuk 5 fold.
+
 | Kandidat | Macro-F1 (rata-rata ± SD 5 fold) | Akurasi (rata-rata ± SD) |
 |---|---|---|
 | Decision Tree (model utama) | 0.730 ± 0.009 | 0.809 ± 0.009 |
@@ -106,6 +108,22 @@ sha256 dataset (sama dengan `python -m app.generate --model risiko`): `2af778b3b
 Pohon **mengungguli** baseline aturan di semua fold.
 
 **Decision Tree vs Logistic Regression:** selisih macro-F1 rata-rata +0.036 ± 0.022 (pohon lebih baik di 5 dari 5 fold).
+
+Selisih macro-F1 per fold luar (fold yang sama untuk semua kandidat):
+
+| Fold | Pohon − aturan | LR − aturan | Pohon − LR |
+|---|---|---|---|
+| 1 | +0.236 | +0.208 | +0.028 |
+| 2 | +0.246 | +0.198 | +0.048 |
+| 3 | +0.254 | +0.242 | +0.012 |
+| 4 | +0.229 | +0.157 | +0.073 |
+| 5 | +0.223 | +0.203 | +0.020 |
+| Rata-rata ± SD | +0.238 ± 0.011 | +0.201 ± 0.027 | +0.036 ± 0.022 |
+| Lebih baik di | 5/5 fold | 5/5 fold | 5/5 fold |
+
+### Keterbatasan mode fallback `rule_only`
+
+Baseline aturan (sekaligus fallback saat AI mati) cenderung **pesimis**: 900 dari 1969 mahasiswa berlabel Rendah diberi Sedang (out-of-fold). Sesuai keputusan pemilik ADV, aturan **tidak diubah** karena aturan yang sama dipakai sebagai baseline evaluasi; keterbatasan ini dicatat untuk mode fallback.
 
 Hiperparameter terpilih per fold luar:
 
@@ -145,8 +163,9 @@ Confusion matrix Baseline aturan (baris = label sebenarnya, kolom = prediksi, ou
 
 ## 4. Model final (dipakai serving)
 
-- Versi: `risk-a-v1`; artefak `ai-service/models/risk-a-v1.joblib` (sha256 `adafbb61dac93fb682feb231d7011b8f9ec266272fa046d2034a4bd213d1b9b2`).
-- Kedalaman aktual 3, 8 daun; `spec_sha256` `5b2b685237788b441735bfba9dd47e7076e666203cc514d9fc7d8830145f015c`.
+- Versi: `risk-a-v1` (DecisionTreeClassifier); artefak `ai-service/models/risk-a-v1.joblib` (sha256 `adafbb61dac93fb682feb231d7011b8f9ec266272fa046d2034a4bd213d1b9b2`).
+- `spec_sha256` `5b2b685237788b441735bfba9dd47e7076e666203cc514d9fc7d8830145f015c`; hiperparameter `{'class_weight': None, 'max_depth': 3}`.
+- Kedalaman aktual 3, 8 daun.
 
 Kepentingan fitur (impurity, model final):
 

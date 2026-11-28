@@ -1,4 +1,4 @@
-# Laporan evaluasi Model B: jalur karier (`career-b-v1`)
+# Laporan evaluasi Model B: jalur karier (`career-b-v2`)
 
 > **DATA SINTETIS.** Seluruh angka di laporan ini dihitung pada data yang dibangkitkan generator
 > `ai-service/app/generator_b.py` dengan parameter di bawah,
@@ -129,6 +129,8 @@ sha256 dataset (sama dengan `python -m app.generate --model jalur`): `251db99a90
 
 ## 3. Hasil
 
+SD di laporan ini adalah SD populasi antar-fold (ddof = 0); SD sampel (ddof = 1) sekitar 12 % lebih besar untuk 5 fold.
+
 | Kandidat | Macro-F1 (rata-rata ± SD 5 fold) | Akurasi (rata-rata ± SD) |
 |---|---|---|
 | Decision Tree (model utama) | 0.440 ± 0.032 | 0.491 ± 0.024 |
@@ -152,6 +154,30 @@ Pohon **tidak mengungguli** baseline aturan di fold mana pun.
 
 Label jalur ditentukan oleh rumpun yang **relatif** paling kuat, sedangkan kemampuan umum `g` menggeser semua nilai rumpun seorang mahasiswa naik atau turun bersama. Pohon membelah pada ambang **absolut** satu fitur per simpul, sehingga perbandingan antarrumpun sulit diwakili dengan kedalaman <= 5; memperdalam pohon hampir tidak membantu, sedangkan fitur relatif membantu. Logistic Regression dan aturan rumpun tertinggi secara alami membandingkan antarrumpun. Perubahan fitur atau pilihan model adalah keputusan pemilik ADV dan belum diterapkan.
 
+Selisih macro-F1 per fold luar (fold yang sama untuk semua kandidat):
+
+| Fold | Pohon − aturan | LR − aturan | Pohon − LR |
+|---|---|---|---|
+| 1 | -0.146 | +0.036 | -0.182 |
+| 2 | -0.050 | +0.054 | -0.104 |
+| 3 | -0.169 | -0.012 | -0.157 |
+| 4 | -0.136 | +0.022 | -0.157 |
+| 5 | -0.152 | -0.007 | -0.145 |
+| Rata-rata ± SD | -0.131 ± 0.042 | +0.018 ± 0.025 | -0.149 ± 0.025 |
+| Lebih baik di | 0/5 fold | 3/5 fold | 0/5 fold |
+
+### Keputusan model yang di-serve: Logistic Regression (`career-b-v2`)
+
+Keputusan pemilik ADV setelah review T3-T4 (29-11-2026):
+
+- Pohon (`career-b-v1`) kalah dari baseline aturan di semua fold. Bila pohon di-serve, mode AI-menyala akan lebih buruk daripada fallback `rule_only`.
+- Arsitektur Phase 1 menyebut "decision tree atau logistic regression"; keduanya kandidat yang direncanakan dan dievaluasi dalam nested CV yang sama, jadi pemilihan LR bukan model baru setelah melihat data uji.
+- `career-b-v1` disimpan sebagai riwayat di `ai-service/models/` dan **tidak di-serve**.
+
+**Pada data sintetis, LR setara dengan baseline aturan, tidak signifikan lebih baik** (LR − aturan +0.018 ± 0.025, lebih baik di 3 dari 5 fold). Ini sesuai cara label dibentuk: jalur laten menentukan rumpun mana yang **relatif** paling kuat (μ[t, rumpun utama] tertinggi), sehingga aturan "rumpun nilai tertinggi" sudah hampir optimal untuk informasi nilai; LR membandingkan antarrumpun secara linear dan memperoleh hasil serupa. Nilai tambah LR dibanding aturan adalah (1) **probabilitas untuk kelima jalur** (proyeksi karier dan deteksi dua jalur yang berdekatan), dan (2) **pemanfaatan portofolio** (sertifikat per rumpun, prestasi), yang tidak dipakai aturan. Nilai tambahnya **bukan akurasi**.
+
+Rasionalisasi LR di serving: kontribusi fitur k untuk kelas c = `coef[c, k] × z_k`, dengan z_k fitur terstandar (StandardScaler model). Tiga kontribusi teratas kelas terprediksi dikirim beserta nilai asli dan label fitur; untuk jalur kedua dikirim selisih kontribusi (pembeda).
+
 Hiperparameter terpilih per fold luar:
 
 | Fold | Decision Tree | Logistic Regression |
@@ -162,7 +188,7 @@ Hiperparameter terpilih per fold luar:
 | 4 | `{'max_depth': 5}` | `{'lr__C': 1.0}` |
 | 5 | `{'max_depth': 5}` | `{'lr__C': 1.0}` |
 
-**Model final** (GridSearchCV pada seluruh data): `{'max_depth': 5}`.
+**Model final** (GridSearchCV pada seluruh data): `{'lr__C': 1.0}`.
 
 F1 per kelas (out-of-fold):
 
@@ -173,6 +199,16 @@ F1 per kelas (out-of-fold):
 | Jaringan & Keamanan | 0.539 | 0.661 | 0.000 | 0.627 |
 | Sistem Informasi | 0.446 | 0.552 | 0.000 | 0.559 |
 | UI/UX | 0.192 | 0.470 | 0.000 | 0.460 |
+
+Confusion matrix Logistic Regression multinomial (pembanding) (baris = label sebenarnya, kolom = prediksi, out-of-fold):
+
+| Sebenarnya \ Prediksi | Software Engineering | Data/AI | Jaringan & Keamanan | Sistem Informasi | UI/UX |
+|---|---|---|---|---|---|
+| Software Engineering | 418 | 87 | 48 | 41 | 25 |
+| Data/AI | 105 | 323 | 27 | 38 | 7 |
+| Jaringan & Keamanan | 65 | 37 | 230 | 17 | 6 |
+| Sistem Informasi | 57 | 51 | 21 | 168 | 26 |
+| UI/UX | 68 | 16 | 15 | 22 | 82 |
 
 Confusion matrix Decision Tree (model utama) (baris = label sebenarnya, kolom = prediksi, out-of-fold):
 
@@ -196,121 +232,28 @@ Confusion matrix Baseline aturan (baris = label sebenarnya, kolom = prediksi, ou
 
 ## 4. Model final (dipakai serving)
 
-- Versi: `career-b-v1`; artefak `ai-service/models/career-b-v1.joblib` (sha256 `f2d16bd69a9feefcc633078f469cc1ac358b05942f9dc8be379f97c74346ff2c`).
-- Kedalaman aktual 5, 32 daun; `spec_sha256` `d47f819acbd48bf113700a971f993146508e8364c46c59e5457a45fe556a1447`.
+- Versi: `career-b-v2` (LogisticRegression multinomial (StandardScaler + LogisticRegression)); artefak `ai-service/models/career-b-v2.joblib` (sha256 `4932e4da0c7484f4fa457d3dfebbe146af9f502922db75139bc2641a6a5384ee`).
+- `spec_sha256` `d47f819acbd48bf113700a971f993146508e8364c46c59e5457a45fe556a1447`; hiperparameter `{'lr__C': 1.0}`.
 
-Kepentingan fitur (impurity, model final):
+Koefisien LR pada fitur terstandar (z = (x − rata-rata) / SD dari data latih); kontribusi = koefisien × z:
 
-| Fitur | Kepentingan |
-|---|---|
-| `nilai_rumpun_pemrograman` | 0.250 |
-| `nilai_rumpun_data_ai` | 0.210 |
-| `nilai_rumpun_jaringan_keamanan` | 0.201 |
-| `nilai_rumpun_sistem_informasi` | 0.189 |
-| `nilai_rumpun_uiux` | 0.112 |
-| `ipk_kumulatif` | 0.013 |
-| `n_sertifikat_sistem_informasi` | 0.009 |
-| `n_sertifikat_pemrograman` | 0.009 |
-| `skm_total` | 0.008 |
-
-Struktur pohon:
-
-```
-|--- nilai_rumpun_data_ai <= 3.264
-|   |--- nilai_rumpun_jaringan_keamanan <= 3.330
-|   |   |--- nilai_rumpun_pemrograman <= 3.230
-|   |   |   |--- nilai_rumpun_sistem_informasi <= 2.929
-|   |   |   |   |--- nilai_rumpun_uiux <= 3.146
-|   |   |   |   |   |--- class: Data/AI
-|   |   |   |   |--- nilai_rumpun_uiux >  3.146
-|   |   |   |   |   |--- class: UI/UX
-|   |   |   |--- nilai_rumpun_sistem_informasi >  2.929
-|   |   |   |   |--- nilai_rumpun_uiux <= 3.562
-|   |   |   |   |   |--- class: Sistem Informasi
-|   |   |   |   |--- nilai_rumpun_uiux >  3.562
-|   |   |   |   |   |--- class: UI/UX
-|   |   |--- nilai_rumpun_pemrograman >  3.230
-|   |   |   |--- nilai_rumpun_uiux <= 3.562
-|   |   |   |   |--- nilai_rumpun_pemrograman <= 3.766
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |   |--- nilai_rumpun_pemrograman >  3.766
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |--- nilai_rumpun_uiux >  3.562
-|   |   |   |   |--- nilai_rumpun_sistem_informasi <= 3.814
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |   |--- nilai_rumpun_sistem_informasi >  3.814
-|   |   |   |   |   |--- class: Sistem Informasi
-|   |--- nilai_rumpun_jaringan_keamanan >  3.330
-|   |   |--- nilai_rumpun_pemrograman <= 3.523
-|   |   |   |--- nilai_rumpun_sistem_informasi <= 3.487
-|   |   |   |   |--- nilai_rumpun_jaringan_keamanan <= 3.578
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|   |   |   |   |--- nilai_rumpun_jaringan_keamanan >  3.578
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|   |   |   |--- nilai_rumpun_sistem_informasi >  3.487
-|   |   |   |   |--- nilai_rumpun_jaringan_keamanan <= 3.943
-|   |   |   |   |   |--- class: Sistem Informasi
-|   |   |   |   |--- nilai_rumpun_jaringan_keamanan >  3.943
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|   |   |--- nilai_rumpun_pemrograman >  3.523
-|   |   |   |--- nilai_rumpun_jaringan_keamanan <= 3.870
-|   |   |   |   |--- nilai_rumpun_data_ai <= 2.438
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|   |   |   |   |--- nilai_rumpun_data_ai >  2.438
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |--- nilai_rumpun_jaringan_keamanan >  3.870
-|   |   |   |   |--- ipk_kumulatif <= 3.320
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |   |--- ipk_kumulatif >  3.320
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|--- nilai_rumpun_data_ai >  3.264
-|   |--- nilai_rumpun_pemrograman <= 3.854
-|   |   |--- nilai_rumpun_sistem_informasi <= 3.783
-|   |   |   |--- nilai_rumpun_uiux <= 2.854
-|   |   |   |   |--- nilai_rumpun_jaringan_keamanan <= 3.410
-|   |   |   |   |   |--- class: Data/AI
-|   |   |   |   |--- nilai_rumpun_jaringan_keamanan >  3.410
-|   |   |   |   |   |--- class: Data/AI
-|   |   |   |--- nilai_rumpun_uiux >  2.854
-|   |   |   |   |--- nilai_rumpun_data_ai <= 3.694
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |   |--- nilai_rumpun_data_ai >  3.694
-|   |   |   |   |   |--- class: Data/AI
-|   |   |--- nilai_rumpun_sistem_informasi >  3.783
-|   |   |   |--- n_sertifikat_sistem_informasi <= 0.500
-|   |   |   |   |--- nilai_rumpun_data_ai <= 3.536
-|   |   |   |   |   |--- class: Sistem Informasi
-|   |   |   |   |--- nilai_rumpun_data_ai >  3.536
-|   |   |   |   |   |--- class: Data/AI
-|   |   |   |--- n_sertifikat_sistem_informasi >  0.500
-|   |   |   |   |--- nilai_rumpun_data_ai <= 3.469
-|   |   |   |   |   |--- class: UI/UX
-|   |   |   |   |--- nilai_rumpun_data_ai >  3.469
-|   |   |   |   |   |--- class: Sistem Informasi
-|   |--- nilai_rumpun_pemrograman >  3.854
-|   |   |--- n_sertifikat_pemrograman <= 1.500
-|   |   |   |--- nilai_rumpun_sistem_informasi <= 2.917
-|   |   |   |   |--- nilai_rumpun_data_ai <= 3.361
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|   |   |   |   |--- nilai_rumpun_data_ai >  3.361
-|   |   |   |   |   |--- class: Data/AI
-|   |   |   |--- nilai_rumpun_sistem_informasi >  2.917
-|   |   |   |   |--- ipk_kumulatif <= 3.655
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |   |--- ipk_kumulatif >  3.655
-|   |   |   |   |   |--- class: Data/AI
-|   |   |--- n_sertifikat_pemrograman >  1.500
-|   |   |   |--- nilai_rumpun_data_ai <= 3.823
-|   |   |   |   |--- nilai_rumpun_sistem_informasi <= 2.303
-|   |   |   |   |   |--- class: Jaringan & Keamanan
-|   |   |   |   |--- nilai_rumpun_sistem_informasi >  2.303
-|   |   |   |   |   |--- class: Software Engineering
-|   |   |   |--- nilai_rumpun_data_ai >  3.823
-|   |   |   |   |--- skm_total <= 167.500
-|   |   |   |   |   |--- class: Data/AI
-|   |   |   |   |--- skm_total >  167.500
-|   |   |   |   |   |--- class: Software Engineering
-```
+| Fitur | Rata-rata | SD | Software Engineering | Data/AI | Jaringan & Keamanan | Sistem Informasi | UI/UX |
+|---|---|---|---|---|---|---|---|
+| `nilai_rumpun_pemrograman` | 3.070 | 0.612 | +1.051 | -0.014 | -0.383 | -0.477 | -0.177 |
+| `nilai_rumpun_data_ai` | 2.933 | 0.647 | -0.056 | +1.348 | -0.591 | -0.117 | -0.584 |
+| `nilai_rumpun_jaringan_keamanan` | 2.774 | 0.664 | -0.180 | -0.263 | +1.147 | -0.293 | -0.411 |
+| `nilai_rumpun_sistem_informasi` | 2.930 | 0.625 | -0.181 | -0.386 | -0.642 | +1.198 | +0.012 |
+| `nilai_rumpun_uiux` | 2.815 | 0.707 | -0.080 | -0.553 | -0.589 | +0.090 | +1.132 |
+| `n_sertifikat_pemrograman` | 0.614 | 1.008 | +0.187 | -0.043 | +0.066 | -0.193 | -0.017 |
+| `n_sertifikat_data_ai` | 0.544 | 0.958 | -0.017 | +0.266 | +0.082 | -0.189 | -0.141 |
+| `n_sertifikat_jaringan_keamanan` | 0.460 | 0.859 | -0.021 | +0.026 | +0.300 | -0.262 | -0.042 |
+| `n_sertifikat_sistem_informasi` | 0.508 | 0.936 | +0.061 | +0.027 | -0.080 | +0.026 | -0.034 |
+| `n_sertifikat_uiux` | 0.446 | 0.846 | +0.075 | -0.181 | -0.028 | -0.243 | +0.378 |
+| `skor_prestasi` | 0.728 | 1.241 | -0.045 | -0.047 | +0.050 | -0.047 | +0.090 |
+| `n_workshop_seminar` | 1.062 | 1.062 | +0.045 | +0.049 | +0.007 | -0.137 | +0.036 |
+| `skm_total` | 57.447 | 44.983 | -0.051 | -0.105 | -0.257 | +0.567 | -0.154 |
+| `ipk_kumulatif` | 2.940 | 0.418 | -0.325 | -0.097 | +0.627 | -0.267 | +0.062 |
+| (intersep) | | | +0.916 | +0.367 | -0.270 | -0.191 | -0.822 |
 
 ## 5. Keterbatasan
 

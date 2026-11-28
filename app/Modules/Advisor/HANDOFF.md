@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T4: spesifikasi fitur, generator data sintetis, training + evaluasi Model A dan B; Sprint C bagian 2: early warning;
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T6: spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
 sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
@@ -216,11 +216,11 @@ sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe
 
 ### Sprint C bagian 3 (berjalan): lapisan AI, Model B jalur karier + Model A risiko studi
 Rencana disetujui pemilik ADV pada 29-11-2026: 11 tahap (T1–T11), review per tahap.
-**Selesai: T1–T2** (spesifikasi fitur, extractor PHP, generator data sintetis; direview Claude
-sesi chat secara independen: pytest/PHPUnit lulus, sha256 CSV identik) dan **T3–T4** (training +
-evaluasi kedua model, menunggu review). Belum: serving FastAPI (T5), `chore(core)`
-compose/.env/CONTRIBUTING (T6), adapter AI (T7), batch risiko + tampilan (T8), rekomendasi +
-halaman (T9–T10), dokumen (T11).
+**Selesai: T1–T2** (spesifikasi fitur, extractor PHP, generator; direview Claude sesi chat
+secara independen: pytest/PHPUnit lulus, sha256 CSV identik), **T3–T4** (training + evaluasi;
+direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** (serving FastAPI,
+`chore(core)` compose/.env/CONTRIBUTING; menunggu review). Belum: adapter AI (T7), batch risiko +
+tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
   CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
@@ -273,28 +273,66 @@ halaman (T9–T10), dokumen (T11).
 - **Hasil T3–T4** (nested CV 5×5, data sintetis; laporan lengkap `docs/evaluasi-model-b.md` dan
   `docs/evaluasi-model-a.md`; macro-F1 rata-rata ± SD 5 fold):
 
-  | Model | Decision Tree | Logistic Regression | Mayoritas | Aturan | Pohon final |
+  | Model | Decision Tree | Logistic Regression | Mayoritas | Aturan | Di-serve |
   |---|---|---|---|---|---|
-  | B jalur (`career-b-v1`) | 0,440 ± 0,032 | 0,589 ± 0,012 | 0,095 | 0,571 ± 0,028 | max_depth 5 |
-  | A risiko (`risk-a-v1`) | **0,730 ± 0,009** | 0,694 ± 0,020 | 0,264 | 0,492 ± 0,016 | max_depth 3, class_weight None |
+  | B jalur | 0,440 ± 0,032 | **0,589 ± 0,012** | 0,095 | 0,571 ± 0,028 | **LR `career-b-v2`** (C = 1,0) |
+  | A risiko | **0,730 ± 0,009** | 0,694 ± 0,020 | 0,264 | 0,492 ± 0,016 | **pohon `risk-a-v1`** (max_depth 3, class_weight None) |
 
-  - **Model B: pohon TIDAK mengungguli baseline aturan** (kalah di 5/5 fold, selisih −0,131) maupun
-    LR (−0,149). Diagnostik (tidak dipakai): pohon lebih dalam 6–10 hanya 0,463; nilai rumpun
-    relatif (dikurangi rata-rata 5 rumpun) menaikkan pohon dangkal ke 0,545. Penyebab: label jalur
-    ditentukan rumpun yang **relatif** terkuat, sedangkan `g` menggeser semua rumpun bersama; pohon
-    membelah pada ambang absolut satu fitur. **Keputusan terbuka untuk pemilik ADV** sebelum T5:
-    pertahankan pohon, ubah fitur (spec baru → hash baru, paritas ulang), atau serve LR untuk B.
-  - **Model A: pohon mengungguli** LR (5/5 fold, +0,036) dan aturan (5/5 fold, +0,238). Pohon final
-    terutama memakai `ip_rata_3_terakhir`, `ipk_kumulatif`, `n_mk_tidak_lulus`. Baseline aturan
-    (= fallback `rule_only`) cenderung memberi "sedang" pada mahasiswa berlabel rendah (900 dari
-    1.969), sehingga fallback lebih pesimis daripada model.
+  SD = SD populasi antar-fold (ddof 0); SD sampel ≈ 12 % lebih besar.
+  - **Model B: pohon TIDAK mengungguli baseline aturan** (kalah di 5/5 fold, −0,131) maupun LR
+    (−0,149). Diagnostik (tidak dipakai): pohon lebih dalam 6–10 hanya 0,463; nilai rumpun relatif
+    menaikkan pohon dangkal ke 0,545. Penyebab: label ditentukan rumpun yang **relatif** terkuat,
+    sedangkan `g` menggeser semua rumpun bersama; pohon membelah pada ambang absolut satu fitur.
+  - **Keputusan pemilik ADV (review T3–T4): Model B di-serve sebagai Logistic Regression
+    `career-b-v2`.** Alasan: pohon kalah dari aturan di 5/5 fold (AI menyala akan lebih buruk dari
+    fallback); arsitektur Phase 1 menyebut "decision tree atau logistic regression"; keduanya
+    kandidat yang direncanakan dalam nested CV yang sama. `career-b-v1` (pohon) disimpan sebagai
+    riwayat di `ai-service/models/`, **tidak di-serve**.
+  - **Pada data sintetis LR SETARA dengan baseline aturan, tidak signifikan lebih baik**: LR − aturan
+    per fold +0,036, +0,054, −0,012, +0,022, −0,007 (rata-rata +0,018; lebih baik di 3/5 fold;
+    dihitung ulang independen oleh Claude sesi chat). Sebabnya label dibentuk dari rumpun relatif
+    terkuat, sehingga aturan rumpun tertinggi sudah hampir optimal. **Nilai tambah LR adalah
+    probabilitas lima jalur dan pemanfaatan portofolio, bukan akurasi.**
+  - Rasionalisasi LR: kontribusi fitur k untuk kelas c = `coef[c, k] × z_k` (z = fitur terstandar);
+    3 kontribusi teratas + nilai asli + label Indonesia, dan `faktor_pembeda` terhadap jalur kedua.
+    **Catatan untuk T10:** kontribusi positif bisa datang dari fitur bernilai **rendah** bila
+    koefisiennya negatif (contoh: Andi, nilai pemrograman 2,24 menjadi faktor teratas untuk Sistem
+    Informasi; Rani, nilai jaringan 2,06 mendukung Data/AI). Kalimat UI harus menyatakannya
+    (mis. "relatif rendah dibanding rumpun lain"), bukan "nilai ini tinggi".
+  - **Model A: pohon `risk-a-v1` dipakai apa adanya**; unggul dari LR (5/5 fold, +0,036) dan aturan
+    (5/5 fold, +0,238). Pohon final terutama memakai `ip_rata_3_terakhir`, `ipk_kumulatif`,
+    `n_mk_tidak_lulus`.
+  - **Keterbatasan mode fallback `rule_only` Model A:** aturan cenderung **pesimis**, 900 dari 1.969
+    mahasiswa berlabel Rendah diberi Sedang (out-of-fold). Aturan **tidak diubah** (keputusan pemilik
+    ADV) karena aturan itu juga baseline evaluasi. Tampilan mode fallback (T8) perlu menyebutnya.
   - Proporsi Model A 70,0/19,9/10,1 % menyimpang dari target kasar 55/30/15; dicatat di laporan,
     tidak disetel.
-  - Artefak (di-commit, reprodusibel): `ai-service/models/career-b-v1.joblib` sha256
-    `f2d16bd6…46ff2c`, `risk-a-v1.joblib` sha256 `adafbb61…d1b9b2`; `.meta.json` memuat
-    hiperparameter, spec_sha256, parameter generator, data_sha256, ringkasan evaluasi, versi pustaka.
-- Tes: pytest 43 passed (termasuk `test_train.py` 15: artefak/meta, reprodusibilitas, isi laporan,
-  nilai batas aturan risiko); PHPUnit 147 passed (`FeatureParityTest` 11).
+  - Artefak (di-commit, reprodusibel): `career-b-v2.joblib` sha256 `4932e4da…5384ee` (di-serve),
+    `risk-a-v1.joblib` `adafbb61…d1b9b2` (di-serve), `career-b-v1.joblib` `f2d16bd6…46ff2c`
+    (riwayat). `.meta.json` memuat algoritma, hiperparameter, cara rasionalisasi, spec_sha256,
+    parameter generator, data_sha256, ringkasan evaluasi, versi pustaka.
+- **Serving T5** (`ai-service/app/{main,serving}.py`, detail di `ai-service/README.md`):
+  - `GET /health`; `POST /predict/jalur` (satu mahasiswa → `kelas`, `probabilitas` 5 jalur,
+    `faktor`, `jalur_kedua` + `faktor_pembeda`); `POST /predict/risiko` (1–500 mahasiswa →
+    `tingkat`, `probabilitas`, `jalur_keputusan`). Endpoint terpisah per model, keduanya dimuat
+    sekali saat start.
+  - Layanan **gagal start** bila sha256 artefak ≠ meta atau `spec_sha256` ≠ spec saat ini.
+    Permintaan dengan `spec_sha256` berbeda → **409**; fitur salah/kurang/lebih/di luar rentang
+    atau batch di luar 1–500 → **422**. Laravel (T7) memperlakukan semua non-2xx sebagai gagal →
+    fallback `rule_only`.
+  - Contoh nyata (fitur dihitung extractor PHP dari DB dev, dikirim dari container `app`):
+    Rani → jalur **Data/AI** 0,549 (SI 0,196, SE 0,194), risiko **Rendah** 0,879;
+    Andi → jalur **Sistem Informasi** 0,415 (UI/UX 0,310, selisih 0,105), risiko **Sedang** 0,724.
+    Catatan: Andi Sedang menurut Model A, padahal early warning C-2 aktif (`ip_rendah` +
+    `masa_studi`); ini contoh dua sinyal yang berbeda yang harus dijelaskan di kartu T8.
+- **T6 (`chore(core)`)**: service `ai-service` di `docker-compose.yml` (build `./ai-service`,
+  `expose: 8000` **tanpa `ports`**, volume `./ai-service:/srv`, healthcheck `/health`, tanpa
+  `depends_on` dari app agar Advisor tetap jalan tanpa AI); `.env.example`:
+  `ADVISOR_AI_ENABLED=true`, `ADVISOR_AI_URL=http://ai-service:8000` (bawaan config tetap `false`,
+  dipasang di T7); CONTRIBUTING: `ai-service/**` milik ADV, definisi service di compose tetap area
+  bersama. **`.env` lokal tidak diubah**: salin dua baris itu sendiri saat T7.
+- Tes: pytest **59 passed** (`test_api.py` 16, `test_train.py` 15, generator, fitur); PHPUnit 147
+  passed (`FeatureParityTest` 11).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |
