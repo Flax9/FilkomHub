@@ -47,6 +47,18 @@ class LoadedModel:
     feature_labels: dict[str, str]
     ranges: dict[str, tuple[float, float]]
     spec_sha256: str
+    train_ranges: dict[str, dict[str, float]]
+
+
+def warnings_for(m: LoadedModel, row: list[float]) -> list[dict]:
+    """Fitur di luar rentang data latih (persentil 1-99): dasar kalimat 'keyakinan rendah' di UI."""
+    out = []
+    for k, v in zip(m.names, row):
+        r = m.train_ranges.get(k)
+        if r and not r["p1"] <= v <= r["p99"]:
+            out.append({"fitur": k, "label": m.feature_labels[k], "nilai": v, "p1": r["p1"], "p99": r["p99"],
+                        "arah": "di bawah" if v < r["p1"] else "di atas"})
+    return out
 
 
 def load_model(model: str, version: str | None = None, models_dir: Path | None = None, spec: dict | None = None) -> LoadedModel:
@@ -74,6 +86,7 @@ def load_model(model: str, version: str | None = None, models_dir: Path | None =
         feature_labels={f["nama"]: f["label"] for f in fitur},
         ranges={f["nama"]: (float(f["min"]), float(f["max"])) for f in fitur},
         spec_sha256=current,
+        train_ranges=meta.get("rentang_latih") or {},
     )
 
 
@@ -125,6 +138,7 @@ def predict_career(m: LoadedModel, features: dict[str, float]) -> dict:
         "label": m.labels[m.classes[top]],
         "probabilitas": {c: round(float(p[i]), 4) for i, c in enumerate(m.classes)},
         "faktor": factors(contrib[top]),
+        "peringatan": warnings_for(m, row),
         "jalur_kedua": {
             "kelas": m.classes[second],
             "label": m.labels[m.classes[second]],
@@ -157,5 +171,6 @@ def predict_risk(m: LoadedModel, items: list[tuple[str, dict[str, float]]]) -> d
         k = int(np.argmax(p))
         hasil.append({"id": sid, "tingkat": m.classes[k], "label": m.labels[m.classes[k]],
                       "probabilitas": {c: round(float(p[i]), 4) for i, c in enumerate(m.classes)},
-                      "jalur_keputusan": decision_path(m, row)})
+                      "jalur_keputusan": decision_path(m, row),
+                      "peringatan": warnings_for(m, row)})
     return {"model_version": m.version, "spec_sha256": m.spec_sha256, "hasil": hasil}

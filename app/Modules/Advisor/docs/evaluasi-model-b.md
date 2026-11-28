@@ -230,6 +230,103 @@ Confusion matrix Baseline aturan (baris = label sebenarnya, kolom = prediksi, ou
 | Sistem Informasi | 32 | 37 | 14 | 194 | 46 |
 | UI/UX | 34 | 13 | 15 | 28 | 113 |
 
+## 3b. Kalibrasi (probabilitas out-of-fold)
+
+Brier multikelas = rata-rata sum_c (p_c - y_c)^2 (0 = sempurna); pembanding = Brier bila selalu memprediksi proporsi kelas data latih. ECE = rata-rata tertimbang |keyakinan - akurasi| per bin. Keyakinan = probabilitas kelas terprediksi.
+
+| Kandidat | Brier | Brier prior | ECE |
+|---|---|---|---|
+| Decision Tree (model utama) | 0.674 | 0.774 | 0.080 |
+| Logistic Regression multinomial (pembanding) **(di-serve)** | 0.538 | 0.774 | 0.025 |
+
+Tabel reliabilitas model yang di-serve (Logistic Regression multinomial (pembanding)):
+
+| Bin keyakinan | n | Rata-rata keyakinan | Akurasi aktual | Selisih |
+|---|---|---|---|---|
+| 0.0-0.2 | 0 | – | – | – |
+| 0.2-0.4 | 237 | 0.353 | 0.392 | +0.039 |
+| 0.4-0.6 | 873 | 0.500 | 0.535 | +0.035 |
+| 0.6-0.8 | 630 | 0.695 | 0.702 | +0.006 |
+| 0.8-1.0 | 260 | 0.868 | 0.842 | -0.026 |
+
+Kalibrasi model yang di-serve: **baik (ECE < 0,05)**. Tidak ada kalibrasi ulang (Platt/isotonic) yang diterapkan.
+
+## 3c. Uji perilaku (monotonik, ceteris paribus)
+
+200 profil dasar diambil acak dari data latih; satu fitur diubah, fitur lain tetap (perubahan sengaja tidak konsisten dengan fitur turunan lain, untuk menguji fungsi model). Pelanggaran = probabilitas kelas sasaran turun.
+
+| Perubahan | Kelas sasaran | Pelanggaran | Penurunan maks | Kenaikan rata-rata |
+|---|---|---|---|---|
+| `nilai_rumpun_pemrograman + 0,5` | Software Engineering | 0/200 (0.0 %) | 0.000 | +0.150 |
+| `n_sertifikat_pemrograman + 1` | Software Engineering | 0/200 (0.0 %) | 0.000 | +0.037 |
+| `nilai_rumpun_data_ai + 0,5` | Data/AI | 0/200 (0.0 %) | 0.000 | +0.140 |
+| `n_sertifikat_data_ai + 1` | Data/AI | 0/200 (0.0 %) | 0.000 | +0.043 |
+| `nilai_rumpun_jaringan_keamanan + 0,5` | Jaringan & Keamanan | 0/200 (0.0 %) | 0.000 | +0.097 |
+| `n_sertifikat_jaringan_keamanan + 1` | Jaringan & Keamanan | 0/200 (0.0 %) | 0.000 | +0.039 |
+| `nilai_rumpun_sistem_informasi + 0,5` | Sistem Informasi | 0/200 (0.0 %) | 0.000 | +0.110 |
+| `n_sertifikat_sistem_informasi + 1` | Sistem Informasi | 75/200 (37.5 %) | 0.006 | +0.001 |
+| `nilai_rumpun_uiux + 0,5` | UI/UX | 0/200 (0.0 %) | 0.000 | +0.060 |
+| `n_sertifikat_uiux + 1` | UI/UX | 0/200 (0.0 %) | 0.000 | +0.038 |
+
+Contoh pelanggaran terbesar per uji:
+
+- `n_sertifikat_sistem_informasi + 1`: P(Sistem Informasi) 0.448 -> 0.442; profil: nilai_rumpun_pemrograman=3.63, nilai_rumpun_data_ai=3, nilai_rumpun_jaringan_keamanan=2.25, nilai_rumpun_sistem_informasi=4, nilai_rumpun_uiux=2.5, n_sertifikat_pemrograman=1, n_sertifikat_data_ai=0, n_sertifikat_jaringan_keamanan=0, n_sertifikat_sistem_informasi=1, n_sertifikat_uiux=0, skor_prestasi=0, n_workshop_seminar=0, skm_total=40, ipk_kumulatif=3.29
+
+Untuk LR multinomial, P(c) pasti tidak turun terhadap kenaikan fitur k bila koefisien kelas c untuk fitur k adalah yang terbesar di antara kelas. Syarat ini per uji:
+
+| Fitur | Koefisien kelas sasaran | Koefisien terbesar (kelas) | Syarat terpenuhi |
+|---|---|---|---|
+| `nilai_rumpun_pemrograman` | +1.051 | +1.051 (Software Engineering) | ya |
+| `n_sertifikat_pemrograman` | +0.187 | +0.187 (Software Engineering) | ya |
+| `nilai_rumpun_data_ai` | +1.348 | +1.348 (Data/AI) | ya |
+| `n_sertifikat_data_ai` | +0.266 | +0.266 (Data/AI) | ya |
+| `nilai_rumpun_jaringan_keamanan` | +1.147 | +1.147 (Jaringan & Keamanan) | ya |
+| `n_sertifikat_jaringan_keamanan` | +0.300 | +0.300 (Jaringan & Keamanan) | ya |
+| `nilai_rumpun_sistem_informasi` | +1.198 | +1.198 (Sistem Informasi) | ya |
+| `n_sertifikat_sistem_informasi` | +0.026 | +0.061 (Software Engineering) | **tidak** |
+| `nilai_rumpun_uiux` | +1.132 | +1.132 (UI/UX) | ya |
+| `n_sertifikat_uiux` | +0.378 | +0.378 (UI/UX) | ya |
+
+Pelanggaran hanya terjadi pada uji yang syaratnya tidak terpenuhi: model tidak mempelajari fitur itu sebagai sinyal khas kelas sasarannya. Temuan ini dilaporkan, **tidak** diperbaiki dengan memaksa koefisien. Tes otomatis menganggap pelanggaran **berarti** bila probabilitas turun lebih dari 0,01.
+
+## 3d. Penjaga di luar distribusi
+
+Rentang data latih per fitur (persentil 1 dan 99) disimpan di `.meta.json` (`rentang_latih`). Respons serving menambahkan `peringatan` berisi fitur di luar rentang itu.
+
+Proporsi profil data latih yang akan mendapat >= 1 peringatan: **9.1 %** (acuan frekuensi peringatan; fitur hitungan dengan massa di 0 tidak pernah memicu batas bawah).
+
+| Fitur | P1 | P99 |
+|---|---|---|
+| `nilai_rumpun_pemrograman` | 1.553 | 4.000 |
+| `nilai_rumpun_data_ai` | 1.400 | 4.000 |
+| `nilai_rumpun_jaringan_keamanan` | 1.281 | 4.000 |
+| `nilai_rumpun_sistem_informasi` | 1.421 | 4.000 |
+| `nilai_rumpun_uiux` | 1.000 | 4.000 |
+| `n_sertifikat_pemrograman` | 0.000 | 4.000 |
+| `n_sertifikat_data_ai` | 0.000 | 4.000 |
+| `n_sertifikat_jaringan_keamanan` | 0.000 | 4.000 |
+| `n_sertifikat_sistem_informasi` | 0.000 | 4.000 |
+| `n_sertifikat_uiux` | 0.000 | 4.000 |
+| `skor_prestasi` | 0.000 | 5.000 |
+| `n_workshop_seminar` | 0.000 | 4.000 |
+| `skm_total` | 0.000 | 210.000 |
+| `ipk_kumulatif` | 1.910 | 3.780 |
+
+## 3e. Uji kewajaran
+
+Harapan ditulis sebelum melihat hasil; model tidak diubah demi tabel ini.
+
+| Profil | Deskripsi | Harapan | Prediksi (keyakinan) | Sesuai | Di luar rentang |
+|---|---|---|---|---|---|
+| `rani` | Akun demo (Nilai Data & AI tertinggi (3,94) + sertifikat dan prestasi Data & AI) | Data/AI | Data/AI (0.55) | ya | – |
+| `andi` | Akun demo (Tidak ada rumpun menonjol; tertinggi SI (2,76) lalu UI/UX (2,63)) | Sistem Informasi / UI/UX | Sistem Informasi (0.42) | ya | – |
+| `jaringan_kuat` | Smt 7; rumpun jaringan A, lainnya B; MK pilihan jaringan; 3 sertifikat jaringan | Jaringan & Keamanan | Jaringan & Keamanan (0.89) | ya | – |
+| `uiux_kuat` | Smt 7; rumpun UI/UX A, lainnya B; MK pilihan UI/UX; 2 sertifikat UI/UX; prestasi nasional | UI/UX | UI/UX (0.67) | ya | – |
+| `si_kuat` | Smt 6; rumpun SI A, lainnya B; MK pilihan SI; 1 sertifikat SI | Sistem Informasi | Sistem Informasi (0.69) | ya | – |
+| `pemrograman_kuat` | Smt 6; rumpun pemrograman A, lainnya B+; MK pilihan pemrograman; 2 sertifikat pemrograman | Software Engineering | Software Engineering (0.66) | ya | – |
+
+Sesuai harapan: 6 dari 6 profil.
+
 ## 4. Model final (dipakai serving)
 
 - Versi: `career-b-v2` (LogisticRegression multinomial (StandardScaler + LogisticRegression)); artefak `ai-service/models/career-b-v2.joblib` (sha256 `4932e4da0c7484f4fa457d3dfebbe146af9f502922db75139bc2641a6a5384ee`).

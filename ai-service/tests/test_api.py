@@ -131,3 +131,40 @@ def test_gagal_start_bila_artefak_atau_spec_tidak_cocok(tmp_path):
 def test_model_v1_pohon_tidak_di_serve():
     assert load_model("jalur").version == "career-b-v2"
     assert (MODELS_DIR / "career-b-v1.joblib").exists()  # disimpan sebagai riwayat
+
+
+# ---------- penjaga di luar distribusi (rentang data latih p1-p99 di meta) ----------
+
+def _safe_vector(model: str) -> dict:
+    """Titik tengah rentang p1-p99 data latih untuk setiap fitur: pasti tanpa peringatan."""
+    r = load_model(model).train_ranges
+    return {k: (v["p1"] + v["p99"]) / 2 for k, v in r.items()}
+
+
+def test_meta_menyimpan_rentang_latih_untuk_semua_fitur():
+    for model in ("jalur", "risiko"):
+        m = load_model(model)
+        assert list(m.train_ranges) == feature_names(SPEC, model)
+        assert all(v["p1"] <= v["p99"] for v in m.train_ranges.values())
+
+
+def test_peringatan_jalur_kosong_bila_aman_dan_terisi_bila_di_luar_rentang(client):
+    safe = _safe_vector("jalur")
+    r = client.post("/predict/jalur", json={"spec_sha256": model_hash(SPEC, "jalur"), "fitur": safe})
+    assert r.status_code == 200 and r.json()["peringatan"] == []
+
+    p99 = load_model("jalur").train_ranges["n_sertifikat_uiux"]["p99"]
+    out = safe | {"n_sertifikat_uiux": p99 + 2}
+    w = client.post("/predict/jalur", json={"spec_sha256": model_hash(SPEC, "jalur"), "fitur": out}).json()["peringatan"]
+    assert [x["fitur"] for x in w] == ["n_sertifikat_uiux"]
+    assert w[0]["arah"] == "di atas" and w[0]["nilai"] == p99 + 2 and w[0]["p99"] == p99 and w[0]["label"]
+
+
+def test_peringatan_risiko_per_item(client):
+    safe = _safe_vector("risiko")
+    p1 = load_model("risiko").train_ranges["ipk_kumulatif"]["p1"]
+    items = [{"id": "aman", "fitur": safe}, {"id": "rendah", "fitur": safe | {"ipk_kumulatif": max(0.0, p1 - 0.3)}}]
+    hasil = client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": items}).json()["hasil"]
+    assert hasil[0]["peringatan"] == []
+    assert [x["fitur"] for x in hasil[1]["peringatan"]] == ["ipk_kumulatif"]
+    assert hasil[1]["peringatan"][0]["arah"] == "di bawah"

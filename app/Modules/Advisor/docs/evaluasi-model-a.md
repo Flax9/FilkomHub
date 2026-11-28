@@ -1,11 +1,11 @@
-# Laporan evaluasi Model A: risiko studi (`risk-a-v1`)
+# Laporan evaluasi Model A: risiko studi (`risk-a-v2`)
 
 > **DATA SINTETIS.** Seluruh angka di laporan ini dihitung pada data yang dibangkitkan generator
 > `ai-service/app/generator_a.py` dengan parameter di bawah,
 > **bukan** data mahasiswa nyata. Angka ini mengukur seberapa baik model memulihkan struktur yang
 > kita tanamkan sendiri di generator; **tidak boleh** diklaim sebagai akurasi terhadap mahasiswa nyata.
 
-Dibuat oleh `python train.py --model risiko` pada 2026-11-28. N = 3000 mahasiswa sintetis, 11 fitur, 3 kelas, seed 20261130.
+Dibuat oleh `python train.py --model risiko` pada 2026-11-28. N = 3000 mahasiswa sintetis, 12 fitur, 3 kelas, seed 20261130.
 
 ## 1. Data
 
@@ -34,6 +34,7 @@ Statistik fitur:
 | `n_mk_wajib_tertunda` | 1.220 | 2.570 | 0.000 | 24.000 |
 | `rasio_skm` | 0.332 | 0.268 | 0.000 | 1.800 |
 | `ipk_kumulatif` | 2.995 | 0.622 | 0.590 | 4.000 |
+| `semester_selesai` | 5.163 | 2.256 | 2.000 | 11.000 |
 
 Parameter generator (`config/generator_a.yaml`):
 
@@ -81,7 +82,7 @@ portofolio:
     organisasi: 10
 ```
 
-sha256 dataset (sama dengan `python -m app.generate --model risiko`): `2af778b3b67024e4a9935ce814397eae6f5d5ce759fb95a7d6550fb8cc8e7359`
+sha256 dataset (sama dengan `python -m app.generate --model risiko`): `cd32dd1109bf20d0cfb0851505003ba1370f3da4d0dfb0326ef0955fc6bf243c`
 
 ## 2. Metode
 
@@ -98,28 +99,28 @@ SD di laporan ini adalah SD populasi antar-fold (ddof = 0); SD sampel (ddof = 1)
 
 | Kandidat | Macro-F1 (rata-rata ± SD 5 fold) | Akurasi (rata-rata ± SD) |
 |---|---|---|
-| Decision Tree (model utama) | 0.730 ± 0.009 | 0.809 ± 0.009 |
-| Logistic Regression multinomial (pembanding) | 0.694 ± 0.020 | 0.806 ± 0.016 |
+| Decision Tree (model utama) | 0.722 ± 0.014 | 0.811 ± 0.006 |
+| Logistic Regression multinomial (pembanding) | 0.695 ± 0.021 | 0.806 ± 0.014 |
 | Baseline kelas mayoritas | 0.264 ± 0.000 | 0.656 ± 0.001 |
 | Baseline aturan | 0.492 ± 0.016 | 0.515 ± 0.014 |
 
-**Decision Tree vs baseline aturan:** selisih macro-F1 per fold +0.236, +0.246, +0.254, +0.229, +0.223 (rata-rata +0.238 ± 0.011); pohon lebih baik di 5 dari 5 fold.
+**Decision Tree vs baseline aturan:** selisih macro-F1 per fold +0.236, +0.210, +0.242, +0.240, +0.223 (rata-rata +0.230 ± 0.012); pohon lebih baik di 5 dari 5 fold.
 
 Pohon **mengungguli** baseline aturan di semua fold.
 
-**Decision Tree vs Logistic Regression:** selisih macro-F1 rata-rata +0.036 ± 0.022 (pohon lebih baik di 5 dari 5 fold).
+**Decision Tree vs Logistic Regression:** selisih macro-F1 rata-rata +0.027 ± 0.028 (pohon lebih baik di 4 dari 5 fold).
 
 Selisih macro-F1 per fold luar (fold yang sama untuk semua kandidat):
 
 | Fold | Pohon − aturan | LR − aturan | Pohon − LR |
 |---|---|---|---|
-| 1 | +0.236 | +0.208 | +0.028 |
-| 2 | +0.246 | +0.198 | +0.048 |
-| 3 | +0.254 | +0.242 | +0.012 |
-| 4 | +0.229 | +0.157 | +0.073 |
-| 5 | +0.223 | +0.203 | +0.020 |
-| Rata-rata ± SD | +0.238 ± 0.011 | +0.201 ± 0.027 | +0.036 ± 0.022 |
-| Lebih baik di | 5/5 fold | 5/5 fold | 5/5 fold |
+| 1 | +0.236 | +0.209 | +0.027 |
+| 2 | +0.210 | +0.217 | -0.007 |
+| 3 | +0.242 | +0.221 | +0.021 |
+| 4 | +0.240 | +0.161 | +0.078 |
+| 5 | +0.223 | +0.207 | +0.016 |
+| Rata-rata ± SD | +0.230 ± 0.012 | +0.203 ± 0.022 | +0.027 ± 0.028 |
+| Lebih baik di | 5/5 fold | 5/5 fold | 4/5 fold |
 
 ### Keterbatasan mode fallback `rule_only`
 
@@ -129,10 +130,10 @@ Hiperparameter terpilih per fold luar:
 
 | Fold | Decision Tree | Logistic Regression |
 |---|---|---|
-| 1 | `{'class_weight': None, 'max_depth': 3}` | `{'lr__C': 10.0, 'lr__class_weight': None}` |
-| 2 | `{'class_weight': None, 'max_depth': 3}` | `{'lr__C': 10.0, 'lr__class_weight': None}` |
-| 3 | `{'class_weight': 'balanced', 'max_depth': 4}` | `{'lr__C': 1.0, 'lr__class_weight': None}` |
-| 4 | `{'class_weight': None, 'max_depth': 3}` | `{'lr__C': 0.1, 'lr__class_weight': None}` |
+| 1 | `{'class_weight': None, 'max_depth': 3}` | `{'lr__C': 1.0, 'lr__class_weight': None}` |
+| 2 | `{'class_weight': None, 'max_depth': 4}` | `{'lr__C': 1.0, 'lr__class_weight': None}` |
+| 3 | `{'class_weight': None, 'max_depth': 4}` | `{'lr__C': 10.0, 'lr__class_weight': None}` |
+| 4 | `{'class_weight': None, 'max_depth': 4}` | `{'lr__C': 0.1, 'lr__class_weight': None}` |
 | 5 | `{'class_weight': None, 'max_depth': 3}` | `{'lr__C': 10.0, 'lr__class_weight': None}` |
 
 **Model final** (GridSearchCV pada seluruh data): `{'class_weight': None, 'max_depth': 3}`.
@@ -141,17 +142,17 @@ F1 per kelas (out-of-fold):
 
 | Kelas | Decision Tree | Logistic Regression multinomial | Baseline kelas mayoritas | Baseline aturan |
 |---|---|---|---|---|
-| Rendah | 0.891 | 0.899 | 0.793 | 0.641 |
-| Sedang | 0.610 | 0.547 | 0.000 | 0.282 |
-| Tinggi | 0.689 | 0.636 | 0.000 | 0.554 |
+| Rendah | 0.896 | 0.898 | 0.793 | 0.641 |
+| Sedang | 0.605 | 0.547 | 0.000 | 0.282 |
+| Tinggi | 0.666 | 0.642 | 0.000 | 0.554 |
 
 Confusion matrix Decision Tree (model utama) (baris = label sebenarnya, kolom = prediksi, out-of-fold):
 
 | Sebenarnya \ Prediksi | Rendah | Sedang | Tinggi |
 |---|---|---|---|
-| Rendah | 1809 | 145 | 15 |
-| Sedang | 210 | 379 | 61 |
-| Tinggi | 72 | 69 | 240 |
+| Rendah | 1837 | 117 | 15 |
+| Sedang | 217 | 364 | 69 |
+| Tinggi | 76 | 73 | 232 |
 
 Confusion matrix Baseline aturan (baris = label sebenarnya, kolom = prediksi, out-of-fold):
 
@@ -161,10 +162,94 @@ Confusion matrix Baseline aturan (baris = label sebenarnya, kolom = prediksi, ou
 | Sedang | 77 | 261 | 312 |
 | Tinggi | 41 | 42 | 298 |
 
+## 3a. Perbandingan v1 dan v2 (DEF-ADV-012)
+
+**DEF-ADV-012** (Medium, ditemukan pada uji kewajaran prediksi data demo oleh Claude): `risk-a-v1` memprediksi Rani **rendah** 0,88, padahal label Rendah = lulus <= semester 9, sedangkan Rani sudah semester 9, kurang 19 SKS, dan semester ini hanya skripsi. Akar masalah: label didefinisikan dalam semester absolut, tetapi v1 tidak punya fitur posisi semester. Perbaikan: fitur `semester_selesai` (semester berjalan - 1) ditambahkan ke spec (konteks waktu yang dibutuhkan definisi label, bukan pemicu early warning); data, generator, dan parameter tidak diubah.
+
+| Versi | Fitur | Hiperparameter | Macro-F1 pohon | Akurasi pohon | F1 Rendah | F1 Sedang | F1 Tinggi |
+|---|---|---|---|---|---|---|---|
+| `risk-a-v1` | 11 | `{'class_weight': None, 'max_depth': 3}` | 0.730 ± 0.009 | 0.809 | 0.891 | 0.610 | 0.689 |
+| `risk-a-v2` | 12 | `{'class_weight': None, 'max_depth': 3}` | 0.722 ± 0.014 | 0.811 | 0.896 | 0.605 | 0.666 |
+
+Prediksi v1 untuk setiap profil uji kewajaran ada di kolom v1 bagian 3e.
+
+## 3b. Kalibrasi (probabilitas out-of-fold)
+
+Brier multikelas = rata-rata sum_c (p_c - y_c)^2 (0 = sempurna); pembanding = Brier bila selalu memprediksi proporsi kelas data latih. ECE = rata-rata tertimbang |keyakinan - akurasi| per bin. Keyakinan = probabilitas kelas terprediksi.
+
+| Kandidat | Brier | Brier prior | ECE |
+|---|---|---|---|
+| Decision Tree (model utama) **(di-serve)** | 0.297 | 0.506 | 0.021 |
+| Logistic Regression multinomial (pembanding) | 0.309 | 0.506 | 0.055 |
+
+Tabel reliabilitas model yang di-serve (Decision Tree (model utama)):
+
+| Bin keyakinan | n | Rata-rata keyakinan | Akurasi aktual | Selisih |
+|---|---|---|---|---|
+| 0.0-0.2 | 0 | – | – | – |
+| 0.2-0.4 | 0 | – | – | – |
+| 0.4-0.6 | 198 | 0.551 | 0.530 | -0.021 |
+| 0.6-0.8 | 596 | 0.718 | 0.668 | -0.050 |
+| 0.8-1.0 | 2206 | 0.888 | 0.875 | -0.013 |
+
+Kalibrasi model yang di-serve: **baik (ECE < 0,05)**. Tidak ada kalibrasi ulang (Platt/isotonic) yang diterapkan.
+
+## 3c. Uji perilaku (monotonik, ceteris paribus)
+
+200 profil dasar diambil acak dari data latih; satu fitur diubah, fitur lain tetap (perubahan sengaja tidak konsisten dengan fitur turunan lain, untuk menguji fungsi model). Pelanggaran = probabilitas kelas sasaran turun.
+
+| Perubahan | Kelas sasaran | Pelanggaran | Penurunan maks | Kenaikan rata-rata |
+|---|---|---|---|---|
+| `n_mk_tidak_lulus + 3` | Tinggi | 28/200 (14.0 %) | 0.019 | +0.004 |
+| `ip_rata_3_terakhir - 0,5` | Tinggi | 0/200 (0.0 %) | 0.000 | +0.021 |
+| `rasio_sks_lulus_target - 0,15` | Tinggi | 0/200 (0.0 %) | 0.000 | +0.000 |
+
+Contoh pelanggaran terbesar per uji:
+
+- `n_mk_tidak_lulus + 3`: P(Tinggi) 0.036 -> 0.017; profil: ip_rata_3_terakhir=2.85, tren_ip=0.077, variasi_ip=0.557, penurunan_ip_terbesar=1.84, n_mk_tidak_lulus=4, rasio_mk_tidak_lulus=0.0833, n_mk_diulang=4, rasio_sks_lulus_target=0.931, n_mk_wajib_tertunda=0, rasio_skm=0.25, ipk_kumulatif=3.08, semester_selesai=8
+
+Untuk pohon, probabilitas adalah proporsi kelas di daun, sehingga perubahan satu fitur dapat memindahkan profil ke daun lain dengan proporsi Tinggi sedikit lebih kecil. Tes otomatis (`tests/test_behavior.py`) menganggap pelanggaran **berarti** bila P(Tinggi) turun lebih dari 0,05, dan mengizinkan paling banyak 5 % profil per uji; pelanggaran kecil di bawah itu tetap dilaporkan di tabel ini.
+
+## 3d. Penjaga di luar distribusi
+
+Rentang data latih per fitur (persentil 1 dan 99) disimpan di `.meta.json` (`rentang_latih`). Respons serving menambahkan `peringatan` berisi fitur di luar rentang itu.
+
+Proporsi profil data latih yang akan mendapat >= 1 peringatan: **8.5 %** (acuan frekuensi peringatan; fitur hitungan dengan massa di 0 tidak pernah memicu batas bawah).
+
+| Fitur | P1 | P99 |
+|---|---|---|
+| `ip_rata_3_terakhir` | 0.656 | 3.940 |
+| `tren_ip` | -0.840 | 0.740 |
+| `variasi_ip` | 0.025 | 0.740 |
+| `penurunan_ip_terbesar` | 0.000 | 1.810 |
+| `n_mk_tidak_lulus` | 0.000 | 17.000 |
+| `rasio_mk_tidak_lulus` | 0.000 | 0.464 |
+| `n_mk_diulang` | 0.000 | 14.000 |
+| `rasio_sks_lulus_target` | 0.468 | 1.069 |
+| `n_mk_wajib_tertunda` | 0.000 | 13.000 |
+| `rasio_skm` | 0.000 | 1.150 |
+| `ipk_kumulatif` | 1.360 | 3.920 |
+| `semester_selesai` | 2.000 | 11.000 |
+
+## 3e. Uji kewajaran
+
+Harapan ditulis sebelum melihat hasil; model tidak diubah demi tabel ini.
+
+| Profil | Deskripsi | Harapan | Prediksi (keyakinan) | Sesuai | Di luar rentang | v1 |
+|---|---|---|---|---|---|---|
+| `rani` | Akun demo (Smt 9, kurang 19 SKS, smt ini hanya skripsi: lulus paling cepat smt 10 (label Sedang)) | Sedang | Rendah (0.88) | **tidak** | – | Rendah (0.88) |
+| `andi` | Akun demo (Smt 13, IP 3 smt terakhir 1,33, 140/144 SKS: lulus smt 13-14 atau tidak lulus) | Sedang / Tinggi | Sedang (0.72) | ya | `semester_selesai` | Sedang (0.72) |
+| `ipk_tinggi_smt4` | Smt 4 berjalan; semua MK A/B+, tanpa MK gagal | Rendah | Rendah (0.88) | ya | – | Rendah (0.88) |
+| `lancar_smt8` | Smt 8 berjalan; semua MK B, MK pilihan sesuai paket, tanpa MK gagal | Rendah | Rendah (0.88) | ya | `variasi_ip` | Rendah (0.88) |
+| `smt11_banyak_gagal` | Smt 11 berjalan; nilai bawaan C, 8 MK wajib awal E (diulang dengan C), sedikit MK pilihan | Tinggi | Tinggi (0.57) | ya | – | Tinggi (0.57) |
+| `smt10_tertinggal` | Smt 10 berjalan; nilai bawaan C+, 4 MK wajib E tidak diulang, MK pilihan minim | Sedang / Tinggi | Rendah (0.54) | **tidak** | – | Rendah (0.54) |
+
+Sesuai harapan: 4 dari 6 profil.
+
 ## 4. Model final (dipakai serving)
 
-- Versi: `risk-a-v1` (DecisionTreeClassifier); artefak `ai-service/models/risk-a-v1.joblib` (sha256 `adafbb61dac93fb682feb231d7011b8f9ec266272fa046d2034a4bd213d1b9b2`).
-- `spec_sha256` `5b2b685237788b441735bfba9dd47e7076e666203cc514d9fc7d8830145f015c`; hiperparameter `{'class_weight': None, 'max_depth': 3}`.
+- Versi: `risk-a-v2` (DecisionTreeClassifier); artefak `ai-service/models/risk-a-v2.joblib` (sha256 `3b20b728dc3c20319524f148288b7b17dc0d230ebaded8258871699049db509d`).
+- `spec_sha256` `5754f665df80ed49a23fad265c35d48e5f0c585bb791c133c07015fa192bd888`; hiperparameter `{'class_weight': None, 'max_depth': 3}`.
 - Kedalaman aktual 3, 8 daun.
 
 Kepentingan fitur (impurity, model final):

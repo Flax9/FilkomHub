@@ -219,14 +219,16 @@ Rencana disetujui pemilik ADV pada 29-11-2026: 11 tahap (T1–T11), review per t
 **Selesai: T1–T2** (spesifikasi fitur, extractor PHP, generator; direview Claude sesi chat
 secara independen: pytest/PHPUnit lulus, sha256 CSV identik), **T3–T4** (training + evaluasi;
 direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** (serving FastAPI,
-`chore(core)` compose/.env/CONTRIBUTING; menunggu review). Belum: adapter AI (T7), batch risiko +
-tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
+`chore(core)` compose/.env/CONTRIBUTING; direview: respons identik) dan **pemantapan model**
+(DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; menunggu review).
+**T7 ditunda** atas keputusan pemilik ADV sampai model mantap. Belum: adapter AI (T7), batch
+risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
   CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
 - **Spesifikasi fitur bersama** `ai-service/feature_spec.json`: `shared` (skala nilai, pembulatan
   half-up, katalog TIF-2020, batas SKS per IP, target 18 SKS/semester, poin prestasi) +
-  `models.jalur` (14 fitur, 5 kelas) + `models.risiko` (11 fitur, 3 kelas). Hash sha256 per model
+  `models.jalur` (14 fitur, 5 kelas) + `models.risiko` (12 fitur sejak DEF-ADV-012, 3 kelas). Hash sha256 per model
   dari JSON kanonik, dihitung identik oleh Python (`app/spec.py`) dan PHP (`Services/Ai/FeatureSpec`).
 - **Extractor PHP** `Services/Ai/{CareerFeatureExtractor, RiskFeatureExtractor, RawStudent}` memakai
   ulang `AcademicCalculator`/`GradeScale` agar paritas diuji terhadap logika aplikasi sebenarnya.
@@ -237,7 +239,7 @@ tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   dibulatkan), `n_sertifikat_{5 rumpun}` (sertifikat tanpa rumpun **tidak dihitung**:
   keterbatasan), `skor_prestasi`, `n_workshop_seminar`, `skm_total`, `ipk_kumulatif`; hanya
   dokumen Terverifikasi.
-- **Model A (11 fitur pola, bukan pemicu early warning)**: `ip_rata_3_terakhir`, `tren_ip`,
+- **Model A (11 fitur pola, bukan pemicu early warning, + `semester_selesai` sejak DEF-ADV-012)**: `ip_rata_3_terakhir`, `tren_ip`,
   `variasi_ip`, `penurunan_ip_terbesar`, `n_mk_tidak_lulus`, `rasio_mk_tidak_lulus`, `n_mk_diulang`,
   `rasio_sks_lulus_target`, `n_mk_wajib_tertunda`, `rasio_skm`, `ipk_kumulatif`. Tidak memakai IP
   semester terakhir, defisit SKS absolut, atau sisa masa studi. Fallback/baseline aturan (T4/T7):
@@ -276,7 +278,7 @@ tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   | Model | Decision Tree | Logistic Regression | Mayoritas | Aturan | Di-serve |
   |---|---|---|---|---|---|
   | B jalur | 0,440 ± 0,032 | **0,589 ± 0,012** | 0,095 | 0,571 ± 0,028 | **LR `career-b-v2`** (C = 1,0) |
-  | A risiko | **0,730 ± 0,009** | 0,694 ± 0,020 | 0,264 | 0,492 ± 0,016 | **pohon `risk-a-v1`** (max_depth 3, class_weight None) |
+  | A risiko | **0,730 ± 0,009** | 0,694 ± 0,020 | 0,264 | 0,492 ± 0,016 | **pohon** `risk-a-v1` → kini `risk-a-v2` (max_depth 3, class_weight None; lihat pemantapan) |
 
   SD = SD populasi antar-fold (ddof 0); SD sampel ≈ 12 % lebih besar.
   - **Model B: pohon TIDAK mengungguli baseline aturan** (kalah di 5/5 fold, −0,131) maupun LR
@@ -299,7 +301,7 @@ tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
     koefisiennya negatif (contoh: Andi, nilai pemrograman 2,24 menjadi faktor teratas untuk Sistem
     Informasi; Rani, nilai jaringan 2,06 mendukung Data/AI). Kalimat UI harus menyatakannya
     (mis. "relatif rendah dibanding rumpun lain"), bukan "nilai ini tinggi".
-  - **Model A: pohon `risk-a-v1` dipakai apa adanya**; unggul dari LR (5/5 fold, +0,036) dan aturan
+  - **Model A: pohon `risk-a-v1` dipakai apa adanya** (sejak pemantapan: `risk-a-v2`, 12 fitur); unggul dari LR (5/5 fold, +0,036) dan aturan
     (5/5 fold, +0,238). Pohon final terutama memakai `ip_rata_3_terakhir`, `ipk_kumulatif`,
     `n_mk_tidak_lulus`.
   - **Keterbatasan mode fallback `rule_only` Model A:** aturan cenderung **pesimis**, 900 dari 1.969
@@ -308,7 +310,7 @@ tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   - Proporsi Model A 70,0/19,9/10,1 % menyimpang dari target kasar 55/30/15; dicatat di laporan,
     tidak disetel.
   - Artefak (di-commit, reprodusibel): `career-b-v2.joblib` sha256 `4932e4da…5384ee` (di-serve),
-    `risk-a-v1.joblib` `adafbb61…d1b9b2` (di-serve), `career-b-v1.joblib` `f2d16bd6…46ff2c`
+    `risk-a-v1.joblib` `adafbb61…d1b9b2` (di-serve sampai pemantapan; kini riwayat, diganti `risk-a-v2.joblib` `3b20b728…49db509d`), `career-b-v1.joblib` `f2d16bd6…46ff2c`
     (riwayat). `.meta.json` memuat algoritma, hiperparameter, cara rasionalisasi, spec_sha256,
     parameter generator, data_sha256, ringkasan evaluasi, versi pustaka.
 - **Serving T5** (`ai-service/app/{main,serving}.py`, detail di `ai-service/README.md`):
@@ -331,8 +333,34 @@ tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   `ADVISOR_AI_ENABLED=true`, `ADVISOR_AI_URL=http://ai-service:8000` (bawaan config tetap `false`,
   dipasang di T7); CONTRIBUTING: `ai-service/**` milik ADV, definisi service di compose tetap area
   bersama. **`.env` lokal tidak diubah**: salin dua baris itu sendiri saat T7.
-- Tes: pytest **59 passed** (`test_api.py` 16, `test_train.py` 15, generator, fitur); PHPUnit 147
-  passed (`FeatureParityTest` 11).
+- **Pemantapan model (setelah review T5–T6; laporan evaluasi bagian 3a–3e)**:
+  - **DEF-ADV-012 (Medium, Open)**: `risk-a-v1` memprediksi Rani Rendah 0,88 padahal Rani tidak
+    mungkin lulus ≤ semester 9. Diterapkan: fitur `semester_selesai` (semester berjalan − 1) di spec
+    Model A (`versi_fitur` 2; hash Model B **tidak berubah**, dijaga tes), paritas Python/PHP, model
+    `risk-a-v2` (di-serve; v1 riwayat, tidak dapat dimuat dengan spec baru). **Gejala tidak hilang**:
+    pohon v2 identik dengan v1 dan tidak memakai `semester_selesai`; Rani tetap Rendah 0,88;
+    5,7 % mahasiswa latih smt ≥ 10 diprediksi Rendah walau mustahil menurut definisi label.
+    Macro-F1 v1 0,730 ± 0,009 → v2 0,722 ± 0,014. Diagnostik (tidak diterapkan): pohon 4–8 → Rani
+    Rendah 0,55; fitur proyeksi SKS → Rani Rendah 0,88. **Usulan untuk diputuskan:** batasan logis
+    dari definisi label, P(Rendah) = 0 bila semester berjalan ≥ 10, atau = 9 dan SKS lulus + SKS
+    berjalan < 144. Rincian di `docs/defect-log.md`.
+  - **Kalibrasi** (out-of-fold, model di-serve): B LR Brier 0,538 (prior 0,774), ECE 0,025; A pohon
+    Brier 0,297 (prior 0,506), ECE 0,021. Keduanya baik; tidak ada kalibrasi ulang.
+  - **Uji perilaku** (200 profil, `tests/test_behavior.py`): B: 9/10 uji tanpa pelanggaran;
+    `n_sertifikat_sistem_informasi + 1` menurunkan P(SI) pada 75/200 profil (maks 0,006) karena
+    koefisien SI (+0,026) < SE (+0,061): model tidak mempelajari sertifikat SI sebagai sinyal khas SI.
+    A: `n_mk_tidak_lulus + 3` menurunkan P(Tinggi) kecil pada 28/200 (maks 0,019); dua uji lain 0.
+    Tes menuntut 0 pelanggaran berarti (B > 0,01; A > 0,05 pada > 5 % profil).
+  - **Penjaga distribusi**: `rentang_latih` (p1, p99) di meta; respons serving menambah `peringatan`.
+    Frekuensi pada data latih: B 9,1 %, A 8,5 % profil mendapat ≥ 1 peringatan. Andi mendapat
+    peringatan `semester_selesai` 12 > p99 11 (data latih hanya sampai smt 12 berjalan).
+  - **Uji kewajaran**: B 6/6 sesuai (Rani Data/AI 0,55; Andi SI 0,42; jaringan/UI-UX/SI/pemrograman
+    kuat tepat). A 4/6: **tidak sesuai** Rani (Rendah, harapan Sedang; DEF-ADV-012) dan
+    `smt10_tertinggal` (Rendah 0,54, harapan Sedang/Tinggi; gejala yang sama).
+  - Fixture `ai-service/tests/fixtures/demo_students.json` (Rani, Andi pada DB bersih) dijaga
+    `FeatureParityTest::test_fixture_demo_sama_dengan_data_dummy_dan_seeder`.
+- Tes: pytest **69 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
+  148 passed (`FeatureParityTest` 12).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |

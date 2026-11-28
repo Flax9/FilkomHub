@@ -12,6 +12,7 @@ use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Models\RegulationParam;
 use App\Modules\Advisor\Services\Ai\CareerFeatureExtractor;
 use App\Modules\Advisor\Services\Ai\FeatureSpec;
+use App\Modules\Advisor\Services\Ai\RawStudent;
 use App\Modules\Advisor\Services\Ai\RiskFeatureExtractor;
 use App\Modules\Advisor\Services\Domain\Cluster;
 use App\Modules\Advisor\Services\Domain\GradeScale;
@@ -161,6 +162,26 @@ class FeatureParityTest extends TestCase
         $this->assertSame(['rendah', 'sedang', 'tinggi'], $this->spec()->classCodes('risiko'));
         $this->assertCount(14, $this->spec()->featureNames('jalur'));
         $this->assertCount(12, $this->spec()->featureNames('risiko'));
+    }
+
+    /** Fixture uji kewajaran Python (Rani, Andi) harus sama dengan data dummy + seeder saat ini. */
+    public function test_fixture_demo_sama_dengan_data_dummy_dan_seeder(): void
+    {
+        $this->userWithRole(Role::DOSEN);
+        $fixture = json_decode(file_get_contents(dirname(__DIR__, 3).'/ai-service/tests/fixtures/demo_students.json'), true, 512, JSON_THROW_ON_ERROR);
+        foreach ($fixture['mahasiswa'] as $student) {
+            User::factory()->role(Role::MAHASISWA)->create(['nim_nip' => $student['nim']]);
+        }
+        $this->seed(AdvisorSeeder::class);
+
+        foreach ($fixture['mahasiswa'] as $student) {
+            $raw = RawStudent::fromProfile(AcademicProfile::query()->where('nim', $student['nim'])->firstOrFail());
+            $this->assertSame(
+                ['current_semester' => $student['current_semester'], 'history' => $student['history'], 'portfolio' => $student['portfolio']],
+                $raw,
+                $student['id'],
+            );
+        }
     }
 
     public function test_model_tidak_dikenal_ditolak(): void
