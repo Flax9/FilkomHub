@@ -221,9 +221,9 @@ secara independen: pytest/PHPUnit lulus, sha256 CSV identik), **T3–T4** (train
 direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** (serving FastAPI,
 `chore(core)` compose/.env/CONTRIBUTING; direview: respons identik) dan **pemantapan model**
 (DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; direview) dan
-**aturan konsistensi label Model A** (DEF-ADV-012 Fixed; menunggu retest Claude untuk Verified).
-**T7 ditunda** atas keputusan pemilik ADV sampai model mantap. Belum: adapter AI (T7), batch
-risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
+**aturan konsistensi label Model A** (DEF-ADV-012 **Verified** oleh Claude 29-11-2026; Model A dan B
+dinyatakan siap diintegrasikan) dan **T7** (adapter AI + feature flag + fallback; menunggu review).
+Belum: batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
   CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
@@ -335,7 +335,7 @@ risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   dipasang di T7); CONTRIBUTING: `ai-service/**` milik ADV, definisi service di compose tetap area
   bersama. **`.env` lokal tidak diubah**: salin dua baris itu sendiri saat T7.
 - **Pemantapan model (setelah review T5–T6; laporan evaluasi bagian 3a–3e)**:
-  - **DEF-ADV-012 (Medium, Fixed; Verified menunggu retest Claude)**: `risk-a-v1` memprediksi Rani
+  - **DEF-ADV-012 (Medium, Verified; retest Claude 29-11-2026)**: `risk-a-v1` memprediksi Rani
     Rendah 0,88 padahal Rani tidak mungkin lulus ≤ semester 9.
     - Perbaikan 1: fitur `semester_selesai` (semester berjalan − 1) di spec Model A (`versi_fitur` 2;
       hash Model B **tidak berubah**, dijaga tes), paritas Python/PHP, model `risk-a-v2`. **Gejala
@@ -374,8 +374,40 @@ risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
     aturan keduanya Rendah, 4/6). Uji kewajaran 6/6 dijaga `tests/test_consistency.py`.
   - Fixture `ai-service/tests/fixtures/demo_students.json` (Rani, Andi pada DB bersih) dijaga
     `FeatureParityTest::test_fixture_demo_sama_dengan_data_dummy_dan_seeder`.
-- Tes: pytest **91 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko;
-  `test_consistency.py` 14); PHPUnit **154 passed** (`FeatureParityTest` 18, termasuk paritas konteks).
+- **T7: adapter AI, feature flag, fallback** (`Services/Ai/`; belum ada perubahan UI):
+  - `AIAdapter` (interface modul ADV): `predictCareer(FeatureVector)` → `CareerPrediction`;
+    `predictRisk(list<RiskRequestItem>)` → `list<RiskPrediction>` (urutan sama). DTO memuat
+    `source` (ai | rule_only), `model_version`, kelas/tingkat, `probabilitas`, `faktor` /
+    `jalur_keputusan`, `jalur_kedua`, `peringatan`, `penyesuaian`, `fallback_reason`.
+    Di-bind ke `HttpAIAdapter` (singleton) di `AdvisorServiceProvider`.
+  - `HttpAIAdapter`: kirim `spec_sha256` dari `FeatureSpec` (+ `konteks` risiko); jalur timeout 5 dtk,
+    connectTimeout 2 dtk; risiko batch per `batch_size` (200), timeout 20 dtk; kegagalan satu batch
+    hanya memengaruhi batch itu. Fallback ke `RuleOnlyAIAdapter` bila flag mati, timeout/koneksi
+    gagal, non-2xx (termasuk 409/422), JSON tidak valid/tidak sesuai kontrak, atau `spec_sha256` /
+    `model_version` tidak cocok. Kode `fallback_reason`: `ai_dimatikan`, `timeout`, `koneksi_gagal`,
+    `http_<status>`, `json_tidak_valid`, `spec_tidak_cocok`, `model_tidak_cocok` (+ rincian); dicatat
+    `Log::warning`. Hasil AI (faktor, jalur keputusan, peringatan, penyesuaian) diteruskan utuh;
+    Laravel tidak menerapkan ulang aturan konsistensi pada mode ai.
+  - `RuleOnlyAIAdapter`: jalur = rumpun nilai tertinggi; risiko = aturan B.4 (+ kondisi yang
+    terpenuhi sebagai `jalur_keputusan`) LALU `LabelConsistency` (aturan konsistensi label yang
+    sama; alasan berkalimat identik dengan Python) sehingga fallback tidak pernah memberi "rendah"
+    yang mustahil. Paritas ketiga aturan: `ai-service/tests/fixtures/rules_parity.json` (60 kasus
+    risiko termasuk batas 2,49/2,50, 0,74/0,75, 3/4, 1/2, −0,16/−0,15 × smt 8, 9-144, 9-143, 10;
+    7 kasus jalur termasuk seri), dijaga pytest dan `RuleOnlyParityTest`.
+  - Config modul `advisor.ai`: `enabled` (`ADVISOR_AI_ENABLED`, bawaan **false**), `url`,
+    `timeout` 5, `connect_timeout` 2, `batch_timeout` 20, `batch_size` 200, `model_versions`
+    (career-b-v2, risk-a-v2). `.env` lokal perlu `ADVISOR_AI_ENABLED=true` dan `ADVISOR_AI_URL`
+    dari `.env.example` agar mode ai aktif di aplikasi.
+  - Tes: `AIAdapterTest` 27 (`Http::fake`: sukses, timeout, koneksi gagal, 500, 409, 422, JSON rusak,
+    kontrak salah, spec/model tidak cocok, flag mati tanpa request, batch per 2 dengan satu batch
+    503, penyesuaian dan peringatan diteruskan utuh), `RuleOnlyParityTest` 68,
+    `AiServiceIntegrationTest` 1 (terhadap ai-service sungguhan; otomatis skip bila tidak tersedia,
+    diverifikasi dengan mematikan service).
+  - Catatan tes: `Http::response()` meng-encode `4.0` menjadi `4`, jadi pembanding "diteruskan utuh"
+    memakai muatan setelah round-trip JSON; adapter menormalkan probabilitas ke float.
+- Tes: pytest **92 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
+  **250 passed** (Advisor 220; `FeatureParityTest` 18, `AIAdapterTest` 27, `RuleOnlyParityTest` 68,
+  `AiServiceIntegrationTest` 1).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |

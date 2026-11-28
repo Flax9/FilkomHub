@@ -136,6 +136,14 @@ kurikulum): P(Rendah) = 0 bila semester berjalan ≥ 10, atau = 9 dan `sks_lulus
 `sks_berjalan` = SKS MK yang sedang diambil dan belum pernah lulus. Evaluasi (`train.py`) memakai
 aturan yang sama; laporan Model A memuat metrik sebelum dan sesudah aturan (bagian 3a-2).
 
+### Sisi Laravel (T7)
+
+`App\Modules\Advisor\Services\Ai\HttpAIAdapter` memanggil layanan ini bila `ADVISOR_AI_ENABLED=true`
+dan jatuh ke `RuleOnlyAIAdapter` saat gagal. Aturan fallback (`app/rules.py` +
+`app/consistency.py`) dan versi PHP-nya diuji paritas dengan `tests/fixtures/rules_parity.json`
+(dibangun `python -m app.fixture_tool`). Bila aturan diubah, bangun ulang fixture dan jalankan
+pytest serta `RuleOnlyParityTest` (PHP).
+
 ## Analisis model (laporan evaluasi bagian 3a–3e)
 
 `train.py` juga menulis ke meta dan laporan: kalibrasi (Brier multikelas, tabel reliabilitas 5 bin,

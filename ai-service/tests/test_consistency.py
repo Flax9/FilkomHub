@@ -96,3 +96,11 @@ def test_fixture_demo_rani_kena_aturan():
     c = risk_context(SPEC, rani)
     assert c == {"semester_berjalan": 9, "sks_lulus": 125, "sks_berjalan": 6}
     assert consistency.applies(SPEC, c) is not None
+
+
+def test_fixture_paritas_aturan_sesuai_implementasi():
+    """rules_parity.json = acuan RuleOnlyAIAdapter (PHP). Bila gagal, aturan berubah: bangun ulang
+    dengan python -m app.fixture_tool dan pastikan RuleOnlyParityTest (PHP) ikut lulus."""
+    from app.fixture_tool import build_rules
+    saved = json.loads((Path(__file__).parent / "fixtures" / "rules_parity.json").read_text(encoding="utf-8"))
+    assert build_rules() == saved

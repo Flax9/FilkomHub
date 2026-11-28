@@ -25,17 +25,31 @@ def career_rule(spec: dict, features: dict[str, float]) -> str:
     return next(k["kode"] for k in spec["models"]["jalur"]["kelas"] if k["rumpun_utama"] == top)
 
 
+def _conditions(level: str, features: dict[str, float]) -> list[dict]:
+    out = []
+    for key, threshold in RISK_RULE[level].items():
+        name, op = key.rsplit("_", 1)
+        value = features[name]
+        met = value < threshold if op == "lt" else value >= threshold
+        if met:
+            out.append({"fitur": name, "operator": "<" if op == "lt" else ">=", "ambang": threshold, "nilai": value})
+    return out
+
+
+def risk_rule_explained(features: dict[str, float]) -> tuple[str, list[dict]]:
+    """Tingkat menurut aturan B.4 + kondisi yang terpenuhi (rasionalisasi mode fallback).
+
+    Sama dengan RuleOnlyAIAdapter::riskRule() di Laravel (paritas: tests/fixtures/rules_parity.json).
+    """
+    for level in ("tinggi", "sedang"):
+        met = _conditions(level, features)
+        if met:
+            return level, met
+    return "rendah", []
+
+
 def risk_rule(features: dict[str, float]) -> str:
-    t, s = RISK_RULE["tinggi"], RISK_RULE["sedang"]
-    if (features["ipk_kumulatif"] < t["ipk_kumulatif_lt"]
-            or features["rasio_sks_lulus_target"] < t["rasio_sks_lulus_target_lt"]
-            or features["n_mk_wajib_tertunda"] >= t["n_mk_wajib_tertunda_gte"]):
-        return "tinggi"
-    if (features["ipk_kumulatif"] < s["ipk_kumulatif_lt"]
-            or features["n_mk_diulang"] >= s["n_mk_diulang_gte"]
-            or features["tren_ip"] < s["tren_ip_lt"]):
-        return "sedang"
-    return "rendah"
+    return risk_rule_explained(features)[0]
 
 
 class RuleClassifier(ClassifierMixin, BaseEstimator):

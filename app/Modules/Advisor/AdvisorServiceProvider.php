@@ -15,7 +15,9 @@ use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
 use App\Modules\Advisor\Livewire\SupervisionList;
+use App\Modules\Advisor\Services\Ai\AIAdapter;
 use App\Modules\Advisor\Services\Ai\FeatureSpec;
+use App\Modules\Advisor\Services\Ai\HttpAIAdapter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +38,9 @@ class AdvisorServiceProvider extends ServiceProvider
 
         // Spesifikasi fitur bersama Laravel dan ai-service (C-3).
         $this->app->singleton(FeatureSpec::class, fn () => FeatureSpec::fromFile(config('advisor.ai.feature_spec_path')));
+
+        // Lapisan AI di balik adapter + feature flag (ADV-NF-07); fallback rule_only di dalamnya (C-3 T7).
+        $this->app->singleton(AIAdapter::class, HttpAIAdapter::class);
     }
 
     public function boot(): void

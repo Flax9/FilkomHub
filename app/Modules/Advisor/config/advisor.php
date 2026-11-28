@@ -20,6 +20,23 @@ return [
     */
     'ai' => [
         'feature_spec_path' => base_path('ai-service/feature_spec.json'),
+
+        // Feature flag (ADV-NF-07). Bawaan mati: tanpa ai-service, Advisor memakai fallback
+        // berbasis aturan (RuleOnlyAIAdapter). .env.example menyalakannya untuk Docker.
+        'enabled' => (bool) env('ADVISOR_AI_ENABLED', false),
+        'url' => rtrim((string) env('ADVISOR_AI_URL', 'http://ai-service:8000'), '/'),
+
+        // ADV-NF-01: rekomendasi <= 5 detik. Batch risiko dijalankan setelah sinkron (tidak interaktif).
+        'timeout' => (float) env('ADVISOR_AI_TIMEOUT', 5),
+        'connect_timeout' => (float) env('ADVISOR_AI_CONNECT_TIMEOUT', 2),
+        'batch_timeout' => (float) env('ADVISOR_AI_BATCH_TIMEOUT', 20),
+        'batch_size' => (int) env('ADVISOR_AI_BATCH_SIZE', 200),
+
+        // Versi model yang diharapkan; respons dengan versi lain dianggap gagal (fallback).
+        'model_versions' => [
+            'jalur' => env('ADVISOR_AI_MODEL_JALUR', 'career-b-v2'),
+            'risiko' => env('ADVISOR_AI_MODEL_RISIKO', 'risk-a-v2'),
+        ],
     ],
 
 ];
