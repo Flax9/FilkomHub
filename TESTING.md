@@ -7,7 +7,7 @@ Dokumen terkait:
 | Dokumen | Isi |
 |---|---|
 | [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
-| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 87 skenario uji antarmuka (UI-FAC-01 s.d. 87) dan 5 pemeriksaan database (DB-FAC-01 s.d. 05) beserta kolom hasil |
+| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 96 skenario uji antarmuka (UI-FAC-01 s.d. 96) dan 6 pemeriksaan database (DB-FAC-01 s.d. 06) beserta kolom hasil |
 | [docs/fac/kontrak-portal.md](docs/fac/kontrak-portal.md) | Kontrak tautan formulir Facility untuk helpdesk Portal (FAC-F-20) |
 | [docs/fac/defect-log.md](docs/fac/defect-log.md) | Defect aplikasi (DEF-xx) dengan severity, priority, dan status |
 | [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-10), termasuk temuan lingkungan |
@@ -25,7 +25,7 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah commit I5d.
+Status per 29 November 2026, setelah commit I5e.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
@@ -39,7 +39,8 @@ Status per 29 November 2026, setelah commit I5d.
 | I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
 | I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-83 s.d. 87) |
-| **Total** | **169 tes, 537 assertion, lulus** | | **0 dari 87 skenario, 0 dari 5 pemeriksaan database** |
+| I5e laporan utilisasi | 16 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-88 s.d. 96, DB-FAC-06) |
+| **Total** | **185 tes, 588 assertion, lulus** | | **0 dari 96 skenario, 0 dari 6 pemeriksaan database** |
 
 ## Inventaris tes otomatis
 
@@ -65,6 +66,8 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/SecurityVerificationTest.php` | 6 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
 | `tests/Modules/Facility/DamageReportTest.php` | 11 | Ya | Laporan dengan foto tercatat Baru dan pelapor diberi tahu, deskripsi minimum, alur status dan notifikasi, status tidak mundur, tutup hanya untuk Selesai, hanya petugas pemeliharaan, urutan terbaru, formulir dari tautan ruang, validasi foto 5 MB, antrean sampai ditutup, akses | FAC-AC-08.1–08.4, FAC-F-20, 11.3 |
 | `tests/Modules/Facility/FacilityLinksTest.php` | 6 | Ya | Kontrak tautan dengan ruang terisi, ruang kosong atau tak dikenal, tamu ke login lalu kembali ke formulir, banner helpdesk, tanpa banner bila bukan dari helpdesk, asal diteruskan dari pencarian | FAC-F-20, FAC-AC-02.7 |
+| `tests/Modules/Facility/MinuteIntervalsTest.php` | 4 | Tidak | Gabungan, panjang tanpa hitung ganda, irisan, dan pengurangan rentang menit | KD-08 |
+| `tests/Modules/Facility/UtilizationReportTest.php` | 12 | Ya | Jam tersedia, kuliah, booking, terpakai, persentase (dihitung manual); irisan tidak dihitung dua kali; perawatan dan akhir pekan; booking menunggu/dibatalkan tidak dihitung; cakupan unit admin dan pimpinan; halaman tanpa identitas pemesan; unduh CSV dan XLSX valid; audit unduhan; periode tidak valid | FAC-AC-10.1–10.4; KD-08, KD-10 |
 | `tests/Modules/Facility/ApprovalQueueTest.php` | 8 | Ya | Layar antrean: penanda, setujui, galat saat bentrok, tolak wajib beralasan, alasan tampil di Booking saya, 403, jalur pengajuan bersaing dari pencarian dan formulir | FAC-AC-04.1–04.3, 14.3, 11.3 |
 
 ## Log pengujian
@@ -255,6 +258,15 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **A1–A3, B1–B3, C1–C2 lulus semua.** Kontrak `FacilityLinks` lewat tinker menghasilkan `/facility/booking/baru?ruang=F2.3&asal=helpdesk` untuk kode `f2.3` dan `/facility/ruang?asal=helpdesk` untuk ruang tidak dikenal; FacilityLinks 6/6, seluruh suite 169 lulus, Pint lulus; batas modul tetap terjaga (ModuleBoundary 6/6) |
 | Catatan | Bagian D (UI-FAC-83 s.d. 87) belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
+### T-LOG-20 · 29 Nov 2026 · I5e laporan utilisasi (commit I5e)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Laporan utilisasi per ruang, unit, dan periode; unduhan CSV dan XLSX; akses admin dan pimpinan |
+| Cara | Unit test interval di host; tes laporan di container dengan angka yang dihitung manual; seluruh suite; Pint sebagai langkah terakhir; pemindaian byte NUL; uji asap lewat nginx sebagai pimpinan, lalu XLSX hasil unduhan diperiksa dengan pembaca ZIP Python yang independen |
+| Hasil | MinuteIntervals 4/4, UtilizationReport 12/12 (F2.3 satu minggu: tersedia 98 jam, kuliah 12,5 jam, booking 2 jam, utilisasi 14,8%); FacilityRoute disesuaikan (halaman awal pimpinan); seluruh suite **185 lulus (588 assertion)**. Pimpinan diarahkan ke `/facility/laporan` (200, subtotal dua unit). XLSX: arsip ZIP utuh, 5 bagian SpreadsheetML, XML lembar kerja valid, berisi sel F2.3 dan baris Total |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 dan DEF-02, keduanya sudah diverifikasi).
@@ -274,13 +286,13 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 87 skenario dan 5 pemeriksaan database (DB-FAC-01 s.d. 05) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Uji antarmuka manual | 96 skenario dan 6 pemeriksaan database (DB-FAC-01 s.d. 06) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
 | Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
 | UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
-| I5e–I6 | Laporan utilisasi, perawatan | Mengikuti iterasi |
+| I6 | Jadwal perawatan (Could) | Mengikuti iterasi |
 
 ## Templat entri baru
 

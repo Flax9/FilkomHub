@@ -1,6 +1,8 @@
 <?php
 
+use App\Core\Models\Role;
 use App\Modules\Facility\FacilityAccess;
+use App\Modules\Facility\Http\Controllers\UtilizationExportController;
 use App\Modules\Facility\Livewire\ApprovalQueue;
 use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
@@ -11,6 +13,7 @@ use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomManagement;
 use App\Modules\Facility\Livewire\RoomSearch;
 use App\Modules\Facility\Livewire\SecurityVerification;
+use App\Modules\Facility\Livewire\UtilizationReportPage;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /facility, nama route facility.*, middleware web + auth (lihat FacilityServiceProvider).
@@ -22,6 +25,7 @@ Route::middleware(FacilityAccess::middleware(FacilityAccess::ALL))->group(functi
         auth()->user()->hasRole(...FacilityAccess::ADMIN) => 'facility.approvals.index',
         auth()->user()->hasRole(...FacilityAccess::KEAMANAN) => 'facility.verify.index',
         auth()->user()->hasRole(...FacilityAccess::PEMELIHARAAN) => 'facility.maintenance.index',
+        auth()->user()->hasRole(Role::PIMPINAN) => 'facility.reports.index',
         default => 'facility.rooms.index',
     }))->name('dashboard');
 
@@ -43,6 +47,11 @@ Route::middleware(FacilityAccess::middleware(FacilityAccess::PELAPOR))->group(fu
 
 Route::middleware(FacilityAccess::middleware(FacilityAccess::PEMELIHARAAN))->group(function () {
     Route::get('/pemeliharaan', MaintenanceQueue::class)->name('maintenance.index');                 // FAC-UC-14
+});
+
+Route::middleware(FacilityAccess::middleware(FacilityAccess::LAPORAN))->group(function () {
+    Route::get('/laporan', UtilizationReportPage::class)->name('reports.index');                     // FAC-F-15
+    Route::get('/laporan/unduh/{format}', UtilizationExportController::class)->name('reports.export'); // CSV/XLSX
 });
 
 Route::middleware(FacilityAccess::middleware(FacilityAccess::KEAMANAN))->group(function () {

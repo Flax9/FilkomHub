@@ -21,6 +21,7 @@ use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomManagement;
 use App\Modules\Facility\Livewire\RoomSearch;
 use App\Modules\Facility\Livewire\SecurityVerification;
+use App\Modules\Facility\Livewire\UtilizationReportPage;
 use App\Modules\Facility\Services\FacilityLinkProvider;
 use App\Modules\Facility\Services\RoomSnapshotService;
 use Illuminate\Console\Scheduling\Schedule;
@@ -69,6 +70,7 @@ class FacilityServiceProvider extends ServiceProvider
         Livewire::component('facility.security-verification', SecurityVerification::class);
         Livewire::component('facility.damage-report', DamageReportPage::class);
         Livewire::component('facility.maintenance-queue', MaintenanceQueue::class);
+        Livewire::component('facility.utilization-report', UtilizationReportPage::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncClassSchedules::class, ExpireBookings::class, SendBookingReminders::class]);
@@ -135,6 +137,15 @@ class FacilityServiceProvider extends ServiceProvider
             icon: 'inbox',
             roles: FacilityAccess::PEMELIHARAAN,
             active: 'facility.maintenance.*',
+        );
+
+        $this->app->make(NavigationRegistry::class)->add(
+            group: 'Fasilitas',
+            label: 'Laporan utilisasi',
+            route: 'facility.reports.index',
+            icon: 'hourglass',
+            roles: FacilityAccess::LAPORAN,
+            active: 'facility.reports.*',
         );
 
         $this->app->make(NavigationRegistry::class)->add(

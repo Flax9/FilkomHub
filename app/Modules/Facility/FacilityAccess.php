@@ -30,6 +30,9 @@ final class FacilityAccess
         Role::PETUGAS_PEMELIHARAAN,
     ];
 
+    /** Laporan utilisasi (FAC-UC-16, 17): admin unit dan pimpinan fakultas. */
+    public const LAPORAN = [Role::ADMIN_FASILITAS, Role::PIMPINAN];
+
     /** Admin unit pemilik ruang (FAC-UC-07, 09, 15). */
     public const ADMIN = [Role::ADMIN_FASILITAS];
 

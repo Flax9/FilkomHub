@@ -24,7 +24,7 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 | I5b verifikasi keamanan | Selesai | Data minimum; setiap pemeriksaan tercatat |
 | I5c laporan kerusakan | Selesai | KD-09; URL formulir `/facility/kerusakan?ruang=` |
 | I5d tautan dari Portal | Selesai | Kontrak `FacilityLinks` di Core; panduan untuk POR di `kontrak-portal.md`; sisi Portal = T-09 |
-| I5e | Belum | Utilisasi menghitung semua pemakaian (KD-08) |
+| I5e laporan utilisasi | Selesai | KD-08, KD-10; CSV dan XLSX tanpa paket Composer baru |
 | I6 | Belum | |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
@@ -43,6 +43,7 @@ Keputusan yang menyimpang dari dokumen Tahap 1–4 atau mengisi hal yang belum d
 | KD-07 | 2026-11-28 | Percobaan akses di luar peran (403) dicatat ke `facility.audit_logs` hanya untuk halaman dan aksi **Facility** | Pencatatan untuk semua modul memerlukan perubahan middleware Core (`EnsureRole`), berkas bersama | Pencatatan lintas modul ditunda sebagai T-08 |
 | KD-08 | 2026-11-28 | Laporan utilisasi: **jam terpakai** = booking Disetujui + jadwal kuliah; **jam tersedia** = jam operasional dikurangi perawatan; kolom kuliah dan booking ditampilkan terpisah | FAC-AC-10.1 tidak menjelaskan apakah kuliah dihitung; laporan dipakai untuk keputusan renovasi atau penambahan ruang (FAC-US-10), sehingga pemakaian fisik ruang lebih relevan | Persentase menggambarkan seberapa penuh ruang secara fisik |
 | KD-09 | 2026-11-28 | Laporan kerusakan: pelapor semua peran Facility kecuali pimpinan; petugas pemeliharaan menangani **semua unit**; status hanya maju (Baru → Diproses → Selesai, Baru boleh langsung Selesai) lalu **Tutup**; foto opsional (JPG/PNG/WebP ≤ 5 MB) disimpan di disk `public` dengan nama acak | FAC-F-13 dan prototipe tidak membagi petugas per unit; AC-08.4 membedakan Selesai dan ditutup | Foto bisa dibuka siapa pun yang tahu URL-nya (nama acak); dievaluasi ulang di Langkah 4 (keamanan data) |
+| KD-10 | 2026-11-29 | Laporan utilisasi menghitung **semua hari** termasuk Sabtu–Minggu. CSV: UTF-8 dengan BOM, pemisah titik koma, desimal koma. XLSX ditulis sendiri di modul Facility (SpreadsheetML lewat ZipArchive), tanpa paket Composer | Aturan ruang tidak membedakan hari dan booking akhir pekan diterima; format CSV mengikuti Excel berlokal Indonesia; `composer.json` adalah berkas bersama | Persentase lebih rendah karena akhir pekan jarang dipakai; XLSX hanya satu lembar tanpa gaya (cukup untuk AC-10.3) |
 | KD-04 | 2026-11-28 | Notifikasi kedaluwarsa bertingkat **Penting** | SRS 2.4 tidak menyebut tingkatnya; dampaknya setara penolakan (pemesan tidak mendapat ruang) | Selalu dikirim ke aplikasi dan email |
 
 ## Posisi saat ini (awal Phase 2)
@@ -112,7 +113,7 @@ Urutan mengikuti MoSCoW 7.1: Must dulu (F-01–F-07, F-09, F-16), lalu Should (F
 | F-12 verifikasi keamanan | Pilih ruang, lalu tampil booking aktif dengan data minimum; akses dicatat | 07.1–07.4 |
 | F-13 laporan kerusakan | Pengguna melapor (foto opsional ≤5 MB); petugas mengubah status Baru → Diproses → Selesai; event ke pelapor | 08.1–08.4 |
 | F-20 tautan dari Portal | Kontrak `App\Core\Contracts\FacilityLinks`: `/facility/booking/baru?ruang=F2.3` dan `/facility/kerusakan?ruang=F2.3`, dengan `asal=helpdesk` untuk banner; panduan di `kontrak-portal.md` | 02.7 |
-| F-15 laporan utilisasi | Agregat per ruang, unit, dan periode; unduh CSV/XLSX; pimpinan hanya melihat agregat | 10.1–10.4 |
+| F-15 laporan utilisasi | Agregat per ruang, unit, dan periode; unduh CSV/XLSX (penulis XLSX sendiri, KD-10); pimpinan hanya melihat agregat | 10.1–10.4 |
 
 ### I6. Could: jadwal perawatan (F-14)
 

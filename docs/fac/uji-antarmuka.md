@@ -224,10 +224,32 @@ Helpdesk Portal belum memakai tautan ini (pekerjaan rekan POR, catatan T-09), ja
 | UI-FAC-86 | 4 | Regresi | Rani | Buka `/facility/booking/baru?ruang=F2.3` (tanpa `asal`) | Formulir normal tanpa banner helpdesk | | |
 | UI-FAC-87 | 5 | FAC-AC-11.3 | Prof. Wahyu | Buka `/facility/kerusakan?ruang=F2.3&asal=helpdesk` | 403 (pimpinan bukan pelapor) dan tercatat sebagai `access.denied` | | |
 
+### Skenario I5e: laporan utilisasi (FAC-F-15)
+
+Keputusan yang diuji: KD-08 (terpakai = kuliah + booking disetujui; tersedia = jam operasional dikurangi perawatan) dan KD-10 (semua hari dihitung, format CSV, penulis XLSX sendiri). Siapkan Microsoft Excel atau LibreOffice untuk membuka unduhan.
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-88 | 1 | FAC-AC-10.1, 10.4 | Prof. Wahyu | Masuk | Langsung ke **Laporan utilisasi ruang**; periode bawaan bulan berjalan; band menampilkan persentase utilisasi total; tabel dikelompokkan per unit (Sarana Prasarana, Laboratorium) dengan baris Subtotal dan Total; tidak ada nama pemesan atau nama kegiatan | | |
+| UI-FAC-89 | 2 | FAC-AC-10.2 | Prof. Wahyu | Pilih Unit **Laboratorium** | Hanya G1.4 yang tampil, dengan Subtotal Laboratorium | | |
+| UI-FAC-90 | 3 | Validasi masukan | Prof. Wahyu | Isi "Sampai tanggal" lebih awal dari "Dari tanggal" | Pesan merah "Tanggal akhir harus sama dengan atau setelah tanggal awal."; tabel kosong | | |
+| UI-FAC-91 | 4 | FAC-AC-10.1, KD-08 | Prof. Wahyu | Pilih Semua unit, periode satu minggu Senin s.d. Minggu yang tidak ada perawatan di F2.3 | Baris F2.3: Jam tersedia **98,0** (14 jam x 7 hari), Jam kuliah **12,5** (5 kuliah x 2,5 jam); Jam terpakai = kuliah + booking disetujui pada minggu itu; Utilisasi = terpakai / 98 | | |
+| UI-FAC-92 | 5 | FAC-AC-10.3 | Prof. Wahyu | Klik **Unduh CSV**, buka berkasnya di Excel | Kolom terpisah dengan benar (bukan satu kolom), angka berdesimal koma, huruf Indonesia tampil benar; isi sama dengan tabel di layar termasuk Subtotal dan Total | | |
+| UI-FAC-93 | 6 | FAC-AC-10.3, KD-10 | Prof. Wahyu | Klik **Unduh XLSX**, buka di Excel | Berkas terbuka tanpa peringatan "rusak"; lembar "Utilisasi" berisi judul, periode, unit, tabel yang sama dengan layar; kolom angka dapat dijumlahkan (tersimpan sebagai angka) | | |
+| UI-FAC-94 | 7 | FAC-AC-10.2 | Sari | Buka menu **Laporan utilisasi** | Hanya ruang unit Sarana Prasarana; pilihan unit diganti teks "Sarana Prasarana" (tidak bisa memilih unit lain) | | |
+| UI-FAC-95 | 8 | FAC-AC-11.3 | Rani, Joko | Rani buka `/facility/laporan`; Joko buka `/facility/laporan/unduh/csv?dari=2026-11-01&sampai=2026-11-30` | Keduanya 403 dan tercatat sebagai `access.denied` | | |
+| UI-FAC-96 | 9 | FAC-NF-05 | Prof. Wahyu | Buka laporan di lebar 360 px | Halaman tanpa gulir horizontal; tabel bisa digulir mendatar di dalam kartunya | | |
+
+#### Pemeriksaan database I5e
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-06 | I5e | FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, actor_user_id, new_values, created_at from facility.audit_logs where action = 'report.export' order by id"` | Satu baris untuk tiap unduhan di UI-FAC-92 dan 93, berisi format (`csv`/`xlsx`), periode, dan unit; pelaku Prof. Wahyu | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 87 skenario UI + 5 pemeriksaan database (DB-FAC-01 s.d. 05) | | | |
+| 96 skenario UI + 6 pemeriksaan database (DB-FAC-01 s.d. 06) | | | |
 
 Kesimpulan penguji:
