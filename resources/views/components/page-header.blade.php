@@ -1,18 +1,23 @@
-{{-- Kepala halaman: satu h1 per layar (F.3, Accessibility), subjudul, tombol kembali, aksi. --}}
-@props(['title', 'sub' => null, 'backHref' => null, 'backLabel' => 'Kembali'])
-<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-    <div class="min-w-0">
-        @if ($backHref)
-            <a href="{{ $backHref }}" class="-ml-1 mb-1 inline-flex min-h-10 items-center gap-1 rounded-ctl px-1 text-sm font-medium text-brand-600 hover:underline active:bg-brand-50">
-                <x-ui-icon name="arrow-left" class="h-4 w-4" />{{ $backLabel }}
-            </a>
-        @endif
-        <h1 class="text-2xl font-bold text-ink">{{ $title }}</h1>
-        @if ($sub)
-            <p class="mt-1 max-w-2xl text-ink-soft">{{ $sub }}</p>
-        @endif
+{{--
+    Signage band (revisi 3): satu-satunya elemen "berani" per halaman. Satu h1 per layar.
+    Slot opsional: $actions (tombol), $figure (satu angka kunci).
+--}}
+@props(['title', 'subtitle' => null])
+
+<header class="band mb-5 px-5 pb-14 pt-5 sm:px-7 sm:py-7">
+    <div class="band-ub bottom-0 right-4 h-14 w-12 sm:right-8 sm:h-[86%] sm:w-36 lg:w-44" aria-hidden="true"></div>
+    <div class="relative grid gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:pr-40 lg:pr-48">
+        <div class="min-w-0 max-w-2xl">
+            <h1 class="band-title">{{ $title }}</h1>
+            @if ($subtitle)
+                <div class="mt-2 text-white/85">{{ $subtitle }}</div>
+            @endif
+            @isset($actions)
+                <div class="mt-5 flex flex-wrap gap-2">{{ $actions }}</div>
+            @endisset
+        </div>
+        @isset($figure)
+            <div class="band-figure min-w-0">{{ $figure }}</div>
+        @endisset
     </div>
-    @isset($actions)
-        <div class="flex flex-wrap gap-2">{{ $actions }}</div>
-    @endisset
-</div>
+</header>

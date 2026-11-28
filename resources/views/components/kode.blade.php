@@ -1,2 +1,2 @@
-{{-- Motif identitas: kode ruang, NIM, nomor tiket/booking sebagai label monospace (F.3). --}}
-<span {{ $attributes->class('kode') }}>{{ $slot }}</span>
+{{-- Pengenal yang diketik/dibaca orang: kode ruang, NIM/NIP, nomor tiket/booking. Bukan untuk tanggal atau angka biasa. --}}
+<span {{ $attributes->merge(['class' => 'kode']) }}>{{ $slot }}</span>

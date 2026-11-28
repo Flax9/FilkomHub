@@ -2,30 +2,32 @@
 
 namespace App\Providers;
 
-use App\Shared\Akademik\AkademikAdapter;
-use App\Shared\Akademik\DummyAkademikAdapter;
-use App\Shared\Navigation\NavigationRegistry;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use App\Core\Contracts\SsoProvider;
+use App\Core\Services\DummySsoProvider;
+use App\Core\Services\NavigationRegistry;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 
+/**
+ * Wiring lapisan Core. Binding contract milik modul (AcademicSystem, NotificationInbox)
+ * didaftarkan oleh ServiceProvider modul pemiliknya.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->singleton(NavigationRegistry::class);
 
-        $this->app->bind(AkademikAdapter::class, fn () => match (config('filkomhub.integrations.akademik_adapter')) {
-            'dummy' => new DummyAkademikAdapter,
-            default => throw new \InvalidArgumentException('Adapter akademik belum tersedia.'),
+        $this->app->bind(SsoProvider::class, function () {
+            return match (config('filkomhub.sso_driver')) {
+                'dummy' => new DummySsoProvider,
+                default => throw new InvalidArgumentException('SSO_DRIVER tidak dikenal: '.config('filkomhub.sso_driver')),
+            };
         });
     }
 
     public function boot(): void
     {
-        Carbon::setLocale(config('app.locale'));
-
-        // Cegah lazy loading (N+1) dan atribut tak dikenal saat development (PLT-NF-01).
-        Model::shouldBeStrict(! $this->app->environment('production'));
+        //
     }
 }

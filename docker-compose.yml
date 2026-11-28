@@ -1,20 +1,16 @@
-# FilkomHub: lingkungan development (Bagian D, Arsitektur deployment).
-# Satu stack: nginx + PHP-FPM + worker antrean + scheduler + PostgreSQL + Redis + Mailpit.
-# Service node (Vite) hanya berjalan dengan profil "dev": docker compose --profile dev up -d
+# FilkomHub: lingkungan development.
+# docker compose up -d  -> http://localhost:8080
+# Service: app (PHP-FPM), nginx, postgres, redis, queue (worker antrean Redis).
 
-x-app: &app
+x-php: &php
   build:
     context: .
     dockerfile: docker/php/Dockerfile
-    args:
-      UID: ${UID:-1000}
-      GID: ${GID:-1000}
-  image: filkomhub-app:dev
+  image: filkomhub-php:dev
   volumes:
     - ./:/var/www/html
-  env_file: .env
   depends_on:
-    db:
+    postgres:
       condition: service_healthy
     redis:
       condition: service_started
@@ -22,9 +18,11 @@ x-app: &app
 
 services:
   app:
-    <<: *app
+    <<: *php
+    environment:
+      ROLE: app
 
-  web:
+  nginx:
     image: nginx:1.27-alpine
     ports:
       - "${APP_PORT:-8080}:80"
@@ -36,19 +34,17 @@ services:
     restart: unless-stopped
 
   queue:
-    <<: *app
-    command: php artisan queue:work redis --queue=notifikasi,default --tries=3 --backoff=10
+    <<: *php
+    environment:
+      ROLE: worker
+    command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--backoff=10"]
 
-  scheduler:
-    <<: *app
-    command: php artisan schedule:work
-
-  db:
+  postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: ${DB_DATABASE:-filkomhub}
       POSTGRES_USER: ${DB_USERNAME:-filkomhub}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-filkomhub}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
     ports:
       - "${FORWARD_DB_PORT:-5432}:5432"
     volumes:
@@ -68,25 +64,6 @@ services:
     volumes:
       - redisdata:/data
     restart: unless-stopped
-
-  mailpit:
-    image: axllent/mailpit:v1.21
-    ports:
-      - "${FORWARD_MAILPIT_PORT:-1025}:1025"
-      - "${FORWARD_MAILPIT_UI_PORT:-8025}:8025"
-    restart: unless-stopped
-
-  node:
-    image: node:22-alpine
-    profiles: ["dev"]
-    working_dir: /var/www/html
-    volumes:
-      - ./:/var/www/html
-    ports:
-      - "${VITE_PORT:-5173}:5173"
-    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
-    environment:
-      CHOKIDAR_USEPOLLING: "true"
 
 volumes:
   pgdata:

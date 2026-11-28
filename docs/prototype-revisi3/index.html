@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FilkomHub Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root" class="fixed z-[60] left-1/2 -translate-x-1/2 bottom-24 lg:bottom-6 flex flex-col gap-2 w-[min(92vw,420px)]" aria-live="polite"></div>
+
+<!-- Ikon: set SVG berlisensi terbuka yang juga tersedia sebagai komponen Blade (blade-lucide-icons) untuk Tahap 5.
+     Dipakai hanya untuk navigasi, status, dan tombol ikon; tombol berlabel tidak diberi ikon. -->
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/screens/auth.js"></script>
+<script src="assets/screens/por.js"></script>
+<script src="assets/screens/fac.js"></script>
+<script src="assets/screens/adv.js"></script>
+<script>App.start();</script>
+</body>
+</html>

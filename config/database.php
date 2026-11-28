@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'pgsql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -93,30 +93,11 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // Koneksi pemilik melihat semua schema supaya migrate:fresh dapat menghapus
-            // tabel di kelima schema modul. Kode aplikasi tidak memakai koneksi ini.
-            'search_path' => 'public,auth,notifikasi,portal,facility,advisor',
+            // Semua schema modul masuk search_path agar migrate:fresh ikut menghapus tabelnya.
+            // Kode tetap WAJIB memakai nama ber-schema (mis. 'facility.rooms').
+            'search_path' => 'public,core,facility,advisor,portal',
             'sslmode' => 'prefer',
         ],
-
-        // Satu koneksi per modul (Bagian D, Aturan basis data; PLT-NF-09).
-        // Role fh_<modul> hanya punya hak pada schema miliknya, jadi query lintas
-        // schema dari model modul akan ditolak PostgreSQL.
-        ...collect(['auth', 'notifikasi', 'portal', 'facility', 'advisor'])
-            ->mapWithKeys(fn (string $schema) => [$schema => [
-                'driver' => 'pgsql',
-                'host' => env('DB_HOST', '127.0.0.1'),
-                'port' => env('DB_PORT', '5432'),
-                'database' => env('DB_DATABASE', 'filkomhub'),
-                'username' => 'fh_'.$schema,
-                'password' => env('DB_MODULE_PASSWORD', ''),
-                'charset' => 'utf8',
-                'prefix' => '',
-                'prefix_indexes' => true,
-                'search_path' => $schema,
-                'sslmode' => 'prefer',
-            ]])
-            ->all(),
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
@@ -169,7 +150,6 @@ return [
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
             'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_database_'),
-            'persistent' => env('REDIS_PERSISTENT', false),
         ],
 
         'default' => [

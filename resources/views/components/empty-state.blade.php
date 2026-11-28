@@ -1,12 +1,11 @@
-{{-- State kosong / informasi (F.4.6). Slot default = aksi opsional. --}}
-@props(['icon' => 'inbox', 'title', 'text' => null])
-<div {{ $attributes->class('flex flex-col items-center gap-2 px-6 py-12 text-center') }}>
-    <div class="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700"><x-ui-icon :name="$icon" class="h-6 w-6" /></div>
-    <h3 class="mt-1 font-display text-base font-bold">{{ $title }}</h3>
-    @if ($text)
-        <p class="max-w-sm text-sm text-ink-soft">{{ $text }}</p>
-    @endif
-    @if ($slot->isNotEmpty())
-        <div class="mt-2">{{ $slot }}</div>
+@props(['icon' => 'inbox', 'title'])
+
+<div {{ $attributes->merge(['class' => 'flex flex-col items-center px-4 py-8 text-center']) }}>
+    <span class="grid h-12 w-12 place-items-center rounded-card bg-brand-50 text-brand-700">
+        <x-icon :name="$icon" class="h-6 w-6" />
+    </span>
+    <p class="mt-3 font-semibold text-ink">{{ $title }}</p>
+    @if (trim($slot))
+        <p class="mt-1 max-w-md text-sm text-ink-soft">{{ $slot }}</p>
     @endif
 </div>

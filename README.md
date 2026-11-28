@@ -1,140 +1,116 @@
 # FilkomHub
 
-Smart Campus FILKOM Universitas Brawijaya: satu aplikasi web responsif untuk sivitas FILKOM dengan satu login SSO dan satu pusat notifikasi. Aplikasi ini terdiri atas tiga subsistem:
+Smart Campus FILKOM Universitas Brawijaya. Ini satu aplikasi web responsif dengan satu login SSO dan satu pusat notifikasi untuk tiga subsistem:
 
-| Kode | Subsistem | Modul |
-|---|---|---|
-| POR | Smart Portal Campus | `Portal` |
-| FAC | Smart Facility | `Facility` |
-| ADV | Smart Student Advisor | `Advisor` |
+| Kode | Subsistem | Modul | Prefix URL | Schema DB |
+|---|---|---|---|---|
+| POR | Smart Portal Campus (pengumuman, notifikasi, helpdesk) | `Portal` | `/portal` | `portal` |
+| FAC | Smart Facility (cari & booking ruang) | `Facility` | `/facility` | `facility` |
+| ADV | Smart Student Advisor (dasbor & rencana studi) | `Advisor` | `/advisor` | `advisor` |
 
-Ditambah dua modul bersama, yaitu `Auth` (SSO, peran, profil) dan `Notifikasi` (pengiriman email dengan retry).
-
-Repositori ini adalah keluaran **Tahap 5: Software Construction & Implementation**. Rujukan rancangan ada di dokumen gabungan Tahap 1 sampai 4 (SRS, arsitektur, UML/ERD, UI/UX). Prototipe Tahap 4 disalin ke [docs/prototype-tahap4](docs/prototype-tahap4) sebagai acuan tampilan.
+Repositori ini baru berisi **fondasi**: kerangka modul, login SSO dummy, kontrak antarmodul, dan satu dasbor placeholder per modul. Fitur bisnis dikerjakan paralel oleh tiga anggota tim, masing-masing di modulnya. Tampilan mengikuti prototipe Tahap 4 revisi 3 yang disalin ke [docs/prototype-revisi3](docs/prototype-revisi3).
 
 ## Teknologi
 
-Laravel 12 (PHP 8.3), Blade + Livewire 3 + Alpine.js, Tailwind CSS 3.4, PostgreSQL 16, Redis 7, Mailpit, Docker Compose, Pest 3.
+Laravel 11 (PHP 8.3 di Docker), Livewire 3, Tailwind CSS 3, PostgreSQL 16, Redis 7 (queue, cache, sesi), Docker Compose. Hanya web responsif.
 
-## Menjalankan di lokal
+> **Catatan keamanan:** dukungan keamanan Laravel 11 sudah berakhir, dan semua rilis 11.x terkena advisori yang tidak ditambal (antara lain XSS di halaman error mode debug). Karena itu proyek ini **memakai Laravel 12** (`laravel/framework ^12.0`). Struktur folder dan API yang dipakai di sini identik dengan Laravel 11.
 
-Prasyarat: Docker Desktop dengan backend WSL2, Git, dan Node 22+ (opsional, bila tidak memakai container `node`).
+## Menjalankan dengan Docker
+
+Prasyarat: Docker Desktop (backend WSL2) dan Git.
 
 ```bash
-git clone https://github.com/Flax9/FilkomHub.git
+git clone <url-repo> FilkomHub
 cd FilkomHub
-cp .env.example .env
-
-docker compose build
-docker compose up -d
-docker compose exec app composer install
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --seed
-
-# Aset front-end: build sekali, atau jalankan Vite dev server di container
-npm ci && npm run build
-# atau: docker compose --profile dev up -d node
+docker compose up -d --build
 ```
+
+Saat pertama kali start, container `app` menyalin `.env.example` ke `.env`, menjalankan `composer install`, membuat `APP_KEY`, mem-build aset (`npm ci && npm run build`), lalu menjalankan `migrate --seed`. Proses ini butuh beberapa menit. Pantau dengan `docker compose logs -f app`.
 
 | Layanan | Alamat |
 |---|---|
 | Aplikasi | http://localhost:8080 |
-| Mailpit (email yang terkirim) | http://localhost:8025 |
-| PostgreSQL | localhost:5432 (owner `filkomhub` / `filkomhub`) |
-| Vite dev server | http://localhost:5173 |
+| PostgreSQL | `localhost:5432`, user `filkomhub` / `secret`, database `filkomhub` (tes: `filkomhub_test`) |
+| Redis | `localhost:6379` |
 
-Untuk masuk, tekan **Masuk dengan SSO UB** lalu pilih akun demo. SSO di lingkungan ini adalah dummy, dan semua nama serta NIM/NIP adalah data sintetis.
+Service di `docker-compose.yml`: `app` (PHP-FPM), `nginx`, `postgres`, `redis`, dan `queue` (worker `queue:work redis`).
 
-| Persona | Halaman awal |
-|---|---|
-| Mahasiswa (Rani) | Beranda |
-| Pengurus LO/LSO (Arif) | Beranda |
-| Dosen PA (Pak Budi) | Mahasiswa bimbingan |
-| Admin Sarana Prasarana (Sari) | Persetujuan booking |
-| Petugas Layanan Akademik (Dimas) | Antrean tiket |
-| Humas/Penerbit | Buat pengumuman |
-| Admin Portal (Yoga) | Triase tiket |
-| Staf Akademik (Lestari) | Parameter regulasi |
+### Masuk
+
+Buka http://localhost:8080, tekan **Masuk dengan SSO UB**, lalu pilih akun demo. Semua data adalah data sintetis.
+
+| Akun | Peran | Halaman awal | Akses modul |
+|---|---|---|---|
+| Rani Putri Lestari | `mahasiswa` | `/portal` | Portal, Facility, Advisor |
+| Budi Santoso | `dosen` | `/portal` | Portal, Facility, Advisor |
+| Sari Wulandari | `admin_fasilitas` | `/facility` | Portal, Facility |
+| Yoga Pratama | `admin_portal` | `/portal` | Portal |
 
 ### Perintah harian
 
 ```bash
-docker compose exec app php artisan test           # semua pengujian (Pest)
-docker compose exec app vendor/bin/pest --testsuite=Arch
-docker compose exec app vendor/bin/pint             # rapikan gaya kode
-docker compose exec app php artisan migrate:fresh --seed
-docker compose logs -f queue                        # pantau worker antrean
+docker compose exec app php artisan test                 # semua tes (PostgreSQL filkomhub_test)
+docker compose exec app php artisan test --testsuite=Facility   # tes satu modul: Core|Facility|Advisor|Portal
+docker compose exec app vendor/bin/pint                  # rapikan gaya kode (PSR-12), wajib sebelum commit
+docker compose exec app php artisan migrate:fresh --seed # reset database development
+docker compose exec app npm run build                    # build ulang aset setelah mengubah Blade/Tailwind
+docker compose logs -f queue                             # pantau worker antrean
+```
+
+Untuk hot reload Tailwind saat mengubah tampilan, jalankan `npm install && npm run dev` di host (Vite di port 5173).
+
+Volume PostgreSQL dibuat sekali. Jika database `filkomhub_test` belum ada (misalnya volume lama), buat manual:
+
+```bash
+docker compose exec postgres createdb -U filkomhub filkomhub_test
 ```
 
 ## Struktur proyek
 
-Arsitekturnya modular monolith, dan setiap modul berlapis (Bagian D):
-
 ```text
 app/
-├── Modules/
-│   ├── Auth/  Notifikasi/  Portal/  Facility/  Advisor/
-│   │   ├── Contracts/        antarmuka publik: satu-satunya yang boleh dipakai modul lain
-│   │   ├── Presentation/     controller, komponen Livewire, Form Request, middleware
-│   │   ├── Application/      use case (satu kelas per use case) dan port (interface)
-│   │   ├── Domain/           aturan bisnis murni, tanpa Laravel
-│   │   ├── Infrastructure/   model Eloquent, repository, adapter, job
-│   │   ├── Database/         Migrations/ dan Seeders/ milik schema modul
-│   │   ├── Providers/        service provider modul (binding, menu, rute)
-│   │   ├── resources/views/  view Blade, dipanggil dengan namespace: view('portal::...')
-│   │   └── routes/web.php    rute modul (otomatis memakai middleware web + auth)
-└── Shared/                   kernel bersama: navigasi, StatusTone, audit, adapter akademik
-resources/views/components/   komponen UI hasil port dari prototype/assets/ui.js
+├── Core/                       milik bersama, diubah lewat PR terpisah (lihat CONTRIBUTING.md)
+│   ├── Contracts/              interface & event antarmodul (satu-satunya jalur komunikasi modul)
+│   │   ├── AcademicSystem.php, NotificationInbox.php, SsoProvider.php
+│   │   ├── Data/ClassSchedule.php
+│   │   └── Events/NotificationRequested.php, EscalationTicketRequested.php
+│   ├── Http/Controllers/       AuthController (login SSO)
+│   ├── Http/Middleware/        EnsureRole (alias `role:`)
+│   ├── Models/                 User, Role (schema core)
+│   └── Services/               DummySsoProvider, NavigationRegistry
+└── Modules/
+    └── Facility | Advisor | Portal/
+        ├── Models/  Services/  Livewire/  Events/  Listeners/  Http/Controllers/  Adapters/
+        ├── Database/Migrations/
+        ├── resources/views/    namespace view: facility:: / advisor:: / portal::
+        ├── routes/web.php      prefix /facility, /advisor, /portal
+        └── {Nama}ServiceProvider.php
+resources/views/layouts/app.blade.php   layout bersama: header, sidebar per modul, navigasi bawah mobile
+tests/Core, tests/Modules/{Facility,Advisor,Portal}
+docker/{nginx,php,postgres}, docker-compose.yml
+docs/                           arsitektur, prototipe Tahap 4 revisi 3
 ```
 
-### Aturan yang ditegakkan otomatis
+Penjelasan lapisan, schema, dan kontrak ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-| Aturan | Penegak |
-|---|---|
-| Domain tidak memakai Laravel maupun lapisan lain | `tests/Arch` |
-| Application tidak memakai Infrastructure/Presentation | `tests/Arch` |
-| Modul hanya memakai `Contracts` modul lain yang diizinkan (Portal → Auth, Notifikasi; Facility → Auth, Portal; Advisor → Auth, Portal) | `tests/Arch` |
-| Modul hanya membaca/menulis schema miliknya (PLT-NF-09) | role PostgreSQL `fh_<modul>` per koneksi |
-| `audit_logs` hanya bisa ditambah (PLT-NF-06) | `REVOKE UPDATE, DELETE` di migrasi |
-| Tidak ada double booking (FAC-NF-07) | exclusion constraint `facility_bookings_no_overlap` |
-| Notifikasi tidak ganda (PLT-NF-10) | unique `portal.notifications.idempotency_key` |
+## Aturan modul (ringkas)
 
-Controller boleh membaca model Eloquent modulnya sendiri untuk query tampilan sederhana. Penulisan dan aturan bisnis selalu lewat use case di Application.
+1. **Berlapis:** Controller/Livewire → Service → Model. Logika bisnis di Service, bukan di komponen Livewire.
+2. **Satu schema per modul.** Model memakai `$table = 'facility.rooms'` dan seterusnya. **Dilarang join atau foreign key antar schema modul.** Simpan `user_id` sebagai angka biasa.
+3. **Modul tidak boleh `use App\Modules\<ModulLain>\...`.** Komunikasi hanya lewat event atau interface di `app/Core/Contracts`. Aturan ini diperiksa `tests/Core/ModuleBoundaryTest.php`.
+4. **Notifikasi** ke pengguna selalu lewat event `NotificationRequested`; Portal yang menyimpan dan menampilkannya.
+5. **Tampilan** memakai token di `tailwind.config.js` dan komponen di `resources/views/components` (`x-page-header`, `x-card`, `x-button`, `x-tag`, `x-kode`, `x-icon`, `x-empty-state`). Jangan menambah warna atau font baru.
+6. Tanpa QR check-in dan tanpa fitur AI pada fondasi ini.
 
-### Basis data
+## Aturan branch
 
-Basis datanya satu database PostgreSQL dengan lima schema (`auth`, `notifikasi`, `portal`, `facility`, `advisor`), dan setiap schema punya koneksi Laravel sendiri.
+| Branch | Isi | Siapa |
+|---|---|---|
+| `main` | rilis stabil untuk demo/penilaian | hanya merge dari `develop` |
+| `develop` | integrasi semua modul | merge dari branch fitur lewat PR |
+| `feature/fac` | modul Facility | anggota FAC |
+| `feature/adv` | modul Advisor | anggota ADV |
+| `feature/por` | modul Portal | anggota POR |
 
-- Model Eloquent menetapkan `protected $connection = '<schema>'`.
-- Migrasi dijalankan oleh role pemilik dengan nama tabel ber-schema, misalnya `Schema::create('portal.tickets', ...)`.
-- Kolom `*_user_id` adalah REF ke `auth.users` tanpa foreign key lintas schema. Data pengguna dibaca lewat `IdentityContract`.
-
-## Menambah fitur
-
-Contoh langkah untuk fitur ajukan booking (FAC-UC-03):
-
-1. Tulis aturan bisnis di `Facility/Domain` (misalnya `ConflictDetector`), lengkap dengan unit test.
-2. Tulis use case `Facility/Application/AjukanBooking` beserta port repository yang dibutuhkan.
-3. Implementasikan port tersebut di `Facility/Infrastructure`, lalu bind di `FacilityModuleServiceProvider`.
-4. Buat controller atau komponen Livewire di `Facility/Presentation`, dan view di `Facility/resources/views`. Pakai komponen `<x-button>`, `<x-field>`, `<x-badge>`, `<x-card>`, dan seterusnya.
-5. Ganti `Route::view(... 'placeholder' ...)` di `Facility/routes/web.php` dengan rute ke controller.
-6. Kirim event notifikasi lewat `NotificationIntakeContract` setelah transaksi selesai, dengan kunci idempotensi `facility:<event>:<id>:<versi>`.
-7. Tambahkan feature test di `tests/Feature/Facility`.
-
-Status layar dari Tahap 4 yang belum diimplementasikan tetap tampil sebagai placeholder, tetapi rute, menu, dan RBAC-nya sudah aktif.
-
-## Alur Git
-
-- `main` hanya berisi kode yang lolos CI dan siap didemokan. `develop` adalah cabang integrasi.
-- Cabang fitur diberi nama `feat/<modul>-<ringkas>`, misalnya `feat/facility-booking`. Cabang perbaikan diberi nama `fix/<modul>-<ringkas>`.
-- Pesan commit memakai format `<tipe>(<modul>): <ringkasan>`, misalnya `feat(facility): ajukan booking dengan cek bentrok`.
-- Pull request ke `develop` harus lolos CI (Pint, Pest Unit/Arch/Feature, migrasi dari nol) dan direview satu anggota lain.
-
-## Keputusan yang masih terbuka
-
-| Isu | Keputusan sementara |
-|---|---|
-| Nama status booking final | DB menyimpan `Diajukan`, UI menampilkan "Menunggu persetujuan" (F.7) |
-| Logo dan warna resmi | Monogram "FH" dan token `brand` di `tailwind.config.js` |
-| Adapter AI (ai-service Python) | Belum dibuat; `RuleOnlyAIAdapter` dipakai (ADV-NF-07) |
-| SSO UB asli | Provider dummy di balik port `SsoProvider`; OIDC/SAML dipasang kemudian |
+Alur kerja: buat cabang kecil dari branch modul Anda bila perlu, commit, lalu PR ke `develop`. Tes harus hijau dan Pint harus lolos sebelum merge. Format commit: `<tipe>(<modul>): <ringkasan>`, contoh `feat(fac): form booking ruang`. Rincian ada di [CONTRIBUTING.md](CONTRIBUTING.md).

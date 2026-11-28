@@ -1,17 +1,15 @@
-/* Sumber CSS FilkomHub, dipindah dari prototype/assets/src.css (Tahap 4).
-   Satu tampilan terang: SRS tidak mewajibkan mode gelap, dan target utama aplikasi
-   adalah layar kuliah dan ponsel di siang hari (brief Bagian A §10). */
+/* CSS FilkomHub. Disalin dari prototype Tahap 4 revisi 3 (docs/prototype-revisi3/assets/src.css).
+   Perubahan: path gambar ke /images, ikon memakai komponen <x-icon> (kelas .icon), x-cloak untuk Alpine. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root { color-scheme: light; }
-  html, body { background: #f3f6fb; color: #0f1c33; }
+  html, body { background: #e9eff6; color: #0f1c33; }
   body { font-family: "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.55; }
-  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
-  :focus-visible { outline: 3px solid #d97706; outline-offset: 2px; border-radius: 6px; }
-  [x-cloak] { display: none !important; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif; font-optical-sizing: auto; }
+  :focus-visible { outline: 3px solid #c76a0e; outline-offset: 2px; border-radius: 6px; }
 
   /* R-39: semua kontrol aktif menunjukkan bisa diklik; kontrol nonaktif tidak. */
   a[href], button:not(:disabled), summary, select:not(:disabled), label[for],
@@ -25,6 +23,72 @@
 }
 
 @layer components {
+  /* ===== Revisi 3: signage band. Satu-satunya elemen "berani" di tiap halaman. ===== */
+  .band { position: relative; overflow: hidden; background: #002647; color: #fff; border-radius: 16px; }
+  .band-title { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 750; font-variation-settings: "wdth" 96;
+                font-size: clamp(1.875rem, 1.2rem + 2.4vw, 2.75rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .band-figure { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+  .band-figure b { display: inline-block; font-size: clamp(2.75rem, 2rem + 2.5vw, 3.75rem); line-height: .9; font-weight: 800;
+                   font-variation-settings: "wdth" 88; letter-spacing: -0.02em; color: #f5a04a; font-variant-numeric: tabular-nums; }
+  .band-figure b + span { margin-left: .4rem; font-size: 1.0625rem; font-weight: 600; }
+  .band .btn-primary { background: #ec831e; color: #0b1f42; }
+  .band .btn-primary:hover { background: #f5a04a; }
+  .band .btn-secondary { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  .band .btn-secondary:hover { background: rgba(255,255,255,.1); }
+  .band .btn-ghost { color: #fff; }
+  .band .btn-ghost:hover { background: rgba(255,255,255,.1); }
+  .band :focus-visible { outline-color: #f5a04a; }
+  .band .kode { background: rgba(255,255,255,.14); color: #fff; }
+
+  /* Latar sosok lambang UB (uji coba): tetap di tengah bawah area konten (kanan sidebar), di belakang kartu, navy 7%.
+     Hanya sosok; tulisan lambang tidak dipakai. Disembunyikan di bawah 1024 px karena kanvas nyaris tak terlihat. */
+  .ub-watermark { position: fixed; left: calc(50vw + 8.6rem); transform: translateX(-50%); bottom: 0; width: min(30vw, 420px); aspect-ratio: 784 / 980; z-index: 0; pointer-events: none;
+                  background: #002647; opacity: .07; -webkit-mask: url('/images/ub-figure.png') center bottom / contain no-repeat; mask: url('/images/ub-figure.png') center bottom / contain no-repeat; }
+  @media (max-width: 1023px) { .ub-watermark { display: none; } }
+
+  /* Halaman masuk: sosok UB sebagai garis putih 9% di panel navy; tanda kecil navy di atas formulir. */
+  .ub-figure-panel { position: absolute; right: -12%; bottom: 0; height: 80%; aspect-ratio: 784 / 980; pointer-events: none; background: #fff; opacity: .08;
+                     -webkit-mask: url('/images/ub-figure.png') center bottom / contain no-repeat; mask: url('/images/ub-figure.png') center bottom / contain no-repeat; }
+  @media (max-width: 639px) { .ub-figure-panel { height: 60%; opacity: .07; } }
+  .ub-mark { display: inline-block; width: 30px; height: 38px; flex-shrink: 0; background: #002647;
+             -webkit-mask: url('/images/ub-figure.png') center / contain no-repeat; mask: url('/images/ub-figure.png') center / contain no-repeat; }
+
+  /* Batik Malangan (revisi 3b): kisi belah ketupat digambar ulang sebagai SVG (tajam di semua ukuran),
+     dipakai sebagai tekstur 6% di latar navy. Ornamen sepasang teratai diekstrak dari foto batik, dicerminkan, diwarnai oranye. */
+  .band::before, .batik-kisi::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2728%27 height=%2728%27 viewBox=%270 0 28 28%27%3E%3Cpath d=%27M14 1.5 26.5 14 14 26.5 1.5 14Z%27 fill=%27none%27 stroke=%27white%27 stroke-width=%271.2%27/%3E%3Cpath d=%27M14 9.5 18.5 14 14 18.5 9.5 14Z%27 fill=%27white%27/%3E%3C/svg%3E"); background-size: 28px 28px; }
+  /* Sosok lambang UB di band (revisi 3d): oranye FILKOM, menggantikan teratai; berdiri di dasar band. */
+  .band-ub { position: absolute; pointer-events: none; background: #ec831e; opacity: .92;
+             -webkit-mask: url('/images/ub-figure.png') center bottom / contain no-repeat; mask: url('/images/ub-figure.png') center bottom / contain no-repeat; }
+  .batik-ornamen { position: absolute; pointer-events: none; background: #ec831e;
+                   -webkit-mask: url('/images/batik-malangan.png') center / contain no-repeat; mask: url('/images/batik-malangan.png') center / contain no-repeat; }
+
+  /* Sulur sidebar disembunyikan bila layar pendek, supaya tidak berada di belakang menu. */
+  @media (max-height: 720px) { .sulur-sidebar { display: none; } }
+
+  /* Papan pintu ruang: kode ruang seperti tanda di depan pintu gedung FILKOM. */
+  .plate { display: inline-flex; flex-direction: column; flex-shrink: 0; background: #002647; color: #fff; border-radius: 8px;
+           border-top: 4px solid #ec831e; padding: .3rem .6rem .4rem; min-width: 4.5rem; line-height: 1; }
+  .plate b { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 1.5rem; font-weight: 800;
+             font-variation-settings: "wdth" 92; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .plate small { margin-top: .3rem; font-size: .6875rem; font-weight: 600; letter-spacing: 0; color: rgba(255,255,255,.82); }
+  .band .plate { background: #fff; color: #002647; }
+  .band .plate small { color: #4a5872; }
+  .date-plate { background: #002647; color: #fff; border-radius: 8px; border-top: 4px solid #ec831e; padding: .3rem 0 .45rem; }
+
+  /* Garis waktu pemakaian ruang 07.00-22.00 */
+  .dayline { position: relative; margin-top: .875rem; }
+  .dayline-track { position: relative; height: 18px; overflow: hidden; border-radius: 5px; background: #e5f6ec; box-shadow: inset 0 0 0 1px #9fd8b6; }
+  .dayline-track span { position: absolute; top: 0; bottom: 0; }
+  .seg-kuliah { background: #2f5fb3; }
+  .seg-booking { background: #002647; }
+  .seg-rawat { background: repeating-linear-gradient(135deg, #002647 0 3px, #8395b5 3px 6px); }
+  .seg-tutup { background: repeating-linear-gradient(135deg, #e3e8ef 0 3px, #c3ccd9 3px 6px); }
+  .seg-free { background: #e5f6ec; box-shadow: inset 0 0 0 1px #9fd8b6; }
+  .dayline-pick { position: absolute; top: -4px; height: 26px; border: 3px solid #c76a0e; border-radius: 6px; pointer-events: none; }
+  .dayline-axis { display: flex; justify-content: space-between; margin-top: 3px; font-size: 11px; color: #5f6b82; font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+  .swatch-pick { background: transparent; box-shadow: inset 0 0 0 2px #c76a0e; }
+
   .tabular { font-variant-numeric: tabular-nums; }
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .app-header { top: env(safe-area-inset-top, 0px); }
@@ -33,15 +97,19 @@
 
   /* Motif identitas: kode khas kampus (ruang F2.3, NIM, nomor tiket/booking) selalu tampil
      sebagai "kode" bertipe monospace kecil. Monospace hanya untuk pengenal, bukan gaya judul. */
+  .kode-lg { font-size: 1rem !important; font-weight: 700; padding: .1rem .5rem !important; }
   .kode { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8125rem; font-variant-numeric: tabular-nums;
           background: #eef3fb; color: #102c5c; border-radius: 6px; padding: .05rem .4rem; white-space: nowrap; }
 
   .skeleton { background: linear-gradient(90deg, #e7ecf4 0%, #f3f6fb 50%, #e7ecf4 100%); background-size: 200% 100%; animation: sk 1.2s ease-in-out infinite; border-radius: 8px; }
   .toast-in { animation: toastIn .2s ease-out; }
+  .icon { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+  [x-cloak] { display: none !important; }
+  .icon-lg .icon { width: 1.4em; height: 1.4em; }
 }
 
-/* Gerak hanya dua: skeleton saat memuat dan toast masuk. Keduanya berhenti bila pengguna
-   memilih gerak dikurangi. MOTION 1. */
+/* Gerak hanya dua: skeleton saat memuat (memberi tahu proses berjalan) dan toast masuk (menarik
+   mata ke hasil tindakan). Keduanya berhenti bila pengguna memilih gerak dikurangi. MOTION 1. */
 @keyframes sk { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
 @keyframes toastIn { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .skeleton, .toast-in, .animate-spin { animation: none !important; } }
