@@ -24,7 +24,7 @@
     </section>
 
     <section class="gutter relative order-1 flex flex-col justify-center overflow-hidden bg-white py-12 lg:order-2" aria-labelledby="masuk-judul">
-        <x-sulur class="absolute -bottom-6 right-0 hidden h-[26rem] w-80 text-brand-800 lg:block" :opacity="0.22" />
+        <x-sulur-pojok class="absolute bottom-0 right-0 hidden aspect-[600/500] text-brand-800 lg:block lg:w-[min(64%,480px)] xl:w-[min(76%,600px)] 2xl:w-[min(92%,680px)]" />
         <div class="relative mx-auto w-full max-w-sm">
             <div class="mb-8 flex items-center gap-3 lg:hidden">
                 <span class="grid h-10 w-10 place-items-center rounded-card bg-brand-800 font-display text-base font-extrabold text-white">FH</span>
@@ -34,22 +34,33 @@
             <h1 id="masuk-judul" class="band-title mt-8 text-ink">Masuk ke FilkomHub</h1>
             <p class="mt-3 text-ink-soft">Pakai akun SSO Universitas Brawijaya. FilkomHub tidak menyimpan kata sandi Anda.</p>
 
+            @if ($ssoDown)
+                <x-banner tone="bad" icon="server-crash" title="Layanan SSO UB sedang tidak tersedia" class="mt-5">
+                    Coba lagi beberapa menit lagi. Data Anda di FilkomHub tidak terpengaruh.
+                </x-banner>
+            @endif
+
             @error('sso')
-                <div class="mt-5 flex items-start gap-3 rounded-card bg-bad-bg p-4 text-sm text-bad-fg ring-1 ring-bad-line" role="alert">
-                    <x-icon name="circle-alert" class="mt-0.5 h-5 w-5" />
-                    <span>{{ $message }}</span>
-                </div>
+                <x-banner tone="bad" icon="circle-alert" title="Belum bisa masuk" class="mt-5">{{ $message }}</x-banner>
             @enderror
 
             <a href="{{ route('sso.redirect') }}"
                class="mt-7 flex min-h-12 w-full items-center justify-center rounded-ctl bg-warn-solid px-4 py-3 text-base font-bold text-brand-900 hover:bg-[#f5a04a] active:bg-warn-ring">Masuk dengan SSO UB</a>
-            <p class="mt-4 text-sm text-ink-soft">Butuh bantuan masuk? Hubungi PSIK FILKOM di Gedung F lantai 1.</p>
+            <p class="mt-4 text-sm text-ink-soft">Butuh bantuan masuk? Hubungi PSIK FILKOM di Gedung F lantai 1, atau ajukan tiket <b class="font-semibold text-ink">Reset akun SSO</b> setelah masuk.</p>
 
-            @if (config('filkomhub.sso_driver') === 'dummy')
-                <p class="mt-12 flex items-start gap-2 border-t border-line pt-4 text-sm text-ink-soft">
-                    <x-icon name="flask-conical" class="mt-0.5 h-4 w-4" />
-                    <span>Mode development: SSO di sini dummy. Setelah menekan tombol, pilih akun demo.</span>
-                </p>
+            @if ($isDummy)
+                <div class="mt-12 border-t border-line pt-4 text-sm text-ink-soft">
+                    <p class="flex items-start gap-2">
+                        <x-icon name="flask-conical" class="mt-0.5 h-4 w-4" />
+                        <span>Mode development: SSO di sini dummy. Setelah menekan tombol, pilih akun demo.</span>
+                    </p>
+                    <div class="mt-1 flex flex-wrap gap-x-5 pl-6">
+                        <form method="POST" action="{{ route('sso.simulate-down') }}">
+                            @csrf
+                            <button type="submit" class="min-h-10 font-semibold text-brand-700 hover:underline">{{ $ssoDown ? 'Pulihkan SSO' : 'Simulasikan SSO down' }}</button>
+                        </form>
+                    </div>
+                </div>
             @endif
         </div>
     </section>
