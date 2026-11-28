@@ -25,23 +25,23 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah commit I6.
+Status per 29 November 2026, setelah uji antarmuka (D) otomatis.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
 | Fondasi (Core, Portal, Advisor) | 30 tes, lulus | – | – |
-| Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Belum dijalankan |
-| I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | Belum dijalankan (UI-FAC-01 s.d. 27) |
-| I2 booking inti | 40 tes, lulus (3 tes ditambah di I3 untuk KD-01) | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
-| I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | Belum dijalankan (UI-FAC-44 s.d. 55) |
-| I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
-| I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
-| I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
-| I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
-| I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-83 s.d. 87) |
-| I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-88 s.d. 96, DB-FAC-06) |
-| I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-97 s.d. 105, DB-FAC-07) |
-| **Total** | **198 tes, 626 assertion, lulus** | | **0 dari 105 skenario, 0 dari 7 pemeriksaan database** |
+| Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Lulus (tercakup di UI-FAC-01 s.d. 27) |
+| I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | 27/27 lulus, 1 dengan catatan (UI-FAC-26 di luar jam operasional) |
+| I2 booking inti | 41 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
+| I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | 12/12 lulus, 3 dengan catatan; DB-FAC-01 lulus |
+| I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | 10/10 lulus (DEF-04 diperbaiki); DB-FAC-02 lulus |
+| I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 2/2 lulus; DB-FAC-03 lulus |
+| I5b verifikasi keamanan | 7 tes, lulus (1 untuk DEF-03) | A1–A3, B1–B3, C1–C2 lulus | 6/6 lulus; DB-FAC-04 lulus |
+| I5c laporan kerusakan | 12 tes, lulus (1 untuk DEF-03) | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-05 lulus |
+| I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | 5/5 lulus (DEF-03 diperbaiki) |
+| I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | 9/9 lulus, 2 dengan catatan (CSV/XLSX belum dibuka di Excel); DB-FAC-06 lulus |
+| I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-07 lulus |
+| **Total** | **201 tes, 631 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
 
 ## Inventaris tes otomatis
 
@@ -59,17 +59,18 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/RoomSearchTest.php` | 10 | Ya | Pencarian dan filter, saran saat kosong, detail ruang, sinkron jadwal kuliah, panel halaman masuk, exclusion constraint | FAC-AC-01.1–01.5, FAC-F-05, FAC-NF-07 |
 | `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
 | `tests/Modules/Facility/BookingServiceTest.php` | 19 | Ya | Status awal, bentrok (kuliah, booking, perawatan, nonaktif), pengajuan bersaing di ruang perlu persetujuan (KD-01), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
-| `tests/Modules/Facility/BookingFlowTest.php` | 13 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal, Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
+| `tests/Modules/Facility/BookingFlowTest.php` | 14 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal (termasuk kode ruang huruf kecil), Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
 | `tests/Modules/Facility/BookingApprovalServiceTest.php` | 11 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
 | `tests/Modules/Facility/RoomManagementServiceTest.php` | 10 | Ya | Daftar per unit, tambah (kode unik, lantai dari kode), ubah aturan tercatat nilai lama dan baru, aturan baru hanya untuk booking baru, unit lain dan bukan admin ditolak, nonaktifkan membatalkan booking mendatang, aktifkan | FAC-AC-05.1–05.4; KD-05, KD-06 |
 | `tests/Modules/Facility/RoomManagementTest.php` | 8 | Ya | Layar Kelola ruang: tabel per unit, tambah dan validasi, ubah aturan, nonaktifkan dengan booking terdampak, unit lain 403 dan tercatat, akses halaman di luar peran 403 dan tercatat | FAC-AC-05.1–05.3, 11.3; KD-07 |
 | `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-11 |
-| `tests/Modules/Facility/SecurityVerificationTest.php` | 6 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
-| `tests/Modules/Facility/DamageReportTest.php` | 11 | Ya | Laporan dengan foto tercatat Baru dan pelapor diberi tahu, deskripsi minimum, alur status dan notifikasi, status tidak mundur, tutup hanya untuk Selesai, hanya petugas pemeliharaan, urutan terbaru, formulir dari tautan ruang, validasi foto 5 MB, antrean sampai ditutup, akses | FAC-AC-08.1–08.4, FAC-F-20, 11.3 |
+| `tests/Modules/Facility/SecurityVerificationTest.php` | 7 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), kode ruang huruf kecil dinormalkan, booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
+| `tests/Modules/Facility/DamageReportTest.php` | 12 | Ya | Laporan dengan foto tercatat Baru dan pelapor diberi tahu, kode ruang huruf kecil tetap terpilih, deskripsi minimum, alur status dan notifikasi, status tidak mundur, tutup hanya untuk Selesai, hanya petugas pemeliharaan, urutan terbaru, formulir dari tautan ruang, validasi foto 5 MB, antrean sampai ditutup, akses | FAC-AC-08.1–08.4, FAC-F-20, 11.3 |
 | `tests/Modules/Facility/FacilityLinksTest.php` | 6 | Ya | Kontrak tautan dengan ruang terisi, ruang kosong atau tak dikenal, tamu ke login lalu kembali ke formulir, banner helpdesk, tanpa banner bila bukan dari helpdesk, asal diteruskan dari pencarian | FAC-F-20, FAC-AC-02.7 |
 | `tests/Modules/Facility/MinuteIntervalsTest.php` | 4 | Tidak | Gabungan, panjang tanpa hitung ganda, irisan, dan pengurangan rentang menit | KD-08 |
 | `tests/Modules/Facility/UtilizationReportTest.php` | 12 | Ya | Jam tersedia, kuliah, booking, terpakai, persentase (dihitung manual); irisan tidak dihitung dua kali; perawatan dan akhir pekan; booking menunggu/dibatalkan tidak dihitung; cakupan unit admin dan pimpinan; halaman tanpa identitas pemesan; unduh CSV dan XLSX valid; audit unduhan; periode tidak valid | FAC-AC-10.1–10.4; KD-08, KD-10 |
 | `tests/Modules/Facility/MaintenanceTest.php` | 13 | Ya | Jadwal tersimpan dan ruang tidak tersedia, bentrok menunggu konfirmasi, booking dibatalkan setelah konfirmasi dan pemesan diberi tahu, seri mingguan, batas 26 kejadian, tumpang tindih ditolak, validasi, unit lain ditolak, batalkan kejadian atau seri, akhiri sekarang, layar konfirmasi, akses | FAC-AC-09.1–09.4; KD-11 |
+| `tests/Modules/Facility/Browser/uji-antarmuka.mjs` | 112 | Ya | Uji antarmuka (D) lewat browser Playwright: UI-FAC-01 s.d. 105 dan DB-FAC-01 s.d. 07; menyimpan screenshot dan `hasil.json` ke `docs/fac/bukti-uji/`. Dijalankan terpisah (`node uji-antarmuka.mjs`), mengosongkan database development | `docs/fac/uji-antarmuka.md` |
 | `tests/Modules/Facility/ApprovalQueueTest.php` | 8 | Ya | Layar antrean: penanda, setujui, galat saat bentrok, tolak wajib beralasan, alasan tampil di Booking saya, 403, jalur pengajuan bersaing dari pencarian dan formulir | FAC-AC-04.1–04.3, 14.3, 11.3 |
 
 ## Log pengujian
@@ -298,9 +299,19 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **A1–A4, B1–B3, C1–C2 lulus semua.** Migrasi `series_id` terpasang, aset dibangun dari host, route `facility/perawatan` terdaftar; Maintenance 13/13, seluruh suite 198 lulus, Pint lulus; kolom `series_id` dan indeksnya ada di `facility.maintenance_schedules`; perawatan contoh F4.8 "Perbaikan AC" terbaca tanpa seri |
 | Catatan | Bagian D (UI-FAC-97 s.d. 105) dan DB-FAC-07 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md`. Dengan ini pengecekan A–C seluruh iterasi konstruksi (Langkah 0, I1–I6) lulus |
 
+### T-LOG-24 · 29 Nov 2026 · Uji antarmuka (D) otomatis seluruh iterasi (commit uji D)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code, otomatis lewat Playwright 1.65.1 (Chromium 1248, headless) atas permintaan ketua dev; bukan UAT pengguna |
+| Cakupan | 105 skenario UI (UI-FAC-01 s.d. 105) dan 7 pemeriksaan database (DB-FAC-01 s.d. 07) di `docs/fac/uji-antarmuka.md`, Langkah 0 sampai I6 |
+| Cara | Skrip `tests/Modules/Facility/Browser/uji-antarmuka.mjs` menjalankan skenario berurutan per akun demo di http://localhost:8080 setelah `migrate:fresh --seed`; screenshot JPG per skenario di `docs/fac/bukti-uji/`; pemeriksaan database lewat `psql`; CSV/XLSX diperiksa secara program. Tiga putaran: putaran 1 (52 lulus, 54 gagal, mayoritas bug skrip) dianalisis di `docs/fac/draf-perbaikan-uji-d.md`; putaran 2 (100 lulus, 8 dengan catatan, 4 gagal); putaran 3 setelah perbaikan skrip |
+| Hasil | **Putaran 3: 112/112 lulus (104 lulus, 8 lulus dengan catatan, 0 gagal).** Defect aplikasi: DEF-03 (kode ruang huruf kecil di tautan) dan DEF-04 (gulir mendatar Kelola ruang di 360 px) diperbaiki dan diverifikasi; DEF-05 (kunci penjadwal 24 jam) ditemukan, belum diperbaiki. Seluruh suite PHPUnit setelah perbaikan **201 lulus (631 assertion)**; Pint lulus |
+| Catatan | Log lengkap di `docs/fac/log-uji-d-putaran-2.md`. Hari uji Minggu, jadi beberapa jam disesuaikan (UI-FAC-36, 39, 49). Belum tertutup: UI-FAC-26 perlu putaran di hari kerja 07.00–09.59; UI-FAC-92/93 perlu dibuka di Excel; kontrol bawaan browser tampil berformat Inggris/AS di Chromium headless, perlu dilihat di browser berbahasa Indonesia saat UAT |
+
 ## Temuan selama pengujian
 
-Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 dan DEF-02, keduanya sudah diverifikasi).
+Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-04 sudah diverifikasi; DEF-05 berstatus Baru).
 
 | ID | Tanggal | Temuan | Dampak | Penanganan | Status |
 |---|---|---|---|---|---|
@@ -311,13 +322,14 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 | TMN-06 | 28 Nov 2026 | Ekstensi PHP GD tidak terpasang di image container, sehingga `UploadedFile::fake()->image()` gagal di tes | Tiga tes unggah foto gagal saat pertama dijalankan | Aplikasi tidak memakai GD (validasi foto memeriksa jenis berkas lewat fileinfo); tes memakai berkas PNG asli dari byte. Menambah GD ke Dockerfile tidak diperlukan | Selesai |
 | TMN-07 | 29 Nov 2026 | Saat pengecekan I5c, B1 sekali gagal: tabel `facility.rooms` hilang di tengah proses tes. Penyebab paling mungkin: dua perintah `php artisan test` berjalan bersamaan pada database `filkomhub_test`; `RefreshDatabase` proses kedua menghapus schema milik proses pertama | Satu tes gagal; tidak dapat diulang (3 kali dijalankan ulang, selalu lulus) | Jalankan perintah tes satu per satu. Bila perlu paralel di kemudian hari, pakai database tes terpisah per proses | Selesai |
 | TMN-08 | 29 Nov 2026 | B3 (Pint) gagal pada `DamageReportTest.php`: berkas diubah setelah Pint terakhir dijalankan, dan berisi byte NUL mentah di dalam string (dari skrip penyunting) | Pint gagal; git menganggap berkas sebagai biner | Byte NUL diganti escape `"\0"`, Pint dijalankan ulang; seluruh berkas teks diperiksa, tidak ada byte NUL lain. Ke depan Pint selalu dijalankan sebagai langkah terakhir sebelum commit | Selesai |
-| TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 | Selesai, menunggu uji D |
+| TMN-09 | 29 Nov 2026 | Putaran pertama uji D otomatis: 54 dari 112 gagal karena skrip uji, bukan aplikasi (selektor menu `<nav>` padahal label ada di `<aside>`, tombol kirim ikut menangkap tombol Keluar, skrip tidak menunggu respons Livewire), lalu merambat ke skenario berikutnya | Hasil putaran pertama tidak bisa dipakai sebagai bukti | Akar penyebab dianalisis di `docs/fac/draf-perbaikan-uji-d.md`; skrip diperbaiki dan diberi status Diblokir untuk efek berantai; putaran 3 lulus semua | Selesai |
+| TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 (lulus, T-LOG-24) | Selesai |
 
 ## Belum diuji
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 105 skenario dan 7 pemeriksaan database (DB-FAC-01 s.d. 07) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Sisa uji antarmuka | UI-FAC-26 di hari kerja 07.00–09.59; CSV/XLSX UI-FAC-92/93 dibuka di Excel; tampilan kontrol tanggal/jam/berkas di browser berbahasa Indonesia | Manual oleh ketua dev; uji otomatis lainnya sudah lulus (T-LOG-24) |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |

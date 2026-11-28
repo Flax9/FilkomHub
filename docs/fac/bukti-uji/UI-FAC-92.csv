@@ -1,0 +1,16 @@
+﻿"Laporan utilisasi ruang FILKOM"
+Periode;"2026-12-07 s.d. 2026-12-13"
+Unit;"Semua unit"
+
+"Kode ruang";"Nama ruang";Unit;Kapasitas;Status;"Jam tersedia";"Jam kuliah";"Jam booking";"Jam terpakai";"Jumlah booking";"Utilisasi (%)"
+G1.4;"Lab Pemrograman";Laboratorium;36;Aktif;70,0;7,5;0,0;7,5;0;10,7
+A2.5;"Ruang Seminar";"Sarana Prasarana";80;Aktif;98,0;2,5;0,0;2,5;0;2,6
+C1.2;"Ruang Kelas";"Sarana Prasarana";40;Nonaktif;98,0;2,5;0,0;2,5;0;2,6
+E3.2;"Ruang Sidang";"Sarana Prasarana";16;Aktif;70,0;2,0;0,0;2,0;0;2,9
+F1.1;"Aula Gedung F";"Sarana Prasarana";220;Aktif;105,0;0,0;0,0;0,0;0;0,0
+F2.3;"Ruang Kelas";"Sarana Prasarana";48;Aktif;98,0;12,5;0,0;12,5;0;12,8
+F3.7;"Ruang Kelas";"Sarana Prasarana";40;Aktif;98,0;0,0;0,0;0,0;0;0,0
+F4.8;"Ruang Diskusi";"Sarana Prasarana";10;Aktif;98,0;0,0;0,0;0,0;0;0,0
+Subtotal;;Laboratorium;;;70,0;7,5;0,0;7,5;0;10,7
+Subtotal;;"Sarana Prasarana";;;665,0;19,5;0,0;19,5;0;2,9
+Total;;;;;735,0;27,0;0,0;27,0;0;3,7
