@@ -19,9 +19,9 @@
                 <span class="inline-flex items-center gap-1"><x-icon name="user-check" class="h-4 w-4" />Dikelola unit {{ $room->unitLabel() }}</span>
             </span>
         </x-slot:subtitle>
-        @if ($canBook && $room->is_active && Route::has('facility.bookings.create'))
+        @if ($canBook && $room->is_active)
             <x-slot:actions>
-                <x-button wire:navigate :href="route('facility.bookings.create', ['room' => $room, 'date' => $date])">Booking ruang ini</x-button>
+                <x-button wire:navigate :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date])">Booking ruang ini</x-button>
             </x-slot:actions>
         @endif
     </x-page-header>
@@ -92,10 +92,10 @@
                             default => 'bg-idle-bg text-idle-fg ring-idle-line',
                         };
                         $from = TimeSlot::format($cell['start']);
-                        $bookable = $canBook && $a->isAvailable() && Route::has('facility.bookings.create');
+                        $bookable = $canBook && $a->isAvailable();
                     @endphp
                     @if ($bookable)
-                        <a href="{{ route('facility.bookings.create', ['room' => $room, 'date' => $date, 'start' => str_replace('.', ':', $from), 'end' => str_replace('.', ':', TimeSlot::format($cell['end']))]) }}"
+                        <a href="{{ route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date, 'start' => str_replace('.', ':', $from), 'end' => str_replace('.', ':', TimeSlot::format($cell['end']))]) }}"
                            wire:navigate class="rounded-ctl px-2 py-2 text-left text-xs ring-1 ring-inset {{ $cellClass }} hover:ring-ok-fg"
                            title="Tersedia, pilih untuk booking">
                             <span class="tabular block font-bold">{{ $from }}</span><span class="block truncate">Tersedia</span>

@@ -11,6 +11,11 @@
 
     <x-page-header title="Cari ruang"
                    subtitle="Pilih tanggal dan jam, lalu pilih ruang yang tersedia. Status dihitung langsung dari jadwal kuliah, perawatan, dan booking.">
+        @if ($canBook)
+            <x-slot:actions>
+                <x-button variant="secondary" :href="route('facility.bookings.index')" wire:navigate>Booking saya</x-button>
+            </x-slot:actions>
+        @endif
         @if ($slot)
             <x-slot:figure>
                 <p aria-live="polite"><b>{{ $availableCount }}</b><span>ruang kosong</span></p>
@@ -152,9 +157,9 @@
                                 <x-button variant="secondary" size="sm"
                                           :href="route('facility.rooms.show', ['room' => $room, 'date' => $date])"
                                           wire:navigate>Detail</x-button>
-                                @if ($canBook && $availability->isAvailable() && Route::has('facility.bookings.create'))
+                                @if ($canBook && $availability->isAvailable())
                                     <x-button size="sm" class="flex-1" wire:navigate
-                                              :href="route('facility.bookings.create', ['room' => $room, 'date' => $date, 'start' => $start, 'end' => $end])">Pilih ruang ini</x-button>
+                                              :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date, 'start' => $start, 'end' => $end])">Pilih ruang ini</x-button>
                                 @endif
                             </div>
                         </li>

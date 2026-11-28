@@ -11,7 +11,18 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 3. NFR FAC diukur.
 4. Modul bisa didemokan dari deployment.
 
-## Posisi saat ini
+## Kemajuan
+
+| Langkah | Status | Catatan |
+|---|---|---|
+| Langkah 0 (prasyarat Core) | Selesai | C4 (paket XLSX) dipindah ke I5; C5 lewat `storage:link` |
+| I1 katalog dan pencarian | Selesai | Termasuk panel "Hari ini di FILKOM" di halaman masuk |
+| I2 booking inti | Selesai | Uji konkurensi dua koneksi sungguhan dijadwalkan di Langkah 2 |
+| I3–I6 | Belum | |
+
+Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
+
+## Posisi saat ini (awal Phase 2)
 
 | Sudah ada (fondasi) | Belum ada |
 |---|---|

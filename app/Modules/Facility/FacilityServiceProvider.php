@@ -7,6 +7,9 @@ use App\Core\Contracts\RoomSnapshotProvider;
 use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
 use App\Modules\Facility\Console\SyncClassSchedules;
+use App\Modules\Facility\Livewire\BookingForm;
+use App\Modules\Facility\Livewire\BookingResult;
+use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomSearch;
 use App\Modules\Facility\Services\RoomSnapshotService;
@@ -44,6 +47,9 @@ class FacilityServiceProvider extends ServiceProvider
 
         Livewire::component('facility.room-search', RoomSearch::class);
         Livewire::component('facility.room-detail', RoomDetail::class);
+        Livewire::component('facility.booking-form', BookingForm::class);
+        Livewire::component('facility.booking-result', BookingResult::class);
+        Livewire::component('facility.my-bookings', MyBookings::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncClassSchedules::class]);
@@ -61,6 +67,15 @@ class FacilityServiceProvider extends ServiceProvider
             icon: 'door-open',
             roles: FacilityAccess::ALL,
             active: 'facility.rooms.*',
+        );
+
+        $this->app->make(NavigationRegistry::class)->add(
+            group: 'Fasilitas',
+            label: 'Booking saya',
+            route: 'facility.bookings.index',
+            icon: 'calendar-days',
+            roles: FacilityAccess::PEMESAN,
+            active: 'facility.bookings.*',
         );
     }
 }
