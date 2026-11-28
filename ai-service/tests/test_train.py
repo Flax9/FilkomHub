@@ -42,7 +42,9 @@ def test_artefak_dan_meta(trained):
         assert list(clf.named_steps) == ["scale", "lr"]
         assert "career-b-v1" in meta["riwayat_tidak_di_serve"]
     else:
-        assert meta["model_version"] == "risk-a-v1"
+        assert meta["model_version"] == "risk-a-v2"
+        assert "risk-a-v1" in meta["riwayat_tidak_di_serve"]
+        assert "semester_selesai" in meta["fitur"]
         assert meta["hiperparameter"]["max_depth"] in (3, 4, 5)
         assert clf.get_depth() <= meta["hiperparameter"]["max_depth"]
 

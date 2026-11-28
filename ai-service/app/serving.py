@@ -3,7 +3,7 @@
 Model yang di-serve (keputusan pemilik ADV setelah review T3-T4):
 - jalur  -> career-b-v2 (Logistic Regression). Rasionalisasi = faktor: kontribusi fitur k untuk
             kelas c = coef[c, k] * z_k (z = fitur terstandar oleh StandardScaler model).
-- risiko -> risk-a-v1 (Decision Tree). Rasionalisasi = jalur keputusan (fitur, ambang, nilai, arah).
+- risiko -> risk-a-v2 (Decision Tree, 12 fitur; risk-a-v1 riwayat). Rasionalisasi = jalur keputusan (fitur, ambang, nilai, arah).
 career-b-v1 (pohon) disimpan sebagai riwayat dan tidak di-serve.
 
 Saat start, setiap artefak diperiksa: sha256 berkas = meta.artefak_sha256 dan meta.spec_sha256 =
@@ -27,7 +27,7 @@ import numpy as np
 from .spec import class_codes, feature_names, load_spec, model_hash
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
-DEFAULT_VERSIONS = {"jalur": "career-b-v2", "risiko": "risk-a-v1"}
+DEFAULT_VERSIONS = {"jalur": "career-b-v2", "risiko": "risk-a-v2"}
 TOP_FACTORS = 3
 
 

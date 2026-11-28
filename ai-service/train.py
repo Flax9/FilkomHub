@@ -40,7 +40,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-from app import generator_a, generator_b
+from app import analysis, generator_a, generator_b
 from app.features import extract
 from app.generate import dataset
 from app.generator_common import load_config
@@ -51,7 +51,7 @@ ROOT = Path(__file__).resolve().parent
 SETTINGS = {
     "jalur": {"version": "career-b-v2", "final": "lr", "generator": generator_b, "config": "b", "label": "Model B: jalur karier",
               "dt_grid": {"max_depth": [3, 4, 5]}, "lr_grid": {"lr__C": [0.1, 1.0, 10.0]}},
-    "risiko": {"version": "risk-a-v1", "final": "dt", "generator": generator_a, "config": "a", "label": "Model A: risiko studi",
+    "risiko": {"version": "risk-a-v2", "final": "dt", "generator": generator_a, "config": "a", "label": "Model A: risiko studi",
                "dt_grid": {"max_depth": [3, 4, 5], "class_weight": [None, "balanced"]},
                "lr_grid": {"lr__C": [0.1, 1.0, 10.0], "lr__class_weight": [None, "balanced"]}},
 }
@@ -87,12 +87,15 @@ def make(model: str, which: str, spec: dict, names: list[str], classes: list[str
 
 def evaluate(model, spec, names, classes, X, y, seed, folds):
     outer = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
-    res = {w: {"f1": [], "acc": [], "oof": np.zeros_like(y), "params": []} for w in ESTIMATORS}
+    res = {w: {"f1": [], "acc": [], "oof": np.zeros_like(y), "params": [], "proba": np.zeros((len(y), len(classes)))} for w in ESTIMATORS}
     for train, test in outer.split(X, y):
         for w in ESTIMATORS:
             est = make(model, w, spec, names, classes, seed, folds).fit(X[train], y[train])
             pred = est.predict(X[test])
             res[w]["oof"][test] = pred
+            if w in ("dt", "lr"):  # probabilitas out-of-fold untuk kalibrasi
+                p = est.predict_proba(X[test])
+                res[w]["proba"][np.ix_(test, est.classes_)] = p
             res[w]["f1"].append(f1_score(y[test], pred, average="macro", labels=range(len(classes)), zero_division=0))
             res[w]["acc"].append(accuracy_score(y[test], pred))
             res[w]["params"].append(getattr(est, "best_params_", None))
@@ -117,6 +120,51 @@ def diagnostics_jalur(spec, names, X, y, seed, folds) -> dict[str, str]:
     rel = X.copy()
     rel[:, idx] = X[:, idx] - X[:, idx].mean(axis=1, keepdims=True)
     return {"dt_dalam": nested(X, {"max_depth": [6, 8, 10]}), "dt_relatif": nested(rel, {"max_depth": [3, 4, 5]})}
+
+
+DEMO = ROOT / "tests" / "fixtures" / "demo_students.json"
+# Harapan untuk akun demo (lihat laporan). Rani smt 9, kurang 19 SKS, smt ini hanya skripsi ->
+# tidak mungkin lulus <= semester 9, jadi menurut definisi label paling wajar "sedang".
+DEMO_EXPECT = {
+    "jalur": {"rani": (["data_ai"], "Nilai Data & AI tertinggi (3,94) + sertifikat dan prestasi Data & AI"),
+              "andi": (["sistem_informasi", "uiux"], "Tidak ada rumpun menonjol; tertinggi SI (2,76) lalu UI/UX (2,63)")},
+    "risiko": {"rani": (["sedang"], "Smt 9, kurang 19 SKS, smt ini hanya skripsi: lulus paling cepat smt 10 (label Sedang)"),
+               "andi": (["sedang", "tinggi"], "Smt 13, IP 3 smt terakhir 1,33, 140/144 SKS: lulus smt 13-14 atau tidak lulus")},
+}
+
+
+def sanity(model, spec, names, classes, final, out_dir: Path, ranges: dict) -> list[dict]:
+    """Prediksi model final untuk akun demo dan profil buatan dengan harapan tertulis."""
+    labels = {k["kode"]: k["label"] for k in spec["models"][model]["kelas"]}
+    cases = []
+    for st in json.loads(DEMO.read_text(encoding="utf-8"))["mahasiswa"]:
+        harapan, alasan = DEMO_EXPECT[model][st["id"]]
+        cases.append({"id": st["id"], "deskripsi": f"Akun demo ({alasan})", "harapan": harapan, "mahasiswa": st})
+    cases += analysis.sanity_profiles(spec)[model]
+
+    v1 = None
+    if model == "risiko" and (out_dir / "risk-a-v1.joblib").exists():
+        v1_meta = json.loads((out_dir / "risk-a-v1.meta.json").read_text(encoding="utf-8"))
+        v1 = (joblib.load(out_dir / "risk-a-v1.joblib"), v1_meta["fitur"])
+
+    rows = []
+    for c in cases:
+        feats = extract(spec, model, c["mahasiswa"])
+        x = np.array([[feats[k] for k in names]])
+        p = np.zeros(len(classes))
+        p[final.classes_] = final.predict_proba(x)[0]
+        k = int(np.argmax(p))
+        row = {"id": c["id"], "deskripsi": c["deskripsi"], "harapan": c["harapan"], "prediksi": classes[k],
+               "keyakinan": float(p[k]), "sesuai": classes[k] in c["harapan"],
+               "probabilitas": {cl: float(v) for cl, v in zip(classes, p)},
+               "di_luar_rentang": analysis.out_of_range(feats, ranges), "label_harapan": [labels[h] for h in c["harapan"]]}
+        if v1 is not None:
+            est, v1_names = v1
+            pv = np.zeros(len(classes))
+            pv[est.classes_] = est.predict_proba(np.array([[feats[n] for n in v1_names]]))[0]
+            row["v1"] = {"prediksi": classes[int(np.argmax(pv))], "keyakinan": float(pv.max())}
+        rows.append(row)
+    return rows
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -263,6 +311,8 @@ def report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) 
             L.append(f"| {labels[k]} | " + " | ".join(str(v) for v in res[w]["cm"][i]) + " |")
         L.append("")
 
+    L += analysis_sections(model, classes, labels, res, meta)
+
     L += ["## 4. Model final (dipakai serving)", "",
           f"- Versi: `{s['version']}` ({meta['algoritma']}); artefak `ai-service/models/{s['version']}.joblib` (sha256 `{meta['artefak_sha256']}`).",
           f"- `spec_sha256` `{meta['spec_sha256']}`; hiperparameter `{meta['hiperparameter']}`."]
@@ -295,6 +345,106 @@ def report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) 
           f"docker run --rm -v \"${{PWD}}/ai-service:/srv\" -v \"${{PWD}}/app/Modules/Advisor/docs:/reports\" filkomhub-ai:dev python train.py --model {model} --report /reports/{Path(meta['laporan']).name}",
           "```", "", f"Pustaka: {meta['pustaka']}.", ""]
     return "\n".join(L)
+
+
+def analysis_sections(model, classes, labels, res, meta) -> list[str]:
+    """Bagian laporan: v1 vs v2 (risiko), kalibrasi, uji perilaku, penjaga distribusi, uji kewajaran."""
+    served = meta["kalibrasi_di_serve"]
+    L: list[str] = []
+
+    if model == "risiko":
+        v1_path = ROOT / "models" / "risk-a-v1.meta.json"
+        L += ["## 3a. Perbandingan v1 dan v2 (DEF-ADV-012)", "",
+              "**DEF-ADV-012** (Medium, ditemukan pada uji kewajaran prediksi data demo oleh Claude): `risk-a-v1` "
+              "memprediksi Rani **rendah** 0,88, padahal label Rendah = lulus <= semester 9, sedangkan Rani sudah "
+              "semester 9, kurang 19 SKS, dan semester ini hanya skripsi. Akar masalah: label didefinisikan dalam "
+              "semester absolut, tetapi v1 tidak punya fitur posisi semester. Perbaikan: fitur `semester_selesai` "
+              "(semester berjalan - 1) ditambahkan ke spec (konteks waktu yang dibutuhkan definisi label, bukan pemicu "
+              "early warning); data, generator, dan parameter tidak diubah.", ""]
+        if v1_path.exists():
+            v1 = json.loads(v1_path.read_text(encoding="utf-8"))
+            L += ["| Versi | Fitur | Hiperparameter | Macro-F1 pohon | Akurasi pohon | " + " | ".join(f"F1 {labels[k]}" for k in classes) + " |",
+                  "|---|---|---|---|---|" + "---|" * len(classes)]
+            for name, mt in (("risk-a-v1", v1), (meta["model_version"], meta)):
+                e = mt["evaluasi"]["dt"]
+                L.append(f"| `{name}` | {len(mt['fitur'])} | `{mt['hiperparameter']}` | {e['macro_f1_rata']:.3f} ± {e['macro_f1_sd']:.3f} | "
+                         f"{e['akurasi_rata']:.3f} | " + " | ".join(f"{e['f1_per_kelas'][k]:.3f}" for k in classes) + " |")
+            L += ["", "Prediksi v1 untuk setiap profil uji kewajaran ada di kolom v1 bagian 3e.", ""]
+
+    L += ["## 3b. Kalibrasi (probabilitas out-of-fold)", "",
+          "Brier multikelas = rata-rata sum_c (p_c - y_c)^2 (0 = sempurna); pembanding = Brier bila selalu memprediksi "
+          "proporsi kelas data latih. ECE = rata-rata tertimbang |keyakinan - akurasi| per bin. Keyakinan = probabilitas kelas terprediksi.", "",
+          "| Kandidat | Brier | Brier prior | ECE |", "|---|---|---|---|"]
+    for w in ("dt", "lr"):
+        c = meta["kalibrasi"][w]
+        L.append(f"| {NAMES[w]}{' **(di-serve)**' if w == served else ''} | {c['brier']:.3f} | {c['brier_prior']:.3f} | {c['ece']:.3f} |")
+    c = meta["kalibrasi"][served]
+    L += ["", f"Tabel reliabilitas model yang di-serve ({NAMES[served]}):", "",
+          "| Bin keyakinan | n | Rata-rata keyakinan | Akurasi aktual | Selisih |", "|---|---|---|---|---|"]
+    for r in c["reliabilitas"]:
+        if r["n"]:
+            L.append(f"| {r['bin']} | {r['n']} | {r['keyakinan']:.3f} | {r['akurasi']:.3f} | {r['akurasi'] - r['keyakinan']:+.3f} |")
+        else:
+            L.append(f"| {r['bin']} | 0 | – | – | – |")
+    verdict = ("baik (ECE < 0,05)" if c["ece"] < 0.05 else "cukup (ECE 0,05-0,10)" if c["ece"] < 0.10 else "buruk (ECE >= 0,10); kalibrasi ulang perlu diusulkan")
+    L += ["", f"Kalibrasi model yang di-serve: **{verdict}**. Tidak ada kalibrasi ulang (Platt/isotonic) yang diterapkan.", ""]
+
+    L += ["## 3c. Uji perilaku (monotonik, ceteris paribus)", "",
+          "200 profil dasar diambil acak dari data latih; satu fitur diubah, fitur lain tetap (perubahan sengaja tidak "
+          "konsisten dengan fitur turunan lain, untuk menguji fungsi model). Pelanggaran = probabilitas kelas sasaran turun.", "",
+          "| Perubahan | Kelas sasaran | Pelanggaran | Penurunan maks | Kenaikan rata-rata |", "|---|---|---|---|---|"]
+    for b in meta["uji_perilaku"]:
+        L.append(f"| `{b['uji']}` | {labels[b['kelas']]} | {b['pelanggaran']}/{b['n']} ({b['persen']:.1f} %) | {b['penurunan_maks']:.3f} | {b['kenaikan_rata']:+.3f} |")
+    bad = [b for b in meta["uji_perilaku"] if b["pelanggaran"]]
+    if not bad:
+        L += ["", "Tidak ada pelanggaran.", ""]
+    else:
+        L += ["", "Contoh pelanggaran terbesar per uji:", ""]
+        for b in bad:
+            ex = b["contoh"]
+            L.append(f"- `{b['uji']}`: P({labels[b['kelas']]}) {ex['sebelum']:.3f} -> {ex['sesudah']:.3f}; profil: "
+                     + ", ".join(f"{k}={v:.3g}" for k, v in ex["fitur"].items()))
+        L.append("")
+    if model == "risiko":
+        L += ["Untuk pohon, probabilitas adalah proporsi kelas di daun, sehingga perubahan satu fitur dapat memindahkan "
+              "profil ke daun lain dengan proporsi Tinggi sedikit lebih kecil. Tes otomatis (`tests/test_behavior.py`) "
+              "menganggap pelanggaran **berarti** bila P(Tinggi) turun lebih dari 0,05, dan mengizinkan paling banyak "
+              "5 % profil per uji; pelanggaran kecil di bawah itu tetap dilaporkan di tabel ini.", ""]
+    else:
+        L += ["Untuk LR multinomial, P(c) pasti tidak turun terhadap kenaikan fitur k bila koefisien kelas c untuk "
+              "fitur k adalah yang terbesar di antara kelas. Syarat ini per uji:", "",
+              "| Fitur | Koefisien kelas sasaran | Koefisien terbesar (kelas) | Syarat terpenuhi |", "|---|---|---|---|"]
+        for b in meta["uji_perilaku"]:
+            k = b["koefisien"]
+            L.append(f"| `{b['uji'].split(' ')[0]}` | {k['koef_sasaran']:+.3f} | {k['koef_maks']:+.3f} ({labels[k['kelas_koef_maks']]}) | "
+                     f"{'ya' if k['syarat_terpenuhi'] else '**tidak**'} |")
+        L += ["", "Pelanggaran hanya terjadi pada uji yang syaratnya tidak terpenuhi: model tidak mempelajari fitur itu "
+              "sebagai sinyal khas kelas sasarannya. Temuan ini dilaporkan, **tidak** diperbaiki dengan memaksa "
+              "koefisien. Tes otomatis menganggap pelanggaran **berarti** bila probabilitas turun lebih dari 0,01.", ""]
+
+    L += ["## 3d. Penjaga di luar distribusi", "",
+          "Rentang data latih per fitur (persentil 1 dan 99) disimpan di `.meta.json` (`rentang_latih`). Respons serving "
+          "menambahkan `peringatan` berisi fitur di luar rentang itu.", "",
+          f"Proporsi profil data latih yang akan mendapat >= 1 peringatan: **{meta['peringatan_latih_persen']:.1f} %** "
+          "(acuan frekuensi peringatan; fitur hitungan dengan massa di 0 tidak pernah memicu batas bawah).", "",
+          "| Fitur | P1 | P99 |", "|---|---|---|"]
+    for k, r in meta["rentang_latih"].items():
+        L.append(f"| `{k}` | {r['p1']:.3f} | {r['p99']:.3f} |")
+    L.append("")
+
+    L += ["## 3e. Uji kewajaran", "", "Harapan ditulis sebelum melihat hasil; model tidak diubah demi tabel ini.", "",
+          "| Profil | Deskripsi | Harapan | Prediksi (keyakinan) | Sesuai | Di luar rentang |"
+          + (" v1 |" if model == "risiko" else ""),
+          "|---|---|---|---|---|---|" + ("---|" if model == "risiko" else "")]
+    for r in meta["uji_kewajaran"]:
+        line = (f"| `{r['id']}` | {r['deskripsi']} | {' / '.join(r['label_harapan'])} | {labels[r['prediksi']]} ({r['keyakinan']:.2f}) | "
+                f"{'ya' if r['sesuai'] else '**tidak**'} | {', '.join(f'`{x}`' for x in r['di_luar_rentang']) or '–'} |")
+        if model == "risiko":
+            line += f" {labels[r['v1']['prediksi']]} ({r['v1']['keyakinan']:.2f}) |" if "v1" in r else " – |"
+        L.append(line)
+    n_ok = sum(r["sesuai"] for r in meta["uji_kewajaran"])
+    L += ["", f"Sesuai harapan: {n_ok} dari {len(meta['uji_kewajaran'])} profil.", ""]
+    return L
 
 
 def run(model: str, report: str | None, out_dir: str | None = None, n: int | None = None, seed: int | None = None, folds: int = 5) -> dict:
@@ -339,6 +489,18 @@ def run(model: str, report: str | None, out_dir: str | None = None, n: int | Non
     if model == "jalur":
         meta["diagnostik"] = diagnostics_jalur(spec, names, X, y, seed_used, folds)
         meta["riwayat_tidak_di_serve"] = {"career-b-v1": "Decision Tree max_depth 5; kalah dari baseline aturan di 5/5 fold (review T3-T4)."}
+    else:
+        meta["riwayat_tidak_di_serve"] = {"risk-a-v1": "Decision Tree 11 fitur tanpa semester_selesai; DEF-ADV-012 (Rani semester 9 diprediksi rendah)."}
+
+    # Kalibrasi (probabilitas out-of-fold kandidat yang di-serve dan pembandingnya).
+    meta["kalibrasi"] = {w: analysis.calibration(y, res[w]["proba"], len(classes)) for w in ("dt", "lr")}
+    meta["kalibrasi_di_serve"] = final_kind
+    # Penjaga di luar distribusi: persentil 1 dan 99 data latih per fitur.
+    meta["rentang_latih"] = analysis.training_ranges(X, names)
+    meta["peringatan_latih_persen"] = analysis.flagged_share(X, names, meta["rentang_latih"]) * 100
+    # Uji perilaku dan uji kewajaran model final.
+    meta["uji_perilaku"] = analysis.behavior_checks(model, final, spec, X, names, classes)
+    meta["uji_kewajaran"] = sanity(model, spec, names, classes, final, out, meta["rentang_latih"])
     (out / f"{version}.meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if report:
         Path(report).write_text(report_md(model, spec, cfg, names, classes, X, y, latent, res, final, meta) + "\n", encoding="utf-8")

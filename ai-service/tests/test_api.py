@@ -29,7 +29,7 @@ def test_health_melaporkan_kedua_model(client):
     assert body["status"] == "ok"
     assert body["models"]["jalur"]["model_version"] == "career-b-v2"
     assert body["models"]["jalur"]["algoritma"].startswith("LogisticRegression")
-    assert body["models"]["risiko"]["model_version"] == "risk-a-v1"
+    assert body["models"]["risiko"]["model_version"] == "risk-a-v2"
     for m in ("jalur", "risiko"):
         assert body["models"][m]["spec_sha256"] == model_hash(SPEC, m)
 
@@ -71,7 +71,7 @@ def test_predict_risiko_batch_dan_jalur_keputusan(client):
     r = client.post("/predict/risiko", json={"spec_sha256": model_hash(SPEC, "risiko"), "items": items})
     assert r.status_code == 200
     b = r.json()
-    assert b["model_version"] == "risk-a-v1"
+    assert b["model_version"] == "risk-a-v2"
     assert [h["id"] for h in b["hasil"]] == ["a", "b"]
     m = load_model("risiko")
     names = feature_names(SPEC, "risiko")

@@ -20,7 +20,7 @@ def by_id(sid: str) -> dict:
 
 def test_spec_struktur_dan_jumlah_fitur():
     assert len(feature_names(SPEC, "jalur")) == 14
-    assert len(feature_names(SPEC, "risiko")) == 11
+    assert len(feature_names(SPEC, "risiko")) == 12
     assert [k["kode"] for k in SPEC["models"]["jalur"]["kelas"]] == [
         "software_engineering", "data_ai", "jaringan_keamanan", "sistem_informasi", "uiux"]
     assert [k["kode"] for k in SPEC["models"]["risiko"]["kelas"]] == ["rendah", "sedang", "tinggi"]
@@ -32,8 +32,16 @@ def test_spec_struktur_dan_jumlah_fitur():
 
 def test_fitur_risiko_tidak_menyalin_pemicu_early_warning():
     # Pemicu early warning: IP semester terakhir, defisit SKS absolut, sisa masa studi.
+    # semester_selesai (DEF-ADV-012) diizinkan: konteks waktu yang dibutuhkan definisi label
+    # (hasil studi dalam semester absolut), bukan ambang sisa masa studi.
     names = set(feature_names(SPEC, "risiko"))
     assert not names & {"ip_semester_terakhir", "sks_tertinggal", "sisa_semester", "semester_berjalan"}
+    assert "semester_selesai" in names
+
+
+def test_perubahan_spec_risiko_tidak_mengubah_hash_jalur():
+    meta = json.loads((Path(__file__).parent.parent / "models" / "career-b-v2.meta.json").read_text(encoding="utf-8"))
+    assert model_hash(SPEC, "jalur") == meta["spec_sha256"]
 
 
 def test_hash_spec_per_model_sama_dengan_fixture():

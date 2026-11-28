@@ -156,6 +156,8 @@ def risk_features(spec: dict, student: Student) -> dict[str, float]:
         "n_mk_wajib_tertunda": pending,
         "rasio_skm": skm / int(shared["kurikulum"]["min_skm"]),
         "ipk_kumulatif": gpa(spec, history),
+        # Konteks waktu untuk label hasil studi (semester absolut); DEF-ADV-012.
+        "semester_selesai": max(0, current - 1),
     }
 
     return {name: out[name] for name in feature_names(spec, "risiko")}

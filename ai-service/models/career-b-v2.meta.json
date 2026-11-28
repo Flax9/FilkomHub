@@ -201,5 +201,452 @@
   },
   "riwayat_tidak_di_serve": {
     "career-b-v1": "Decision Tree max_depth 5; kalah dari baseline aturan di 5/5 fold (review T3-T4)."
-  }
+  },
+  "kalibrasi": {
+    "dt": {
+      "brier": 0.6740695124306224,
+      "brier_prior": 0.7738189999999999,
+      "ece": 0.08019574910113227,
+      "reliabilitas": [
+        {
+          "bin": "0.0-0.2",
+          "n": 0,
+          "keyakinan": null,
+          "akurasi": null
+        },
+        {
+          "bin": "0.2-0.4",
+          "n": 529,
+          "keyakinan": 0.32051116226912074,
+          "akurasi": 0.29867674858223064
+        },
+        {
+          "bin": "0.4-0.6",
+          "n": 606,
+          "keyakinan": 0.5431905511203614,
+          "akurasi": 0.49174917491749176
+        },
+        {
+          "bin": "0.6-0.8",
+          "n": 621,
+          "keyakinan": 0.6904275156592757,
+          "akurasi": 0.5990338164251208
+        },
+        {
+          "bin": "0.8-1.0",
+          "n": 244,
+          "keyakinan": 0.8766890662235673,
+          "akurasi": 0.6270491803278688
+        }
+      ]
+    },
+    "lr": {
+      "brier": 0.5383240111382028,
+      "brier_prior": 0.7738189999999999,
+      "ece": 0.025277423836534023,
+      "reliabilitas": [
+        {
+          "bin": "0.0-0.2",
+          "n": 0,
+          "keyakinan": null,
+          "akurasi": null
+        },
+        {
+          "bin": "0.2-0.4",
+          "n": 237,
+          "keyakinan": 0.3530976315230065,
+          "akurasi": 0.3924050632911392
+        },
+        {
+          "bin": "0.4-0.6",
+          "n": 873,
+          "keyakinan": 0.49986769707337286,
+          "akurasi": 0.5349369988545246
+        },
+        {
+          "bin": "0.6-0.8",
+          "n": 630,
+          "keyakinan": 0.6954512202025871,
+          "akurasi": 0.7015873015873015
+        },
+        {
+          "bin": "0.8-1.0",
+          "n": 260,
+          "keyakinan": 0.8682990562180962,
+          "akurasi": 0.8423076923076923
+        }
+      ]
+    }
+  },
+  "kalibrasi_di_serve": "lr",
+  "rentang_latih": {
+    "nilai_rumpun_pemrograman": {
+      "p1": 1.5534357142857143,
+      "p99": 4.0
+    },
+    "nilai_rumpun_data_ai": {
+      "p1": 1.3998888888888887,
+      "p99": 4.0
+    },
+    "nilai_rumpun_jaringan_keamanan": {
+      "p1": 1.2810690789473684,
+      "p99": 4.0
+    },
+    "nilai_rumpun_sistem_informasi": {
+      "p1": 1.4210526315789473,
+      "p99": 4.0
+    },
+    "nilai_rumpun_uiux": {
+      "p1": 1.0,
+      "p99": 4.0
+    },
+    "n_sertifikat_pemrograman": {
+      "p1": 0.0,
+      "p99": 4.0
+    },
+    "n_sertifikat_data_ai": {
+      "p1": 0.0,
+      "p99": 4.0
+    },
+    "n_sertifikat_jaringan_keamanan": {
+      "p1": 0.0,
+      "p99": 4.0
+    },
+    "n_sertifikat_sistem_informasi": {
+      "p1": 0.0,
+      "p99": 4.0
+    },
+    "n_sertifikat_uiux": {
+      "p1": 0.0,
+      "p99": 4.0
+    },
+    "skor_prestasi": {
+      "p1": 0.0,
+      "p99": 5.0
+    },
+    "n_workshop_seminar": {
+      "p1": 0.0,
+      "p99": 4.0
+    },
+    "skm_total": {
+      "p1": 0.0,
+      "p99": 210.0
+    },
+    "ipk_kumulatif": {
+      "p1": 1.9098,
+      "p99": 3.78
+    }
+  },
+  "peringatan_latih_persen": 9.1,
+  "uji_perilaku": [
+    {
+      "uji": "nilai_rumpun_pemrograman + 0,5",
+      "kelas": "software_engineering",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.15040597150024715,
+      "koefisien": {
+        "koef_sasaran": 1.050832765411268,
+        "koef_maks": 1.050832765411268,
+        "kelas_koef_maks": "software_engineering",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "n_sertifikat_pemrograman + 1",
+      "kelas": "software_engineering",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.03660131731264776,
+      "koefisien": {
+        "koef_sasaran": 0.1872172302806257,
+        "koef_maks": 0.1872172302806257,
+        "kelas_koef_maks": "software_engineering",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "nilai_rumpun_data_ai + 0,5",
+      "kelas": "data_ai",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.14012407979608793,
+      "koefisien": {
+        "koef_sasaran": 1.3477115339560264,
+        "koef_maks": 1.3477115339560264,
+        "kelas_koef_maks": "data_ai",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "n_sertifikat_data_ai + 1",
+      "kelas": "data_ai",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.04274368426704377,
+      "koefisien": {
+        "koef_sasaran": 0.2659277523285401,
+        "koef_maks": 0.2659277523285401,
+        "kelas_koef_maks": "data_ai",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "nilai_rumpun_jaringan_keamanan + 0,5",
+      "kelas": "jaringan_keamanan",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.0971850547803992,
+      "koefisien": {
+        "koef_sasaran": 1.1472865309399594,
+        "koef_maks": 1.1472865309399594,
+        "kelas_koef_maks": "jaringan_keamanan",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "n_sertifikat_jaringan_keamanan + 1",
+      "kelas": "jaringan_keamanan",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.03929730546352766,
+      "koefisien": {
+        "koef_sasaran": 0.30025040105503586,
+        "koef_maks": 0.30025040105503586,
+        "kelas_koef_maks": "jaringan_keamanan",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "nilai_rumpun_sistem_informasi + 0,5",
+      "kelas": "sistem_informasi",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.1104957182566996,
+      "koefisien": {
+        "koef_sasaran": 1.197683151582808,
+        "koef_maks": 1.197683151582808,
+        "kelas_koef_maks": "sistem_informasi",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "n_sertifikat_sistem_informasi + 1",
+      "kelas": "sistem_informasi",
+      "n": 200,
+      "pelanggaran": 75,
+      "persen": 37.5,
+      "penurunan_maks": 0.005966786975645733,
+      "kenaikan_rata": 0.0013206832664949242,
+      "koefisien": {
+        "koef_sasaran": 0.025856835778768024,
+        "koef_maks": 0.06140539312456142,
+        "kelas_koef_maks": "software_engineering",
+        "syarat_terpenuhi": false
+      },
+      "contoh": {
+        "sebelum": 0.4480160775466239,
+        "sesudah": 0.4420492905709782,
+        "fitur": {
+          "nilai_rumpun_pemrograman": 3.6333333333333333,
+          "nilai_rumpun_data_ai": 3.0,
+          "nilai_rumpun_jaringan_keamanan": 2.25,
+          "nilai_rumpun_sistem_informasi": 4.0,
+          "nilai_rumpun_uiux": 2.5,
+          "n_sertifikat_pemrograman": 1.0,
+          "n_sertifikat_data_ai": 0.0,
+          "n_sertifikat_jaringan_keamanan": 0.0,
+          "n_sertifikat_sistem_informasi": 1.0,
+          "n_sertifikat_uiux": 0.0,
+          "skor_prestasi": 0.0,
+          "n_workshop_seminar": 0.0,
+          "skm_total": 40.0,
+          "ipk_kumulatif": 3.29
+        }
+      }
+    },
+    {
+      "uji": "nilai_rumpun_uiux + 0,5",
+      "kelas": "uiux",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.059574575262973904,
+      "koefisien": {
+        "koef_sasaran": 1.1321655850261374,
+        "koef_maks": 1.1321655850261374,
+        "kelas_koef_maks": "uiux",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    },
+    {
+      "uji": "n_sertifikat_uiux + 1",
+      "kelas": "uiux",
+      "n": 200,
+      "pelanggaran": 0,
+      "persen": 0.0,
+      "penurunan_maks": 0.0,
+      "kenaikan_rata": 0.03808079509450235,
+      "koefisien": {
+        "koef_sasaran": 0.3778653575201129,
+        "koef_maks": 0.3778653575201129,
+        "kelas_koef_maks": "uiux",
+        "syarat_terpenuhi": true
+      },
+      "contoh": null
+    }
+  ],
+  "uji_kewajaran": [
+    {
+      "id": "rani",
+      "deskripsi": "Akun demo (Nilai Data & AI tertinggi (3,94) + sertifikat dan prestasi Data & AI)",
+      "harapan": [
+        "data_ai"
+      ],
+      "prediksi": "data_ai",
+      "keyakinan": 0.5490887274378595,
+      "sesuai": true,
+      "probabilitas": {
+        "software_engineering": 0.19436837054447512,
+        "data_ai": 0.5490887274378595,
+        "jaringan_keamanan": 0.0032916095504820857,
+        "sistem_informasi": 0.1955371182641664,
+        "uiux": 0.05771417420301697
+      },
+      "di_luar_rentang": [],
+      "label_harapan": [
+        "Data/AI"
+      ]
+    },
+    {
+      "id": "andi",
+      "deskripsi": "Akun demo (Tidak ada rumpun menonjol; tertinggi SI (2,76) lalu UI/UX (2,63))",
+      "harapan": [
+        "sistem_informasi",
+        "uiux"
+      ],
+      "prediksi": "sistem_informasi",
+      "keyakinan": 0.4150816803921907,
+      "sesuai": true,
+      "probabilitas": {
+        "software_engineering": 0.19000117141687933,
+        "data_ai": 0.025658429922823342,
+        "jaringan_keamanan": 0.0590036228856078,
+        "sistem_informasi": 0.4150816803921907,
+        "uiux": 0.3102550953824988
+      },
+      "di_luar_rentang": [],
+      "label_harapan": [
+        "Sistem Informasi",
+        "UI/UX"
+      ]
+    },
+    {
+      "id": "jaringan_kuat",
+      "deskripsi": "Smt 7; rumpun jaringan A, lainnya B; MK pilihan jaringan; 3 sertifikat jaringan",
+      "harapan": [
+        "jaringan_keamanan"
+      ],
+      "prediksi": "jaringan_keamanan",
+      "keyakinan": 0.8892116892832526,
+      "sesuai": true,
+      "probabilitas": {
+        "software_engineering": 0.04570120300660792,
+        "data_ai": 0.03958785581931387,
+        "jaringan_keamanan": 0.8892116892832526,
+        "sistem_informasi": 0.015294971619203335,
+        "uiux": 0.010204280271622483
+      },
+      "di_luar_rentang": [],
+      "label_harapan": [
+        "Jaringan & Keamanan"
+      ]
+    },
+    {
+      "id": "uiux_kuat",
+      "deskripsi": "Smt 7; rumpun UI/UX A, lainnya B; MK pilihan UI/UX; 2 sertifikat UI/UX; prestasi nasional",
+      "harapan": [
+        "uiux"
+      ],
+      "prediksi": "uiux",
+      "keyakinan": 0.6698608547261031,
+      "sesuai": true,
+      "probabilitas": {
+        "software_engineering": 0.1600913523398036,
+        "data_ai": 0.034097501021702566,
+        "jaringan_keamanan": 0.043291389142891296,
+        "sistem_informasi": 0.09265890276949944,
+        "uiux": 0.6698608547261031
+      },
+      "di_luar_rentang": [],
+      "label_harapan": [
+        "UI/UX"
+      ]
+    },
+    {
+      "id": "si_kuat",
+      "deskripsi": "Smt 6; rumpun SI A, lainnya B; MK pilihan SI; 1 sertifikat SI",
+      "harapan": [
+        "sistem_informasi"
+      ],
+      "prediksi": "sistem_informasi",
+      "keyakinan": 0.6917334609310024,
+      "sesuai": true,
+      "probabilitas": {
+        "software_engineering": 0.1307789626692078,
+        "data_ai": 0.07573273260030425,
+        "jaringan_keamanan": 0.04621802327920527,
+        "sistem_informasi": 0.6917334609310024,
+        "uiux": 0.05553682052028015
+      },
+      "di_luar_rentang": [],
+      "label_harapan": [
+        "Sistem Informasi"
+      ]
+    },
+    {
+      "id": "pemrograman_kuat",
+      "deskripsi": "Smt 6; rumpun pemrograman A, lainnya B+; MK pilihan pemrograman; 2 sertifikat pemrograman",
+      "harapan": [
+        "software_engineering"
+      ],
+      "prediksi": "software_engineering",
+      "keyakinan": 0.6605816232252623,
+      "sesuai": true,
+      "probabilitas": {
+        "software_engineering": 0.6605816232252623,
+        "data_ai": 0.1313251138033923,
+        "jaringan_keamanan": 0.10093974653268326,
+        "sistem_informasi": 0.06024871276670674,
+        "uiux": 0.04690480367195561
+      },
+      "di_luar_rentang": [],
+      "label_harapan": [
+        "Software Engineering"
+      ]
+    }
+  ]
 }

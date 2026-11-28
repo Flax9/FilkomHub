@@ -7,9 +7,10 @@ use App\Modules\Advisor\Services\Domain\AcademicCalculator;
 use App\Modules\Advisor\Services\Domain\GradeScale;
 
 /**
- * Fitur Model A, risiko studi (11 fitur), identik dengan ai-service/app/features.py
+ * Fitur Model A, risiko studi (12 fitur), identik dengan ai-service/app/features.py
  * risk_features(). Sengaja tidak memakai besaran pemicu early warning (IP semester terakhir,
- * defisit SKS absolut, sisa masa studi); lihat feature_spec.json untuk definisi tiap fitur.
+ * defisit SKS absolut, sisa masa studi). semester_selesai adalah konteks waktu yang dibutuhkan
+ * definisi label (DEF-ADV-012). Lihat feature_spec.json untuk definisi tiap fitur.
  */
 final class RiskFeatureExtractor
 {
@@ -74,6 +75,8 @@ final class RiskFeatureExtractor
             'n_mk_wajib_tertunda' => $pending,
             'rasio_skm' => $skm / (int) $shared['kurikulum']['min_skm'],
             'ipk_kumulatif' => AcademicCalculator::gpa($records),
+            // Konteks waktu untuk label hasil studi (semester absolut); DEF-ADV-012.
+            'semester_selesai' => max(0, $current - 1),
         ];
 
         $ordered = [];

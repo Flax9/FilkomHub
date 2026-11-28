@@ -657,7 +657,7 @@
             ]
         },
         "risiko": {
-            "versi_fitur": 1,
+            "versi_fitur": 2,
             "kelas": [
                 {
                     "kode": "rendah",
@@ -749,6 +749,13 @@
                     "min": 0.0,
                     "max": 4.0,
                     "definisi": "Sama dengan ipk_kumulatif Model B."
+                },
+                {
+                    "nama": "semester_selesai",
+                    "label": "Semester yang sudah ditempuh",
+                    "min": 0,
+                    "max": 14,
+                    "definisi": "Semester berjalan - 1 (min 0). Konteks waktu yang dibutuhkan definisi label (hasil studi dalam semester absolut), bukan pemicu early warning (DEF-ADV-012)."
                 }
             ]
         }

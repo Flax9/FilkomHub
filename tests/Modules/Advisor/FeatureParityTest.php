@@ -160,7 +160,7 @@ class FeatureParityTest extends TestCase
         $this->assertSame(PortfolioDocument::STATUS_TERVERIFIKASI, $shared['status_dokumen_dihitung']);
         $this->assertSame(['rendah', 'sedang', 'tinggi'], $this->spec()->classCodes('risiko'));
         $this->assertCount(14, $this->spec()->featureNames('jalur'));
-        $this->assertCount(11, $this->spec()->featureNames('risiko'));
+        $this->assertCount(12, $this->spec()->featureNames('risiko'));
     }
 
     public function test_model_tidak_dikenal_ditolak(): void
