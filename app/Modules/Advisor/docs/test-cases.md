@@ -6,12 +6,13 @@ Proyek FilkomHub · Phase 2 (System Integration & Testing) · pemilik modul: ADV
 
 | Item | Nilai |
 |---|---|
-| Tanggal eksekusi | 28 November 2026 |
+| Tanggal eksekusi | 28 November 2026; diperbarui 29 November 2026 |
 | Lingkungan | Docker Compose lokal (PHP 8 + Laravel 12, PostgreSQL, Redis), basis data uji `RefreshDatabase` |
 | Perintah | `docker compose exec app php artisan test` (seluruh proyek) dan `--testsuite=Advisor` |
-| Hasil otomatis | Seluruh proyek **108 passed** (379 asersi). Suite Advisor **78 passed** (304 asersi), 0 gagal |
+| Hasil otomatis (29-11-2026) | Seluruh proyek **111 passed** (411 asersi). Suite Advisor **81 passed** (336 asersi), 0 gagal |
 | Uji sistem manual | Login SSO dummy ke aplikasi berjalan (`http://localhost:8080`) dengan `curl`, lihat TC-ADV-SYS-xx |
-| Belum dijalankan | Uji UAT dan visual di peramban (TC-ADV-UAT-xx) |
+| Uji browser otomatis C-1 | Playwright (Chromium) oleh Claude, 29-11-2026: 10 Pass, 1 Fail (DEF-ADV-011), lihat bagian 9 |
+| Belum dijalankan | Retest DEF-ADV-011 (TC-ADV-UAT-08), pembaca layar (TC-ADV-UAT-03), UAT pengguna nyata (bagian 10) |
 
 Aturan status: **Pass/Fail hanya dari tes yang benar-benar dijalankan** pada tanggal di atas.
 Kasus yang belum dijalankan berstatus **Not Run**. Kolom *Evidence* menyebut nama tes otomatis
@@ -110,7 +111,9 @@ per metode; pemetaan per AC perlu dicocokkan dengan dokumen AC Phase 1.
 | TC-ADV-REG-05 | Regulasi · ADV-F-13 | Integration | Masukan tidak valid ditolak | P1 + Staf Akademik | IP minimal 5, batas SKS 0 | Simpan | Error pada kedua field | Sesuai expected | Pass | – | `RegulationPageTest::test_masukan_tidak_valid_ditolak` |
 | TC-ADV-REG-06 | Regulasi · ADV-AC-07.1, 07.2 | Unit | Aturan lama berlaku sebelum tanggal aturan baru | 18 SKS mulai 2020-08-01, 20 SKS mulai 2027-02-01 | Tanggal 2026-11-28 dan 2027-02-01 | `RegulationService::value` | 18, lalu 20 | Sesuai expected | Pass | – | `RegulationServiceTest::test_aturan_lama_berlaku_sebelum_tanggal_aturan_baru` |
 | TC-ADV-REG-07 | Regulasi · ADV-AC-07.2 | Unit | Aturan yang sudah berakhir tidak dipakai | Versi 2020-01-01 s.d. 2021-12-31 | Tanggal 2026-01-01, nilai bawaan | `value()` | Mengembalikan nilai bawaan | Sesuai expected | Pass | – | `RegulationServiceTest::test_aturan_yang_sudah_berakhir_tidak_dipakai` |
-| TC-ADV-REG-08 | Regulasi · tampilan (retest DEF-ADV-001, 002) | System | Input berborder dan riwayat terbaca | P5 | Login Hendra (6) | GET `/advisor/regulasi`, hitung `<input>` dan cari teks | 13/13 input memiliki `border border-line`; riwayat "IP ≥ 3,00: 24 SKS"; tidak ada JSON di teks yang tampil | Sesuai expected (satu `min_ip` hanya di atribut `wire:snapshot`, bukan teks tampil) | Pass | DEF-ADV-001, DEF-ADV-002 | Uji manual `curl` 28-11-2026 (tanpa tes otomatis, lihat defect log) |
+| TC-ADV-REG-08 | Regulasi · tampilan (retest DEF-ADV-001, 002) | System | Input berborder dan riwayat terbaca | P5 | Login Hendra (6) | GET `/advisor/regulasi`, hitung `<input>` dan cari teks | 13/13 input memiliki `border border-line`; riwayat "IP ≥ 3,00: 24 SKS"; tidak ada JSON di teks yang tampil | Sesuai expected (satu `min_ip` hanya di atribut `wire:snapshot`, bukan teks tampil) | Pass | DEF-ADV-001, DEF-ADV-002 | Uji manual `curl` 28-11-2026; tes regresi otomatis di TC-ADV-REG-09 dan TC-ADV-REG-10 |
+| TC-ADV-REG-09 | Regulasi · regresi DEF-ADV-001 | System | Semua kolom isian berborder | P1 + Staf Akademik; Dosen PA + Rani dengan rencana Diajukan | GET `/advisor/regulasi`; GET `/advisor/bimbingan/{Rani}` | Periksa setiap `input`/`select`/`textarea` (kecuali hidden/checkbox/radio/file) | Semuanya berkelas `border border-line`, termasuk textarea `#note` Dosen PA | Sesuai expected | Pass | DEF-ADV-001 | `RegulationPageTest::test_def_adv_001_semua_kolom_isian_memiliki_border` |
+| TC-ADV-REG-10 | Regulasi · regresi DEF-ADV-002 | System | Riwayat versi tidak tampil sebagai JSON | P1 + Staf Akademik | GET `/advisor/regulasi` | Periksa teks terlihat (tanpa tag, skrip, atribut) | Tiga kalimat riwayat tampil; tidak ada `min_ip`, `max_credits`, `ip_semester_min`, `sks_tertinggal`, `{"`, `[{` | Sesuai expected | Pass | DEF-ADV-002 | `RegulationPageTest::test_def_adv_002_riwayat_versi_tidak_tampil_sebagai_json` |
 
 ## 7. Portofolio dan verifikasi Staf ULT
 
@@ -143,6 +146,7 @@ per metode; pemetaan per AC perlu dicocokkan dengan dokumen AC Phase 1.
 | TC-ADV-PF-25 | Keamanan · PLT-NF-05 | System | Nama berkas di `Content-Disposition` aman | P4 | Nama berisi `"`, CR/LF, `X-Injected:`, `;`, `%`, `.exe`; dan `../../etc/passwd.pdf` | Unggah, unduh | Tanpa CR/LF, kutip, `.exe`; tanpa header `X-Injected`; ekstensi `.pdf`; `filename*` UTF-8; traversal menjadi `passwd.pdf` | Sesuai expected | Pass | – | `PortfolioTest::test_plt_nf_05_nama_berkas_di_content_disposition_aman` |
 | TC-ADV-PF-26 | Keamanan · PLT-NF-05 | Unit | Nama kosong / non-ASCII | – | `"""`; `Sertifikat Ünïcode 日本.jpg` | `PortfolioFileController::disposition` | `portofolio-7.png`; cadangan ASCII + `filename*` | Sesuai expected | Pass | – | `PortfolioTest::test_nama_berkas_kosong_atau_non_ascii_tetap_menghasilkan_header_valid` |
 | TC-ADV-PF-27 | Ketahanan · PLT-NF-05 | System | Dokumen tanpa berkas | P4 (dokumen seeder) | GET berkas | Staf ULT | 404 | Sesuai expected | Pass | – | `PortfolioTest::test_berkas_tidak_ada_menghasilkan_404` |
+| TC-ADV-PF-29 | UI · regresi DEF-ADV-011 | System | Overlay modal di-teleport ke `<body>` | P4 | GET `/advisor` (Rani) | Periksa HTML | `<template x-teleport="body">` membungkus overlay + `role="dialog"`; tombol pemicu di luar teleport | Sesuai expected | Pass | DEF-ADV-011 | `PortfolioTest::test_def_adv_011_modal_unggah_di_teleport_ke_body` (markup saja; posisi visual di TC-ADV-UAT-08) |
 | TC-ADV-PF-28 | Ketahanan · PLT-NF-05 | System | Berkas tidak bisa didekripsi (mis. APP_KEY berubah) | P4 + isi disk ditimpa | GET berkas | Pemilik | 404, error dicatat | Sesuai expected | Pass | – | `PortfolioTest::test_berkas_yang_tidak_bisa_didekripsi_menghasilkan_404` |
 
 ## 8. Uji sistem manual pada aplikasi berjalan
@@ -154,13 +158,35 @@ per metode; pemetaan per AC perlu dicocokkan dengan dokumen AC Phase 1.
 | TC-ADV-SYS-03 | Portofolio · berkas dibuat proses CLI root | System | Folder dibuat root tidak terbaca web | P5 | PDF uji diunggah via `tinker` sebagai root | Unduh sebagai pemilik | 200 | 404 untuk pemilik, Dosen PA, dan ULT (folder `0700` milik root) | Fail | DEF-ADV-007 | Uji manual `tinker` + `curl` 28-11-2026 |
 | TC-ADV-SYS-04 | Dasbor · kartu Portofolio | System | Markup kartu dan modal di aplikasi berjalan | P5 | Rani | GET `/advisor` | Kartu Portofolio, badge, judul modal, `x-trap.inert.noscroll`, `aria-haspopup="dialog"` | Sesuai expected | Pass | – | Uji manual `curl` 28-11-2026 |
 
-## 9. UAT dan uji visual (belum dijalankan)
+## 9. Uji browser otomatis C-1 (System)
+
+Dijalankan oleh Claude (sesi chat) dengan Playwright (Chromium) pada 29-11-2026 dengan data
+bersih, viewport 1280 px dan 360 px. Hasil keseluruhan yang dilaporkan: **10 Pass, 1 Fail**;
+tabel di bawah merangkumnya per kasus uji. Ini uji **System** otomatis, **bukan UAT** oleh pengguna nyata;
+awalan ID `TC-ADV-UAT-` dipertahankan agar rujukan lama tetap berlaku.
+
+**Catatan urutan:** C-1 dijalankan **sebelum** perbaikan DEF-ADV-011 (modal di-teleport ke
+`<body>`, fokus awal lewat `getElementById`). Kasus yang menyentuh modal (UAT-01, UAT-02, UAT-04)
+perlu diulang pada retest DEF-ADV-011.
 
 | Test ID | Modul/Fitur | Level | Skenario | Prekondisi | Input | Langkah | Expected | Actual | Status | Defect ID | Evidence |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| TC-ADV-UAT-01 | Portofolio · unggah via peramban | UAT | Unggah nyata lewat endpoint unggah sementara Livewire | P5, peramban | PDF 1–5 MB, JPG, PNG | Dasbor → Unggah dokumen → isi → Unggah | Toast; kartu memuat dokumen "Menunggu verifikasi" | – | Not Run | – | – |
-| TC-ADV-UAT-02 | Portofolio · aksesibilitas modal | UAT | Fokus modal dengan keyboard | P5, peramban | Tab, Shift+Tab, Esc | Buka modal dengan keyboard, Tab berputar, Esc | Fokus di field pertama; tertahan di modal; Esc menutup; fokus kembali ke "Unggah dokumen" | – | Not Run | – | – |
-| TC-ADV-UAT-03 | Portofolio · pembaca layar | UAT | Pengumuman dialog dan error | P5, NVDA/VoiceOver | – | Buka modal, picu error | Dialog diumumkan dengan judul; error `role="alert"` dibacakan | – | Not Run | – | – |
-| TC-ADV-UAT-04 | Portofolio · tata letak | UAT | Tampilan 1280 px dan 360 px | P5, peramban | – | Buka dasbor, portofolio, antrean, detail bimbingan | Tanpa scroll horizontal; modal menjadi bottom sheet di 360 px | – | Not Run | – | – |
-| TC-ADV-UAT-06 | Dasbor · tata letak (retest DEF-ADV-010) | UAT | Kartu "Sisa syarat kelulusan" tidak meregang | P5, peramban 1280 px | Login Rani | Buka `/advisor`, bandingkan tinggi kolom kiri dan kanan | Tinggi kartu kiri mengikuti isinya; tidak ada ruang kosong besar | – | Not Run | DEF-ADV-010 | Menunggu cek ulang pemilik modul |
-| TC-ADV-UAT-05 | Portofolio · alur Staf ULT | UAT | Dewi memverifikasi dan menolak, Rani menerima notifikasi | P5, peramban | Dokumen dari UAT-01 | Dewi: Buka berkas, Setujui/Tolak; Rani: cek notifikasi | Notifikasi muncul di Portal; SKM dasbor berubah hanya saat disetujui | – | Not Run | – | – |
+| TC-ADV-UAT-06 | Dasbor · tata letak (retest DEF-ADV-010) | System | Kartu "Sisa syarat kelulusan" tidak meregang | P5 data bersih, 1280 px | Login Rani | Buka `/advisor`, ukur jarak bawah isi kartu | Tinggi kartu mengikuti isi; tidak ada ruang kosong besar | Jarak bawah kartu 16 px | Pass | DEF-ADV-010 | Uji browser otomatis (Playwright, Chromium) oleh Claude, 29-11-2026 + screenshot |
+| TC-ADV-UAT-02 | Portofolio · aksesibilitas modal (ADV-F-08, WCAG 2.1.2, 2.4.3) | System | Fokus modal dengan keyboard | P5 data bersih | Tab, Shift+Tab, Esc | Buka modal, Tab/Shift+Tab berulang, Esc | Fokus awal di field pertama; fokus tertahan di dialog; Esc menutup; fokus kembali ke "Unggah dokumen" | Fokus awal `#pf-title`; Tab/Shift+Tab 15/15 di dalam dialog; Esc menutup dan fokus kembali ke tombol (sebelum perbaikan DEF-ADV-011) | Pass | – | Uji browser otomatis (Playwright, Chromium) oleh Claude, 29-11-2026 + screenshot |
+| TC-ADV-UAT-01 | Portofolio · unggah via peramban (ADV-AC-06.1) | System | Unggah PDF lewat endpoint unggah sementara Livewire | P5 data bersih | PDF | Dasbor → Unggah dokumen → isi → Unggah | Dokumen tampil "Menunggu verifikasi"; SKM tetap 60 | Badge "Menunggu verifikasi", SKM tetap 60 | Pass | – | Uji browser otomatis (Playwright, Chromium) oleh Claude, 29-11-2026 + screenshot |
+| TC-ADV-UAT-05 | Portofolio · alur Staf ULT (ADV-AC-06.3, 06.4) | System | Dewi menolak dan menyetujui, Rani menerima notifikasi | Sesudah UAT-01 | Tolak tanpa alasan; tolak dengan alasan; setujui "Pengurus Himpunan Mahasiswa Informatika" (10 poin) | Login Dewi, putuskan; login Rani, cek dasbor dan notifikasi | Tolak tanpa alasan ditolak; SKM Rani 70; notifikasi penolakan beserta alasan | Tolak tanpa alasan ditolak; SKM Rani 70; notifikasi penolakan + alasan muncul | Pass | – | Uji browser otomatis (Playwright, Chromium) oleh Claude, 29-11-2026 + screenshot |
+| TC-ADV-UAT-07 | Portofolio · unduh Dosen PA (PLT-NF-05) | System | Dosen PA mengunduh portofolio Rani; Staf Akademik ditolak | Sesudah UAT-01 | Login Budi; login Hendra | Buka tautan Unduh di detail bimbingan; buka URL berkas sebagai Hendra | Budi: 200, isi identik, `application/pdf`; Hendra: 403 | Budi: HTTP 200, isi identik, `application/pdf`; Hendra: 403 | Pass | – | Uji browser otomatis (Playwright, Chromium) oleh Claude, 29-11-2026 + screenshot |
+| TC-ADV-UAT-04 | Portofolio · tata letak 360 px | System | Dasbor dan modal di 360 px tanpa scroll horizontal, tombol bisa diketuk | P5 data bersih, 360 px | Login Rani | Buka dasbor, buka modal, periksa tombol Batal/Unggah | Tanpa scroll horizontal; tombol Batal/Unggah terlihat dan bisa diketuk | Tombol Batal/Unggah tertutup bottom navigation; `elementFromPoint` di tengah tombol Unggah = ikon nav | Fail | DEF-ADV-011 | Uji browser otomatis (Playwright, Chromium) oleh Claude, 29-11-2026 + screenshot |
+| TC-ADV-UAT-08 | Portofolio · retest DEF-ADV-011 | System | Tombol modal di atas bottom navigation setelah teleport | Sesudah perbaikan DEF-ADV-011, 360 px | Login Rani | Buka modal; `elementFromPoint` di tengah Unggah; unggah PDF; ulangi UAT-02 | Titik tengah tombol = tombol Unggah; unggah berhasil; fokus, Tab, Esc tetap seperti UAT-02 | – | Not Run | DEF-ADV-011 | Menunggu retest uji browser oleh Claude |
+| TC-ADV-UAT-03 | Portofolio · pembaca layar | System | Pengumuman dialog dan error | P5, NVDA/VoiceOver | – | Buka modal, picu error | Dialog diumumkan dengan judul; error `role="alert"` dibacakan | – | Not Run | – | – |
+
+## 10. UAT oleh pengguna nyata (rencana F.6 Phase 1)
+
+Belum dijalankan. UAT dilakukan oleh perwakilan pengguna sesuai rencana F.6 Phase 1, bukan oleh
+pengembang atau Claude.
+
+| Test ID | Modul/Fitur | Level | Skenario | Prekondisi | Input | Langkah | Expected | Actual | Status | Defect ID | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TC-ADV-UATU-01 | Portofolio · mahasiswa | UAT | Mahasiswa mengunggah dokumen dan memantau status dari HP dan laptop | Aplikasi demo, akun mahasiswa | Dokumen milik peserta (atau contoh) | Sesuai skenario F.6 | Unggah berhasil; status dan alasan penolakan dipahami peserta | – | Not Run | – | – |
+| TC-ADV-UATU-02 | Portofolio · Staf ULT | UAT | Staf ULT memeriksa antrean, membuka berkas, menyetujui/menolak | Aplikasi demo, akun Staf ULT | Antrean berisi dokumen | Sesuai skenario F.6 | Keputusan dapat diambil tanpa bantuan; alasan penolakan tersampaikan | – | Not Run | – | – |
+| TC-ADV-UATU-03 | Portofolio · Dosen PA | UAT | Dosen PA melihat portofolio mahasiswa bimbingan dan mengunduh berkas | Aplikasi demo, akun Dosen PA | – | Sesuai skenario F.6 | Daftar dan berkas dapat diakses; mahasiswa non-bimbingan tidak terlihat | – | Not Run | – | – |

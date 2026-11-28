@@ -3,8 +3,10 @@
 namespace Tests\Modules\Advisor;
 
 use App\Core\Models\Role;
+use App\Core\Models\User;
 use App\Modules\Advisor\Database\Seeders\AdvisorSeeder;
 use App\Modules\Advisor\Livewire\RegulationPage;
+use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Models\AuditLog;
 use App\Modules\Advisor\Models\RegulationParam;
 use App\Modules\Advisor\Services\RegulationService;
@@ -76,6 +78,54 @@ class RegulationPageTest extends TestCase
         $log = AuditLog::query()->where('action', 'regulasi.diubah')->firstOrFail();
         $this->assertSame(18, $log->old_values['value']);
         $this->assertSame(20, $log->new_values['value']);
+    }
+
+    /**
+     * Regresi DEF-ADV-001: proyek tanpa @tailwindcss/forms, jadi setiap kolom isian wajib
+     * berkelas border eksplisit. Mencakup halaman regulasi dan catatan Dosen PA.
+     */
+    public function test_def_adv_001_semua_kolom_isian_memiliki_border(): void
+    {
+        $html = $this->actingAs($this->userWithRole(Role::STAF_AKADEMIK))->get('/advisor/regulasi')->assertOk()->getContent();
+        $this->assertFieldsHaveBorder($html, 'halaman regulasi');
+
+        // Catatan Dosen PA hanya tampil untuk rencana berstatus Diajukan.
+        $lecturer = $this->userWithRole(Role::DOSEN);
+        $student = User::factory()->role(Role::MAHASISWA)->create(['nim_nip' => '225150200111001']);
+        $this->seed(AdvisorSeeder::class); // idempoten: sinkron profil + penugasan Dosen PA
+        Livewire::actingAs($student)->test(StudyPlanPage::class)->set('selected', ['CIF61801'])->call('submit');
+
+        $html = $this->actingAs($lecturer)->get("/advisor/bimbingan/{$student->id}")->assertOk()->getContent();
+        $this->assertStringContainsString('id="note"', $html);
+        $this->assertFieldsHaveBorder($html, 'catatan Dosen PA');
+    }
+
+    /** Regresi DEF-ADV-002: riwayat versi tampil sebagai kalimat, bukan JSON mentah. */
+    public function test_def_adv_002_riwayat_versi_tidak_tampil_sebagai_json(): void
+    {
+        $html = $this->actingAs($this->userWithRole(Role::STAF_AKADEMIK))->get('/advisor/regulasi')
+            ->assertOk()
+            ->assertSee('IP ≥ 3,00: 24 SKS · IP ≥ 2,50: 21 SKS · IP ≥ 2,00: 18 SKS · IP ≥ 0,00: 15 SKS')
+            ->assertSee('18 SKS per semester')
+            ->assertSee('IP semester < 2,00 · tertinggal ≥ 12 SKS · sisa ≤ 2 semester')
+            ->getContent();
+
+        // Teks yang terlihat pengguna: tanpa tag, skrip, dan atribut (state Livewire ada di atribut).
+        $visible = html_entity_decode(strip_tags(preg_replace('#<script\b[^>]*>.*?</script>#is', '', $html)));
+        foreach (['min_ip', 'max_credits', 'ip_semester_min', 'sks_tertinggal', '{"', '[{'] as $raw) {
+            $this->assertStringNotContainsString($raw, $visible, "Teks halaman memuat JSON mentah: {$raw}");
+        }
+    }
+
+    private function assertFieldsHaveBorder(string $html, string $context): void
+    {
+        preg_match_all('/<(input|textarea|select)\b[^>]*>/i', $html, $matches);
+        $fields = array_filter($matches[0], fn (string $tag) => ! preg_match('/type="(hidden|checkbox|radio|file)"/', $tag));
+
+        $this->assertNotEmpty($fields, "Tidak ada kolom isian di {$context}.");
+        foreach ($fields as $tag) {
+            $this->assertMatchesRegularExpression('/class="[^"]*\bborder border-line\b/', $tag, "Kolom tanpa border di {$context}: {$tag}");
+        }
     }
 
     public function test_masukan_tidak_valid_ditolak(): void

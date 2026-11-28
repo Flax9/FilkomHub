@@ -96,8 +96,14 @@ UI prototipe, dokumen uji).
   defect: `docs/defect-log.md`.
 - Uji di aplikasi berjalan (Docker, APP_KEY dan disk asli): berkas di disk tidak memuat `%PDF`;
   unduh 200 dan isi utuh untuk Rani/Budi/Dewi, 403 untuk Hendra/Sari; audit tercatat.
-  **Belum**: cek visual di peramban (1280/360 px), uji fokus modal dengan keyboard/pembaca layar,
-  dan unggah lewat peramban sungguhan (endpoint unggah sementara Livewire).
+- Uji browser otomatis C-1 (Playwright, Chromium, oleh Claude, 29-11-2026): 10 Pass, 1 Fail.
+  Lulus: DEF-ADV-010 (Verified), fokus/Tab/Esc modal, unggah PDF, alur Staf ULT (SKM 70 +
+  notifikasi penolakan), unduh Dosen PA (403 untuk Staf Akademik). Gagal: tombol modal tertutup
+  bottom navigation di 360 px (DEF-ADV-011, High) → diperbaiki dengan `@teleport('body')`,
+  status **Fixed**, menunggu retest browser (TC-ADV-UAT-08). C-1 dijalankan sebelum perbaikan,
+  jadi kasus modal perlu diulang. **Belum**: pembaca layar dan UAT pengguna nyata (F.6).
+- Tes: 111 passed (Advisor 81), termasuk regresi DEF-ADV-001/002 di `RegulationPageTest` dan
+  DEF-ADV-011 (markup teleport) di `PortfolioTest`.
 - Catatan tes: container tidak punya ekstensi GD, jadi `UploadedFile::fake()->image()` gagal;
   pakai `createWithContent()` dengan byte gambar asli. Dalam mode tes Livewire memakai MIME dari
   nama berkas palsu, jadi tes penolakan isi palsu mengandalkan pemeriksaan `finfo` di service.
@@ -117,6 +123,12 @@ UI prototipe, dokumen uji).
   (dibutuhkan ADV-F-08 dan rekomendasi), sedangkan prototipe hanya nama + berkas.
 - Tombol tutup memakai karakter × karena ikon `x` belum ada di `components/icon.blade.php`
   (area bersama); menambah ikon perlu commit `chore(core):`.
+- **Overlay di-teleport ke `<body>` (DEF-ADV-011)**: layout bersama membungkus konten dalam
+  `div.relative.z-[1]` (stacking context), sehingga `z-[70]` modal kalah dari `nav.bottom-nav`
+  (`z-40`) di mobile. Modal baru di modul mana pun yang memakai `fixed` + z-index harus memakai
+  `@teleport('body')`. Di dalam teleport, `$refs` tidak dipakai (fokus awal lewat
+  `getElementById('pf-title')`); `x-data`, Esc, dan tombol pemicu tetap di luar teleport.
+  Layout bersama sengaja tidak diubah.
 
 #### Risiko operasional
 - **APP_KEY**: berkas portofolio dienkripsi dengan `APP_KEY`. Bila kunci diganti atau hilang,
@@ -126,7 +138,16 @@ UI prototipe, dokumen uji).
 - **Izin folder (DEF-ADV-007)**: disk `local` membuat folder `0700`. Folder yang pertama kali
   dibuat oleh proses CLI sebagai root (artisan/tinker di container) tidak bisa dibaca php-fpm
   (`www-data`), sehingga unduh 404. Jalankan proses yang menulis berkas sebagai `www-data`
-  (`docker compose exec -u www-data app ...`) atau ubah user container (area `docker/`, core).
+  (`docker compose exec -u www-data app ...`). Restart container `app` memulihkan folder lama
+  karena `entrypoint.sh` menjalankan `chown -R www-data storage`.
+  **Usulan perbaikan permanen** (area bersama, `chore(core):`, belum diterapkan; rincian dan
+  langkah uji di `docs/defect-log.md`, bagian "Usulan perbaikan DEF-ADV-007"):
+  1. `docker-compose.yml`: service `queue` diberi `user: "www-data"` (worker saat ini root,
+     sehingga job yang menulis berkas akan terkena masalah yang sama).
+  2. `docker/php/Dockerfile`: pasang `su-exec` dan pembungkus `/usr/local/bin/artisan-www`
+     (`exec su-exec www-data php artisan "$@"`), dipakai: `docker compose exec app artisan-www tinker`.
+  3. `docker/php/entrypoint.sh`: tetap; container `app` tetap mulai sebagai root untuk
+     `composer`/`npm`/`chown`.
 - Ukuran berkas terenkripsi sekitar 1,37× aslinya (base64); berkas 5 MB menjadi sekitar 7 MB
   dan didekripsi di memori saat unduh.
 
