@@ -14,6 +14,8 @@ return [
         'dosen' => 'Dosen',
         'admin_fasilitas' => 'Admin Fasilitas',
         'admin_portal' => 'Admin Portal',
+        'staf_ult' => 'Staf ULT',
+        'staf_akademik' => 'Staf Akademik',
     ],
 
 ];
