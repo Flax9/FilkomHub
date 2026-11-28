@@ -15,6 +15,7 @@ use App\Modules\Facility\Livewire\ApprovalQueue;
 use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
 use App\Modules\Facility\Livewire\DamageReportPage;
+use App\Modules\Facility\Livewire\MaintenancePage;
 use App\Modules\Facility\Livewire\MaintenanceQueue;
 use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
@@ -71,6 +72,7 @@ class FacilityServiceProvider extends ServiceProvider
         Livewire::component('facility.damage-report', DamageReportPage::class);
         Livewire::component('facility.maintenance-queue', MaintenanceQueue::class);
         Livewire::component('facility.utilization-report', UtilizationReportPage::class);
+        Livewire::component('facility.maintenance-page', MaintenancePage::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncClassSchedules::class, ExpireBookings::class, SendBookingReminders::class]);
@@ -137,6 +139,15 @@ class FacilityServiceProvider extends ServiceProvider
             icon: 'inbox',
             roles: FacilityAccess::PEMELIHARAAN,
             active: 'facility.maintenance.*',
+        );
+
+        $this->app->make(NavigationRegistry::class)->add(
+            group: 'Fasilitas',
+            label: 'Jadwal perawatan',
+            route: 'facility.upkeep.index',
+            icon: 'calendar-clock',
+            roles: FacilityAccess::ADMIN,
+            active: 'facility.upkeep.*',
         );
 
         $this->app->make(NavigationRegistry::class)->add(

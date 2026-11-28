@@ -1,6 +1,6 @@
 # Skenario uji antarmuka Modul Facility (FAC)
 
-Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), I3 (persetujuan admin, SCR-17), I4 (kelola ruang dan hak akses, SCR-18), dan I5 (fitur Should, per bagian I5a s.d. I5e).
+Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), I3 (persetujuan admin, SCR-17), I4 (kelola ruang dan hak akses, SCR-18), I5 (fitur Should, per bagian I5a s.d. I5e), dan I6 (jadwal perawatan).
 Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 
 | Atribut | Isi |
@@ -246,10 +246,32 @@ Keputusan yang diuji: KD-08 (terpakai = kuliah + booking disetujui; tersedia = j
 |---|---|---|---|---|---|---|
 | DB-FAC-06 | I5e | FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, actor_user_id, new_values, created_at from facility.audit_logs where action = 'report.export' order by id"` | Satu baris untuk tiap unduhan di UI-FAC-92 dan 93, berisi format (`csv`/`xlsx`), periode, dan unit; pelaku Prof. Wahyu | | |
 
+### Skenario I6: jadwal perawatan (FAC-F-14)
+
+Keputusan yang diuji: KD-11 (booking yang bentrok ditampilkan, lalu dibatalkan setelah admin mengonfirmasi). "Lusa" dan "3 hari lagi" dihitung dari hari uji.
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-97 | 1 | FAC-AC-09.1 | Sari | Klik menu **Jadwal perawatan** | Judul "Jadwal perawatan" dengan subjudul unit Sarana Prasarana; tab "Berjalan dan mendatang" memuat perawatan contoh F4.8 "Perbaikan AC" bila belum lewat; tombol **Jadwalkan perawatan** | | |
+| UI-FAC-98 | 2 | FAC-AC-09.1, 09.2 | Sari, lalu Rani | Sari: jadwalkan F4.8 **lusa** 10:00–12:00, keterangan "Ganti lampu", tanpa pengulangan. Rani: cari ruang lusa 10:00–12:00 | Toast "Perawatan F4.8 dijadwalkan."; jadwal muncul bertag Terjadwal. Di pencarian Rani, F4.8 "Tidak tersedia, Jadwal perawatan: Ganti lampu (10.00–12.00)" | | |
+| UI-FAC-99 | 3 | Validasi masukan | Sari | Coba simpan: (a) jam selesai sebelum jam mulai; (b) centang "Ulangi setiap minggu" tanpa tanggal akhir; (c) F4.8 lusa 11:00–13:00 (bertumpuk dengan "Ganti lampu") | (a) "Waktu selesai harus setelah waktu mulai."; (b) "Isi tanggal akhir pengulangan…"; (c) "Sudah ada perawatan di F4.8 pada … (Ganti lampu)…" | | |
+| UI-FAC-100 | 4 | FAC-AC-09.3, KD-11 | Rani, lalu Sari | Rani booking **E3.2** untuk 3 hari lagi 13:00–15:00 (hasil Disetujui). Sari jadwalkan E3.2 di tanggal itu 12:00–16:00, keterangan "Servis proyektor", klik **Simpan jadwal** | Banner kuning "1 booking bentrok dengan jadwal ini" beserta daftar booking Rani; tombol berubah menjadi **Simpan dan batalkan 1 booking terdampak**. Setelah diklik: toast "… 1 booking dibatalkan dan pemesannya sudah diberi tahu." | | |
+| UI-FAC-101 | 5 | FAC-AC-09.3 | Rani | Buka beranda Portal dan **Booking saya** tab Riwayat | Notifikasi Penting "Booking dibatalkan: ruang dijadwalkan perawatan (…)" berisi keterangan "Servis proyektor"; booking E3.2 berstatus Dibatalkan | | |
+| UI-FAC-102 | 6 | FAC-F-14, FAC-AC-09.4 | Hendra | Jadwalkan G1.4 mulai minggu depan 10:00–12:00, "Pembersihan PC", centang **Ulangi setiap minggu** sampai 3 minggu kemudian. Lalu **Batalkan** kejadian pertama, dan **Batalkan seri ini dan seterusnya** pada kejadian ketiga | Toast "… (4 kejadian mingguan)."; empat baris bertuliskan "Mingguan sampai …". Setelah pembatalan hanya kejadian kedua yang tersisa | | |
+| UI-FAC-103 | 7 | FAC-AC-09.4 | (penguji), Sari, Rani | Jadikan "Ganti lampu" sedang berlangsung: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "update facility.maintenance_schedules set starts_at = timezone('Asia/Jakarta', now()) - interval '10 minutes', ends_at = timezone('Asia/Jakarta', now()) + interval '2 hours' where note = 'Ganti lampu'"`. Sari muat ulang Jadwal perawatan dan klik **Akhiri sekarang**. Rani cari F4.8 untuk jam berikutnya | Sebelum diakhiri: bertag **Berlangsung** dengan tombol Akhiri sekarang. Sesudahnya: toast "Perawatan F4.8 diakhiri. Ruang langsung tersedia kembali."; jadwal pindah ke tab Riwayat; F4.8 tidak lagi bertanda perawatan di pencarian | | |
+| UI-FAC-104 | 8 | FAC-AC-11.3 | Agus | Buka `/facility/perawatan` | 403 dan tercatat sebagai `access.denied`; menu Jadwal perawatan tidak tampil | | |
+| UI-FAC-105 | 9 | FAC-NF-05 | Sari | Buka formulir Jadwalkan perawatan di lebar 360 px | Tanpa gulir horizontal; kolom tanggal dan jam tersusun rapi; tombol konfirmasi tetap bisa ditekan | | |
+
+#### Pemeriksaan database I6
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-07 | I6 | FAC-AC-09.3, 09.4, FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_id, actor_user_id, created_at from facility.audit_logs where action like 'maintenance.%' or action = 'booking.cancel_maintenance' order by id"` | `maintenance.create` untuk tiap kejadian (UI-FAC-98, 100, 102), `booking.cancel_maintenance` untuk booking Rani (UI-FAC-100), `maintenance.cancel` tiga baris (UI-FAC-102), `maintenance.finish` (UI-FAC-103); pelaku sesuai admin unitnya | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 96 skenario UI + 6 pemeriksaan database (DB-FAC-01 s.d. 06) | | | |
+| 105 skenario UI + 7 pemeriksaan database (DB-FAC-01 s.d. 07) | | | |
 
 Kesimpulan penguji:

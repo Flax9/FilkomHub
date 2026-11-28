@@ -7,7 +7,7 @@ Dokumen terkait:
 | Dokumen | Isi |
 |---|---|
 | [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
-| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 96 skenario uji antarmuka (UI-FAC-01 s.d. 96) dan 6 pemeriksaan database (DB-FAC-01 s.d. 06) beserta kolom hasil |
+| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 105 skenario uji antarmuka (UI-FAC-01 s.d. 105) dan 7 pemeriksaan database (DB-FAC-01 s.d. 07) beserta kolom hasil |
 | [docs/fac/kontrak-portal.md](docs/fac/kontrak-portal.md) | Kontrak tautan formulir Facility untuk helpdesk Portal (FAC-F-20) |
 | [docs/fac/defect-log.md](docs/fac/defect-log.md) | Defect aplikasi (DEF-xx) dengan severity, priority, dan status |
 | [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-10), termasuk temuan lingkungan |
@@ -25,7 +25,7 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah commit I5e.
+Status per 29 November 2026, setelah commit I6.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
@@ -40,7 +40,8 @@ Status per 29 November 2026, setelah commit I5e.
 | I5c laporan kerusakan | 11 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-83 s.d. 87) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-88 s.d. 96, DB-FAC-06) |
-| **Total** | **185 tes, 588 assertion, lulus** | | **0 dari 96 skenario, 0 dari 6 pemeriksaan database** |
+| I6 jadwal perawatan | 13 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-97 s.d. 105, DB-FAC-07) |
+| **Total** | **198 tes, 626 assertion, lulus** | | **0 dari 105 skenario, 0 dari 7 pemeriksaan database** |
 
 ## Inventaris tes otomatis
 
@@ -68,6 +69,7 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/FacilityLinksTest.php` | 6 | Ya | Kontrak tautan dengan ruang terisi, ruang kosong atau tak dikenal, tamu ke login lalu kembali ke formulir, banner helpdesk, tanpa banner bila bukan dari helpdesk, asal diteruskan dari pencarian | FAC-F-20, FAC-AC-02.7 |
 | `tests/Modules/Facility/MinuteIntervalsTest.php` | 4 | Tidak | Gabungan, panjang tanpa hitung ganda, irisan, dan pengurangan rentang menit | KD-08 |
 | `tests/Modules/Facility/UtilizationReportTest.php` | 12 | Ya | Jam tersedia, kuliah, booking, terpakai, persentase (dihitung manual); irisan tidak dihitung dua kali; perawatan dan akhir pekan; booking menunggu/dibatalkan tidak dihitung; cakupan unit admin dan pimpinan; halaman tanpa identitas pemesan; unduh CSV dan XLSX valid; audit unduhan; periode tidak valid | FAC-AC-10.1–10.4; KD-08, KD-10 |
+| `tests/Modules/Facility/MaintenanceTest.php` | 13 | Ya | Jadwal tersimpan dan ruang tidak tersedia, bentrok menunggu konfirmasi, booking dibatalkan setelah konfirmasi dan pemesan diberi tahu, seri mingguan, batas 26 kejadian, tumpang tindih ditolak, validasi, unit lain ditolak, batalkan kejadian atau seri, akhiri sekarang, layar konfirmasi, akses | FAC-AC-09.1–09.4; KD-11 |
 | `tests/Modules/Facility/ApprovalQueueTest.php` | 8 | Ya | Layar antrean: penanda, setujui, galat saat bentrok, tolak wajib beralasan, alasan tampil di Booking saya, 403, jalur pengajuan bersaing dari pencarian dan formulir | FAC-AC-04.1–04.3, 14.3, 11.3 |
 
 ## Log pengujian
@@ -277,6 +279,15 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **A1–A3, B1–B4, C1–C2 lulus semua.** Dua route laporan terdaftar; MinuteIntervals 4/4 di host, UtilizationReport 12/12, seluruh suite 185 lulus, Pint lulus; jadwal kuliah F2.3 di database berjumlah 5 slot atau 12,5 jam per minggu (pembanding UI-FAC-91); jumlah awal catatan `report.export` tercatat sebagai pembanding DB-FAC-06 |
 | Catatan | Bagian D (UI-FAC-88 s.d. 96) dan DB-FAC-06 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
+### T-LOG-22 · 29 Nov 2026 · I6 jadwal perawatan (commit I6)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Jadwal perawatan sekali dan mingguan, konfirmasi pembatalan booking bentrok, batalkan dan akhiri sekarang |
+| Cara | Tes berkas lalu seluruh suite di container; migrasi `series_id` di database development; Pint sebagai langkah terakhir lalu tes berkas diulang; pemindaian byte NUL; uji asap lewat nginx sebagai Sari |
+| Hasil | Maintenance 13/13; seluruh suite **198 lulus (626 assertion)**; Pint lulus; tidak ada byte NUL. Halaman `/facility/perawatan` 200 untuk Sari |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 dan DEF-02, keduanya sudah diverifikasi).
@@ -296,13 +307,12 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 96 skenario dan 6 pemeriksaan database (DB-FAC-01 s.d. 06) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Uji antarmuka manual | 105 skenario dan 7 pemeriksaan database (DB-FAC-01 s.d. 07) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
 | Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
 | UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
-| I6 | Jadwal perawatan (Could) | Mengikuti iterasi |
 
 ## Templat entri baru
 

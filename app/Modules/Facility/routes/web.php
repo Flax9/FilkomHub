@@ -7,6 +7,7 @@ use App\Modules\Facility\Livewire\ApprovalQueue;
 use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
 use App\Modules\Facility\Livewire\DamageReportPage;
+use App\Modules\Facility\Livewire\MaintenancePage;
 use App\Modules\Facility\Livewire\MaintenanceQueue;
 use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
@@ -61,4 +62,5 @@ Route::middleware(FacilityAccess::middleware(FacilityAccess::KEAMANAN))->group(f
 Route::middleware(FacilityAccess::middleware(FacilityAccess::ADMIN))->group(function () {
     Route::get('/persetujuan', ApprovalQueue::class)->name('approvals.index');                       // SCR-17
     Route::get('/kelola-ruang', RoomManagement::class)->name('manage.index');                        // SCR-18
+    Route::get('/perawatan', MaintenancePage::class)->name('upkeep.index');                          // FAC-F-14
 });

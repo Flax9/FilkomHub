@@ -25,7 +25,7 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 | I5c laporan kerusakan | Selesai | KD-09; URL formulir `/facility/kerusakan?ruang=` |
 | I5d tautan dari Portal | Selesai | Kontrak `FacilityLinks` di Core; panduan untuk POR di `kontrak-portal.md`; sisi Portal = T-09 |
 | I5e laporan utilisasi | Selesai | KD-08, KD-10; CSV dan XLSX tanpa paket Composer baru |
-| I6 | Belum | |
+| I6 jadwal perawatan | Selesai | KD-11; seluruh iterasi konstruksi (Langkah 1) selesai |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
 
@@ -44,6 +44,7 @@ Keputusan yang menyimpang dari dokumen Tahap 1–4 atau mengisi hal yang belum d
 | KD-08 | 2026-11-28 | Laporan utilisasi: **jam terpakai** = booking Disetujui + jadwal kuliah; **jam tersedia** = jam operasional dikurangi perawatan; kolom kuliah dan booking ditampilkan terpisah | FAC-AC-10.1 tidak menjelaskan apakah kuliah dihitung; laporan dipakai untuk keputusan renovasi atau penambahan ruang (FAC-US-10), sehingga pemakaian fisik ruang lebih relevan | Persentase menggambarkan seberapa penuh ruang secara fisik |
 | KD-09 | 2026-11-28 | Laporan kerusakan: pelapor semua peran Facility kecuali pimpinan; petugas pemeliharaan menangani **semua unit**; status hanya maju (Baru → Diproses → Selesai, Baru boleh langsung Selesai) lalu **Tutup**; foto opsional (JPG/PNG/WebP ≤ 5 MB) disimpan di disk `public` dengan nama acak | FAC-F-13 dan prototipe tidak membagi petugas per unit; AC-08.4 membedakan Selesai dan ditutup | Foto bisa dibuka siapa pun yang tahu URL-nya (nama acak); dievaluasi ulang di Langkah 4 (keamanan data) |
 | KD-10 | 2026-11-29 | Laporan utilisasi menghitung **semua hari** termasuk Sabtu–Minggu. CSV: UTF-8 dengan BOM, pemisah titik koma, desimal koma. XLSX ditulis sendiri di modul Facility (SpreadsheetML lewat ZipArchive), tanpa paket Composer | Aturan ruang tidak membedakan hari dan booking akhir pekan diterima; format CSV mengikuti Excel berlokal Indonesia; `composer.json` adalah berkas bersama | Persentase lebih rendah karena akhir pekan jarang dipakai; XLSX hanya satu lembar tanpa gaya (cukup untuk AC-10.3) |
+| KD-11 | 2026-11-29 | Jadwal perawatan: booking aktif yang bentrok **ditampilkan dulu**, lalu **dibatalkan** setelah admin mengonfirmasi, dengan notifikasi Penting ke pemesan. Pengulangan mingguan disimpan per kejadian dalam satu seri (maksimal 26); perawatan yang bertumpuk di ruang yang sama ditolak; perawatan bisa dibatalkan (satu kejadian atau seri selanjutnya) atau diakhiri sekarang bila berlangsung | AC-09.3 hanya menyebut "admin diminta menyelesaikannya"; konsisten dengan KD-05 | Booking yang dibatalkan tidak dipulihkan bila perawatan kemudian dibatalkan |
 | KD-04 | 2026-11-28 | Notifikasi kedaluwarsa bertingkat **Penting** | SRS 2.4 tidak menyebut tingkatnya; dampaknya setara penolakan (pemesan tidak mendapat ruang) | Selalu dikirim ke aplikasi dan email |
 
 ## Posisi saat ini (awal Phase 2)
