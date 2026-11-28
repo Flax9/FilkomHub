@@ -7,7 +7,7 @@ Dokumen terkait:
 | Dokumen | Isi |
 |---|---|
 | [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
-| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 73 skenario uji antarmuka (UI-FAC-01 s.d. 73) dan 4 pemeriksaan database (DB-FAC-01 s.d. 04) beserta kolom hasil |
+| [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 82 skenario uji antarmuka (UI-FAC-01 s.d. 82) dan 5 pemeriksaan database (DB-FAC-01 s.d. 05) beserta kolom hasil |
 | [docs/fac/defect-log.md](docs/fac/defect-log.md) | Defect aplikasi (DEF-xx) dengan severity, priority, dan status |
 | [docs/fac/catatan-tertunda.md](docs/fac/catatan-tertunda.md) | Pekerjaan yang ditunda (T-01 s.d. T-08), termasuk temuan lingkungan |
 
@@ -24,7 +24,7 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 28 November 2026, setelah commit I5b.
+Status per 28 November 2026, setelah commit I5c.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
@@ -36,7 +36,8 @@ Status per 28 November 2026, setelah commit I5b.
 | I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | Belum dijalankan (UI-FAC-56 s.d. 65, DB-FAC-02) |
 | I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-66, 67, DB-FAC-03) |
 | I5b verifikasi keamanan | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | Belum dijalankan (UI-FAC-68 s.d. 73, DB-FAC-04) |
-| **Total** | **152 tes, 467 assertion, lulus** | | **0 dari 73 skenario, 0 dari 4 pemeriksaan database** |
+| I5c laporan kerusakan | 11 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-74 s.d. 82, DB-FAC-05) |
+| **Total** | **163 tes, 516 assertion, lulus** | | **0 dari 82 skenario, 0 dari 5 pemeriksaan database** |
 
 ## Inventaris tes otomatis
 
@@ -60,6 +61,7 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/RoomManagementTest.php` | 8 | Ya | Layar Kelola ruang: tabel per unit, tambah dan validasi, ubah aturan, nonaktifkan dengan booking terdampak, unit lain 403 dan tercatat, akses halaman di luar peran 403 dan tercatat | FAC-AC-05.1–05.3, 11.3; KD-07 |
 | `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-11 |
 | `tests/Modules/Facility/SecurityVerificationTest.php` | 6 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
+| `tests/Modules/Facility/DamageReportTest.php` | 11 | Ya | Laporan dengan foto tercatat Baru dan pelapor diberi tahu, deskripsi minimum, alur status dan notifikasi, status tidak mundur, tutup hanya untuk Selesai, hanya petugas pemeliharaan, urutan terbaru, formulir dari tautan ruang, validasi foto 5 MB, antrean sampai ditutup, akses | FAC-AC-08.1–08.4, FAC-F-20, 11.3 |
 | `tests/Modules/Facility/ApprovalQueueTest.php` | 8 | Ya | Layar antrean: penanda, setujui, galat saat bentrok, tolak wajib beralasan, alasan tampil di Booking saya, 403, jalur pengajuan bersaing dari pencarian dan formulir | FAC-AC-04.1–04.3, 14.3, 11.3 |
 
 ## Log pengujian
@@ -210,6 +212,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **A1–A3, B1–B3, C1–C2 lulus semua.** Build aset dari host, 9 route Facility termasuk `facility/verifikasi`; SecurityVerification 6/6, seluruh suite 152 lulus, Pint lulus; daftar booking sah hari ini terbaca dari database dan jumlah awal catatan `booking.verify_view` tercatat sebagai pembanding DB-FAC-04 |
 | Catatan | Bagian D (UI-FAC-68 s.d. 73) dan DB-FAC-04 belum dijalankan; tercatat di `docs/fac/uji-antarmuka.md` |
 
+### T-LOG-16 · 28 Nov 2026 · I5c laporan kerusakan (commit I5c)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code (otomatis) |
+| Cakupan | Lapor kerusakan dengan foto, antrean perbaikan petugas pemeliharaan, notifikasi status ke pelapor |
+| Cara | Tes berkas lalu seluruh suite di container; Pint; uji asap lewat nginx sebagai Agus (pemeliharaan) dan Rani (pelapor); pemeriksaan tautan `public/storage` di container |
+| Hasil | DamageReport 11/11; FacilityRoute disesuaikan (halaman awal pemeliharaan); seluruh suite **163 lulus (516 assertion)**. Agus diarahkan ke `/facility/pemeliharaan`; halaman Rani dari `?ruang=F2.3` terisi F2.3; `public/storage` tertaut ke `storage/app/public` |
+| Catatan | TMN-06: ekstensi GD tidak ada di image container; tes memakai berkas PNG asli tanpa GD |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 dan DEF-02, keduanya sudah diverifikasi).
@@ -220,19 +232,20 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 | TMN-02 | 28 Nov 2026 | Perintah C2–C4 di daftar pengecekan I1 ditulis dengan singkatan `...` sehingga tidak bisa disalin | Pengecekan C2 gagal dijalankan | Perintah lengkap diberikan; daftar berikutnya selalu memakai perintah utuh | Selesai |
 | TMN-03 | 28 Nov 2026 | `npm run build` di container gagal: *Cannot find module @rollup/rollup-linux-x64-musl*, karena `node_modules` dipakai bersama host Windows dan container Linux | A4 tidak bisa dijalankan di container | Build dari host; perbaikan permanen dicatat sebagai T-06 | Sementara |
 | TMN-05 | 28 Nov 2026 | PostgreSQL di container memakai zona waktu UTC, sedangkan aplikasi menyimpan waktu booking dalam WIB (kolom tanpa zona waktu) | Perintah SQL manual yang memakai `now()` menggeser waktu 7 jam lebih awal dari maksud | Semua perintah SQL di buku uji memakai `timezone('Asia/Jakarta', now())`; UI-FAC-53 diperbaiki | Selesai |
+| TMN-06 | 28 Nov 2026 | Ekstensi PHP GD tidak terpasang di image container, sehingga `UploadedFile::fake()->image()` gagal di tes | Tiga tes unggah foto gagal saat pertama dijalankan | Aplikasi tidak memakai GD (validasi foto memeriksa jenis berkas lewat fileinfo); tes memakai berkas PNG asli dari byte. Menambah GD ke Dockerfile tidak diperlukan | Selesai |
 | TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 | Selesai, menunggu uji D |
 
 ## Belum diuji
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 73 skenario dan 4 pemeriksaan database (DB-FAC-01 s.d. 04) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Uji antarmuka manual | 82 skenario dan 5 pemeriksaan database (DB-FAC-01 s.d. 05) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
 | Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
 | UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
-| I5c–I6 | Laporan kerusakan, tautan Portal, laporan utilisasi, perawatan | Mengikuti iterasi |
+| I5d–I6 | Tautan Portal, laporan utilisasi, perawatan | Mengikuti iterasi |
 
 ## Templat entri baru
 

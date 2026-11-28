@@ -22,7 +22,8 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 | I4 kelola ruang dan hak akses | Selesai | KD-05 s.d. KD-07; FAC-AC-11.5 (TLS, enkripsi) diukur di Langkah 4 |
 | I5a pengingat 1 jam | Selesai | Penjadwal tiap menit; `reminder_sent_at` direset saat waktu diubah |
 | I5b verifikasi keamanan | Selesai | Data minimum; setiap pemeriksaan tercatat |
-| I5c–I5e | Belum | I5e: utilisasi menghitung semua pemakaian (KD-08) |
+| I5c laporan kerusakan | Selesai | KD-09; URL formulir `/facility/kerusakan?ruang=` |
+| I5d–I5e | Belum | I5e: utilisasi menghitung semua pemakaian (KD-08) |
 | I6 | Belum | |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
@@ -40,6 +41,7 @@ Keputusan yang menyimpang dari dokumen Tahap 1–4 atau mengisi hal yang belum d
 | KD-06 | 2026-11-28 | Kode ruang **tidak bisa diubah** setelah dibuat; ruang **tidak dihapus**, cukup dinonaktifkan; ruang baru otomatis masuk unit admin pembuatnya | Kode ruang adalah identitas di URL dan tautan dari Portal (FAC-F-20); FAC-F-09 hanya menyebut tambah, ubah, nonaktifkan | Riwayat booking dan laporan utilisasi tetap utuh |
 | KD-07 | 2026-11-28 | Percobaan akses di luar peran (403) dicatat ke `facility.audit_logs` hanya untuk halaman dan aksi **Facility** | Pencatatan untuk semua modul memerlukan perubahan middleware Core (`EnsureRole`), berkas bersama | Pencatatan lintas modul ditunda sebagai T-08 |
 | KD-08 | 2026-11-28 | Laporan utilisasi: **jam terpakai** = booking Disetujui + jadwal kuliah; **jam tersedia** = jam operasional dikurangi perawatan; kolom kuliah dan booking ditampilkan terpisah | FAC-AC-10.1 tidak menjelaskan apakah kuliah dihitung; laporan dipakai untuk keputusan renovasi atau penambahan ruang (FAC-US-10), sehingga pemakaian fisik ruang lebih relevan | Persentase menggambarkan seberapa penuh ruang secara fisik |
+| KD-09 | 2026-11-28 | Laporan kerusakan: pelapor semua peran Facility kecuali pimpinan; petugas pemeliharaan menangani **semua unit**; status hanya maju (Baru → Diproses → Selesai, Baru boleh langsung Selesai) lalu **Tutup**; foto opsional (JPG/PNG/WebP ≤ 5 MB) disimpan di disk `public` dengan nama acak | FAC-F-13 dan prototipe tidak membagi petugas per unit; AC-08.4 membedakan Selesai dan ditutup | Foto bisa dibuka siapa pun yang tahu URL-nya (nama acak); dievaluasi ulang di Langkah 4 (keamanan data) |
 | KD-04 | 2026-11-28 | Notifikasi kedaluwarsa bertingkat **Penting** | SRS 2.4 tidak menyebut tingkatnya; dampaknya setara penolakan (pemesan tidak mendapat ruang) | Selalu dikirim ke aplikasi dan email |
 
 ## Posisi saat ini (awal Phase 2)

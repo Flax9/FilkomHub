@@ -27,6 +27,7 @@ class FacilityRouteTest extends TestCase
         $home = match ($role) {
             Role::ADMIN_FASILITAS => '/facility/persetujuan',
             Role::PETUGAS_KEAMANAN => '/facility/verifikasi',
+            Role::PETUGAS_PEMELIHARAAN => '/facility/pemeliharaan',
             default => '/facility/ruang',
         };
         $this->actingAs($user)->get('/facility')->assertRedirect($home);

@@ -17,6 +17,19 @@ final class FacilityAccess
     /** Petugas keamanan: verifikasi booking sah per ruang (FAC-UC-12). */
     public const KEAMANAN = [Role::PETUGAS_KEAMANAN];
 
+    /** Petugas pemeliharaan: menangani laporan kerusakan semua unit (FAC-UC-14). */
+    public const PEMELIHARAAN = [Role::PETUGAS_PEMELIHARAAN];
+
+    /** Pelapor kerusakan (FAC-UC-13): semua peran Facility kecuali pimpinan. */
+    public const PELAPOR = [
+        Role::MAHASISWA,
+        Role::DOSEN,
+        Role::PENGURUS_ORGANISASI,
+        Role::ADMIN_FASILITAS,
+        Role::PETUGAS_KEAMANAN,
+        Role::PETUGAS_PEMELIHARAAN,
+    ];
+
     /** Admin unit pemilik ruang (FAC-UC-07, 09, 15). */
     public const ADMIN = [Role::ADMIN_FASILITAS];
 

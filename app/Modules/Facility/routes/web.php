@@ -4,6 +4,8 @@ use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Livewire\ApprovalQueue;
 use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
+use App\Modules\Facility\Livewire\DamageReportPage;
+use App\Modules\Facility\Livewire\MaintenanceQueue;
 use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomManagement;
@@ -19,6 +21,7 @@ Route::middleware(FacilityAccess::middleware(FacilityAccess::ALL))->group(functi
     Route::get('/', fn () => redirect()->route(match (true) {
         auth()->user()->hasRole(...FacilityAccess::ADMIN) => 'facility.approvals.index',
         auth()->user()->hasRole(...FacilityAccess::KEAMANAN) => 'facility.verify.index',
+        auth()->user()->hasRole(...FacilityAccess::PEMELIHARAAN) => 'facility.maintenance.index',
         default => 'facility.rooms.index',
     }))->name('dashboard');
 
@@ -31,6 +34,15 @@ Route::middleware(FacilityAccess::middleware(FacilityAccess::PEMESAN))->group(fu
     Route::get('/booking/baru', BookingForm::class)->name('rooms.book');                            // SCR-14
     Route::get('/booking/{booking:code}/selesai', BookingResult::class)->name('rooms.booked');       // SCR-15
     Route::get('/booking', MyBookings::class)->name('bookings.index');                               // SCR-16
+});
+
+Route::middleware(FacilityAccess::middleware(FacilityAccess::PELAPOR))->group(function () {
+    // Kontrak URL untuk Portal (FAC-F-20): /facility/kerusakan?ruang=F2.3
+    Route::get('/kerusakan', DamageReportPage::class)->name('damage.index');                         // FAC-F-13
+});
+
+Route::middleware(FacilityAccess::middleware(FacilityAccess::PEMELIHARAAN))->group(function () {
+    Route::get('/pemeliharaan', MaintenanceQueue::class)->name('maintenance.index');                 // FAC-UC-14
 });
 
 Route::middleware(FacilityAccess::middleware(FacilityAccess::KEAMANAN))->group(function () {

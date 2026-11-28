@@ -44,6 +44,7 @@ class RoomDetail extends Component
             'grid' => $availability->hourlyGrid($room, $date),
             'segments' => $availability->segments($room, $date),
             'canBook' => auth()->user()->hasRole(...FacilityAccess::PEMESAN),
+            'canReport' => auth()->user()->hasRole(...FacilityAccess::PELAPOR),
             'needsApproval' => $room->requires_approval || auth()->user()->hasRole(Role::PENGURUS_ORGANISASI),
         ])->title("{$room->code} {$room->name}");
     }

@@ -19,9 +19,14 @@
                 <span class="inline-flex items-center gap-1"><x-icon name="user-check" class="h-4 w-4" />Dikelola unit {{ $room->unitLabel() }}</span>
             </span>
         </x-slot:subtitle>
-        @if ($canBook && $room->is_active)
+        @if (($canBook && $room->is_active) || $canReport)
             <x-slot:actions>
-                <x-button wire:navigate :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date])">Booking ruang ini</x-button>
+                @if ($canBook && $room->is_active)
+                    <x-button wire:navigate :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date])">Booking ruang ini</x-button>
+                @endif
+                @if ($canReport)
+                    <x-button variant="secondary" wire:navigate :href="route('facility.damage.index', ['ruang' => $room->code])">Lapor kerusakan</x-button>
+                @endif
             </x-slot:actions>
         @endif
     </x-page-header>

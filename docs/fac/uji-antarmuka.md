@@ -190,10 +190,32 @@ Boleh dijalankan setelah skenario sebelumnya. Booking contoh E3.2 hari ini 09.00
 |---|---|---|---|---|---|---|
 | DB-FAC-04 | I5b | FAC-AC-07.4, FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_id, actor_user_id, new_values, created_at from facility.audit_logs where action = 'booking.verify_view' order by id"` | Satu baris untuk tiap pemeriksaan di UI-FAC-69 s.d. 71 (E3.2, A2.5, C1.2), pelaku Joko, berisi tanggal dan jumlah booking sah (`approved_bookings`: 1, 0, 0); membuka halaman tanpa memilih ruang tidak dicatat. Percobaan Rani dan Sari tercatat sebagai `access.denied` | | |
 
+### Skenario I5c: laporan kerusakan (FAC-F-13)
+
+Siapkan dua berkas di laptop: satu foto JPG/PNG di bawah 5 MB, dan satu berkas di atas 5 MB (atau berkas PDF untuk uji jenis berkas).
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-74 | 1 | FAC-UC-13 | Rani | Buka **Ruang**, lalu **Detail** F2.3, klik **Lapor kerusakan** | Header pencarian punya tombol "Lapor kerusakan"; dari detail ruang, halaman "Lapor kerusakan fasilitas" terbuka dengan ruang F2.3 sudah terpilih; menu "Lapor kerusakan" ada di sidebar | | |
+| UI-FAC-75 | 2 | FAC-AC-08.1 | Rani | Kosongkan ruang dan deskripsi, klik **Kirim laporan**; lalu pilih F2.3, isi deskripsi `rusak`, kirim lagi | Pertama: "Pilih ruang yang rusak." dan "Jelaskan kerusakannya."; kedua: "Jelaskan kerusakannya minimal 10 karakter…" | | |
+| UI-FAC-76 | 3 | FAC-AC-08.1 | Rani | Pilih berkas di atas 5 MB; lalu pilih berkas PDF | Galat "Foto maksimal 5 MB…" untuk berkas besar; "Berkas harus berupa foto JPG, PNG, atau WebP." untuk PDF; laporan tidak terkirim | | |
+| UI-FAC-77 | 4 | FAC-AC-08.1 | Rani | Isi deskripsi "Proyektor tidak menyala, kabel HDMI putus", pilih foto yang sah, klik **Kirim laporan**; lalu buka beranda Portal | Pratinjau foto tampil sebelum dikirim; toast "Laporan DR-… terkirim ke petugas pemeliharaan."; "Laporan saya" memuat laporan itu dengan status **Baru**, nomor DR-…, dan waktu; Portal: notifikasi Info "Laporan kerusakan diterima" | | |
+| UI-FAC-78 | 5 | FAC-AC-08.2 | Agus | Masuk | Langsung ke **Antrean perbaikan**; tab "Aktif (N)"; kartu F2.3 di urutan teratas (terbaru) berisi deskripsi, "Pelapor Rani Putri Lestari", waktu, nomor DR-…, tautan **Lihat foto** yang membuka foto | | |
+| UI-FAC-79 | 6 | FAC-AC-08.3 | Agus, lalu Rani | Agus klik **Proses**. Rani buka Portal dan Lapor kerusakan | Toast "Laporan DR-… kini Diproses. Pelapor sudah diberi tahu."; status Diproses. Rani: notifikasi "Laporan kerusakan DR-…: Diproses"; di Laporan saya status Diproses | | |
+| UI-FAC-80 | 7 | FAC-AC-08.3, 08.4 | Agus, lalu Rani | Agus klik **Tandai selesai**, lalu **Tutup laporan**, lalu buka tab **Riwayat** | Status Selesai lalu laporan hilang dari tab Aktif; di Riwayat tertulis "Ditutup …". Rani: notifikasi "…: Selesai"; Laporan saya menampilkan Selesai dan "Ditutup" | | |
+| UI-FAC-81 | 8 | FAC-AC-11.3 | Prof. Wahyu, Rani | Prof. Wahyu buka `/facility/kerusakan`; Rani buka `/facility/pemeliharaan` | Keduanya 403 dan tercatat sebagai `access.denied` | | |
+| UI-FAC-82 | 9 | FAC-NF-05 | Rani, Agus | Buka Lapor kerusakan dan Antrean perbaikan di lebar 360 px | Tanpa gulir horizontal; "Laporan saya" turun ke bawah formulir; tombol status tetap bisa ditekan | | |
+
+#### Pemeriksaan database I5c
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-05 | I5c | FAC-AC-08.1, 08.3, FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select d.id, d.status, d.photo_path is not null as ada_foto, d.closed_at, h.status as riwayat, h.actor_user_id from facility.damage_reports d join facility.damage_report_histories h on h.damage_report_id = d.id order by d.id, h.id"` | Laporan UI-FAC-77 punya foto, status Selesai, `closed_at` terisi; riwayat Baru (pelaku Rani), Diproses dan Selesai (pelaku Agus) | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 73 skenario UI + 4 pemeriksaan database (DB-FAC-01 s.d. 04) | | | |
+| 82 skenario UI + 5 pemeriksaan database (DB-FAC-01 s.d. 05) | | | |
 
 Kesimpulan penguji:

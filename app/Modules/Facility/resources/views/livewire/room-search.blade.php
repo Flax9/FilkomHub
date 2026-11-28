@@ -14,6 +14,7 @@
         @if ($canBook)
             <x-slot:actions>
                 <x-button variant="secondary" :href="route('facility.bookings.index')" wire:navigate>Booking saya</x-button>
+                <x-button variant="secondary" :href="route('facility.damage.index')" wire:navigate>Lapor kerusakan</x-button>
             </x-slot:actions>
         @endif
         @if ($slot)
