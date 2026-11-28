@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Modules\Facility;
+
+use App\Core\Models\Role;
+use App\Modules\Facility\Database\Seeders\FacilitySeeder;
+use App\Modules\Facility\Livewire\RoomDetail;
+use App\Modules\Facility\Livewire\RoomSearch;
+use App\Modules\Facility\Models\Booking;
+use App\Modules\Facility\Models\ClassSchedule;
+use App\Modules\Facility\Models\Room;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * SCR-12 dan SCR-13 terhadap database sungguhan (FAC-AC-01.1 s.d. 01.5, FAC-F-05, FAC-NF-07).
+ */
+class RoomSearchTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const MONDAY = '2026-11-30';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(CarbonImmutable::parse('2026-11-28 08:00')); // Sabtu, sebelum tanggal uji
+        $this->seed(FacilitySeeder::class);
+    }
+
+    public function test_daftar_ruang_tampil_dengan_status_dan_penyebab(): void
+    {
+        // Senin 10.00–12.00: F2.3 ada kuliah Pemrograman Lanjut, C1.2 nonaktif.
+        Livewire::withQueryParams(['date' => self::MONDAY, 'start' => '10:00', 'end' => '12:00'])
+            ->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->test(RoomSearch::class)
+            ->assertSee('F4.8')
+            ->assertSee('Jadwal kuliah: Pemrograman Lanjut (TI-B) (10.00–12.30)')
+            ->assertSee('Ruang nonaktif: Renovasi plafon')
+            ->assertSee('7 ruang sesuai filter');
+    }
+
+    public function test_filter_menampilkan_hanya_ruang_yang_memenuhi_semua_syarat(): void
+    {
+        Livewire::withQueryParams(['date' => self::MONDAY, 'start' => '13:00', 'end' => '15:00'])
+            ->actingAs($this->userWithRole(Role::DOSEN))
+            ->test(RoomSearch::class)
+            ->set('minCapacity', '40')
+            ->set('facilities', ['Sound system'])
+            ->assertSee('A2.5')
+            ->assertSee('F1.1')
+            ->assertDontSee('F2.3')
+            ->assertSee('2 ruang sesuai filter');
+    }
+
+    public function test_filter_tanpa_hasil_menyarankan_melonggarkan_filter(): void
+    {
+        Livewire::withQueryParams(['date' => self::MONDAY, 'start' => '13:00', 'end' => '15:00'])
+            ->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->test(RoomSearch::class)
+            ->set('minCapacity', '999')
+            ->assertSee('Tidak ada ruang yang sesuai')
+            ->assertSee('Coba longgarkan filter')
+            ->call('resetFilters')
+            ->assertSee('7 ruang sesuai filter');
+    }
+
+    public function test_jam_selesai_sebelum_mulai_menampilkan_galat(): void
+    {
+        Livewire::withQueryParams(['date' => self::MONDAY, 'start' => '15:00', 'end' => '13:00'])
+            ->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->test(RoomSearch::class)
+            ->assertSee('Waktu selesai harus setelah waktu mulai');
+    }
+
+    public function test_detail_ruang_menampilkan_informasi_dan_aturan(): void
+    {
+        $this->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->get('/facility/ruang/G1.4?date='.self::MONDAY)
+            ->assertOk()
+            ->assertSee('Lab Pemrograman')
+            ->assertSee('Laboratorium')               // unit pengelola
+            ->assertSee('Jam operasional 07.00–17.00')
+            ->assertSee('Diajukan paling lambat H-2')
+            ->assertSee('Perlu persetujuan admin unit');
+    }
+
+    public function test_grid_detail_menandai_jam_kuliah(): void
+    {
+        $room = Room::query()->where('code', 'G1.4')->firstOrFail();
+
+        Livewire::withQueryParams(['date' => self::MONDAY])
+            ->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->test(RoomDetail::class, ['room' => $room])
+            ->assertSee('Kuliah')
+            ->assertSee('Praktikum Algoritma');
+    }
+
+    public function test_sinkron_jadwal_kuliah_menyalin_dari_sistem_akademik(): void
+    {
+        ClassSchedule::query()->delete();
+
+        $this->artisan('facility:sync-class-schedules')->assertSuccessful();
+
+        $f23 = Room::query()->where('code', 'F2.3')->value('id');
+        $this->assertDatabaseHas('facility.class_schedules', [
+            'room_id' => $f23, 'weekday' => 1, 'course_name' => 'Pemrograman Lanjut',
+        ]);
+    }
+
+    public function test_database_menolak_dua_booking_aktif_yang_beririsan(): void
+    {
+        $room = Room::query()->where('code', 'F4.8')->firstOrFail();
+        $attributes = [
+            'room_id' => $room->id, 'user_id' => 1, 'title' => 'Diskusi', 'activity_type' => Booking::ACTIVITY_AKADEMIK,
+            'participants' => 5, 'person_in_charge' => 'Rani', 'status' => Booking::STATUS_DISETUJUI,
+        ];
+
+        Booking::query()->create($attributes + ['code' => 'BK-T-1', 'starts_at' => self::MONDAY.' 13:00', 'ends_at' => self::MONDAY.' 15:00']);
+
+        $this->expectException(QueryException::class); // exclusion constraint bookings_no_overlap
+        Booking::query()->create($attributes + ['code' => 'BK-T-2', 'starts_at' => self::MONDAY.' 14:00', 'ends_at' => self::MONDAY.' 16:00']);
+    }
+
+    public function test_booking_ditolak_tidak_menghalangi_booking_baru_di_database(): void
+    {
+        $room = Room::query()->where('code', 'F4.8')->firstOrFail();
+        $attributes = [
+            'room_id' => $room->id, 'user_id' => 1, 'title' => 'Diskusi', 'activity_type' => Booking::ACTIVITY_AKADEMIK,
+            'participants' => 5, 'person_in_charge' => 'Rani',
+            'starts_at' => self::MONDAY.' 13:00', 'ends_at' => self::MONDAY.' 15:00',
+        ];
+
+        Booking::query()->create($attributes + ['code' => 'BK-T-3', 'status' => Booking::STATUS_DITOLAK]);
+        Booking::query()->create($attributes + ['code' => 'BK-T-4', 'status' => Booking::STATUS_DIAJUKAN]);
+
+        $this->assertDatabaseCount('facility.bookings', 5); // 3 contoh seeder + 2
+    }
+}

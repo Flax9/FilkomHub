@@ -15,23 +15,25 @@ class AkademikDummyAdapter implements AcademicSystem
     /** Hari ISO (1 = Senin) => daftar [ruang, kode MK, nama MK, kelas, mulai, selesai]. */
     private const WEEKLY = [
         1 => [
-            ['F2.3', 'CIF62001', 'Rekayasa Perangkat Lunak', 'A', '07:00', '09:30'],
-            ['G1.2', 'CIF61003', 'Basis Data', 'B', '09:30', '12:00'],
+            ['F2.3', 'CIF61005', 'Pemrograman Lanjut', 'TI-B', '10:00', '12:30'],
+            ['G1.4', 'CIF61001', 'Praktikum Algoritma', 'TI-C', '07:00', '09:30'],
+            ['G1.4', 'CSI62004', 'Praktikum Pemrograman Web', 'SI-A', '13:00', '15:30'],
         ],
         2 => [
-            ['F3.7', 'CIF62005', 'Interaksi Manusia dan Komputer', 'A', '07:00', '09:30'],
-            ['F2.3', 'CIF61010', 'Jaringan Komputer', 'C', '12:50', '15:20'],
+            ['F2.3', 'CIF61003', 'Basis Data', 'TI-A', '07:00', '09:30'],
+            ['C1.2', 'CIF62005', 'Interaksi Manusia dan Komputer', 'TI-A', '09:30', '12:00'],
         ],
         3 => [
-            ['F2.3', 'CIF62001', 'Rekayasa Perangkat Lunak', 'B', '09:30', '12:00'],
-            ['A1.1', 'UBU60004', 'Kewirausahaan', 'A', '13:00', '15:30'],
+            ['A2.5', 'UBU60010', 'Kuliah Umum Etika Profesi', 'Umum', '09:30', '12:00'],
+            ['F2.3', 'CIF62001', 'Rekayasa Perangkat Lunak', 'TI-B', '13:00', '15:30'],
         ],
         4 => [
-            ['G1.2', 'CIF61003', 'Basis Data', 'A', '07:00', '09:30'],
-            ['F3.7', 'CIF62008', 'Kecerdasan Buatan', 'B', '15:30', '18:00'],
+            ['G1.4', 'CIF61003', 'Praktikum Basis Data', 'TI-A', '07:00', '09:30'],
+            ['F2.3', 'CIF62008', 'Kecerdasan Buatan', 'TI-C', '15:30', '18:00'],
         ],
         5 => [
-            ['F2.3', 'CIF61012', 'Sistem Operasi', 'A', '07:00', '09:30'],
+            ['F2.3', 'CIF61012', 'Sistem Operasi', 'TI-A', '07:00', '09:30'],
+            ['E3.2', 'CIF63001', 'Seminar Proposal Skripsi', 'TI', '13:00', '15:00'],
         ],
     ];
 

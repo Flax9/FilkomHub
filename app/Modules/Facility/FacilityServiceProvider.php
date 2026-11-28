@@ -5,7 +5,11 @@ namespace App\Modules\Facility;
 use App\Core\Contracts\AcademicSystem;
 use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
-use App\Modules\Facility\Livewire\Dashboard;
+use App\Modules\Facility\Console\SyncClassSchedules;
+use App\Modules\Facility\Livewire\RoomDetail;
+use App\Modules\Facility\Livewire\RoomSearch;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -26,21 +30,32 @@ class FacilityServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'facility');
+        Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'facility'); // <x-facility::dayline>
 
         Route::middleware(['web', 'auth'])
             ->prefix('facility')
             ->name('facility.')
             ->group(__DIR__.'/routes/web.php');
 
-        Livewire::component('facility.dashboard', Dashboard::class);
+        Livewire::component('facility.room-search', RoomSearch::class);
+        Livewire::component('facility.room-detail', RoomDetail::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([SyncClassSchedules::class]);
+        }
+
+        // Penjadwal (service `scheduler`): jadwal kuliah tersinkron paling lambat tiap jam (FAC-NF-11).
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('facility:sync-class-schedules')->hourly()->withoutOverlapping();
+        });
 
         $this->app->make(NavigationRegistry::class)->add(
             group: 'Fasilitas',
             label: 'Ruang',
-            route: 'facility.dashboard',
+            route: 'facility.rooms.index',
             icon: 'door-open',
             roles: FacilityAccess::ALL,
-            active: 'facility.*',
+            active: 'facility.rooms.*',
         );
     }
 }
