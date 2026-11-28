@@ -4,6 +4,7 @@ namespace Tests\Modules\Facility;
 
 use App\Core\Contracts\AcademicSystem;
 use App\Core\Models\Role;
+use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Livewire\Dashboard;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,7 +18,7 @@ class FacilityRouteTest extends TestCase
 
     public static function allowedRoles(): array
     {
-        return ['mahasiswa' => [Role::MAHASISWA], 'dosen' => [Role::DOSEN], 'admin_fasilitas' => [Role::ADMIN_FASILITAS]];
+        return array_combine(FacilityAccess::ALL, array_map(fn ($r) => [$r], FacilityAccess::ALL));
     }
 
     #[DataProvider('allowedRoles')]

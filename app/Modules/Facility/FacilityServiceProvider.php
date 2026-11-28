@@ -3,7 +3,6 @@
 namespace App\Modules\Facility;
 
 use App\Core\Contracts\AcademicSystem;
-use App\Core\Models\Role;
 use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
 use App\Modules\Facility\Livewire\Dashboard;
@@ -40,7 +39,7 @@ class FacilityServiceProvider extends ServiceProvider
             label: 'Ruang',
             route: 'facility.dashboard',
             icon: 'door-open',
-            roles: [Role::MAHASISWA, Role::DOSEN, Role::ADMIN_FASILITAS],
+            roles: FacilityAccess::ALL,
             active: 'facility.*',
         );
     }
