@@ -32,8 +32,8 @@ Status per 28 November 2026, setelah commit I3.
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Belum dijalankan |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | Belum dijalankan (UI-FAC-01 s.d. 27) |
 | I2 booking inti | 40 tes, lulus (3 tes ditambah di I3 untuk KD-01) | A1–A6, B1–B5, C1–C4 lulus | Belum dijalankan (UI-FAC-28 s.d. 43) |
-| I3 persetujuan admin | 19 tes, lulus | Belum dijalankan | Belum dijalankan (UI-FAC-44 s.d. 55) |
-| **Total** | **122 tes, 347 assertion, lulus** | | **0 dari 55 skenario** |
+| I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | Belum dijalankan (UI-FAC-44 s.d. 55) |
+| **Total** | **122 tes, 347 assertion, lulus** | | **0 dari 55 skenario, 0 dari 1 pemeriksaan database** |
 
 ## Inventaris tes otomatis
 
@@ -134,6 +134,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | BookingApprovalService 11/11, ApprovalQueue 8/8, tes I1–I2 yang disesuaikan lulus. Seluruh suite **122 lulus (347 assertion)**. Jadwal `facility:expire-bookings` (tiap menit) dan `facility:sync-class-schedules` (tiap jam) terdaftar. `/facility` mengarahkan admin ke antrean; halaman antrean 200 dengan "Antrean (1)" |
 | Catatan | Tes menemukan **DEF-01** (galat server saat menolak tanpa alasan) sebelum commit; sudah diperbaiki dan diberi tes regresi. Lima tes I1–I2 diperbarui karena KD-01 dan bertambahnya data contoh (3 menjadi 5 booking) |
 
+### T-LOG-09 · 28 Nov 2026 · Pengecekan manual I3 oleh ketua dev
+
+| Item | Isi |
+|---|---|
+| Penguji | Ketua dev (pemilik FAC) |
+| Cakupan | I3 persetujuan admin dan penyesuaian KD-01 |
+| Cara | Daftar pengecekan I3 bagian A, B, dan C1–C3 |
+| Hasil | **A1–A7, B1–B5, C1–C3 lulus semua.** Constraint `bookings_no_overlap` kini hanya untuk status Disetujui (C1); dua pengajuan G1.4 yang bentrok boleh sama-sama Diajukan (C2); mengubah keduanya menjadi Disetujui ditolak database dengan *conflicting key value violates exclusion constraint* (C3), dan tidak ada baris yang berubah |
+| Catatan | **C4 ditunda** karena membutuhkan data hasil uji antarmuka I3; dipindah ke `docs/fac/uji-antarmuka.md` sebagai DB-FAC-01 |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01, sudah diverifikasi).
@@ -149,7 +159,7 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Uji antarmuka manual | 55 skenario di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
+| Uji antarmuka manual | 55 skenario dan 1 pemeriksaan database (DB-FAC-01) di `docs/fac/uji-antarmuka.md` | Dijalankan ketua dev; hasil diisi di dokumen itu lalu dicatat sebagai entri log baru |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |

@@ -120,10 +120,18 @@ Catatan I3:
 - Tombol **Tolak** berwarna netral, bukan merah: varian merah menunggu catatan T-05. Menu Persetujuan booking belum menampilkan badge jumlah (catatan T-07). Keduanya bukan defect.
 - UI-FAC-53 mengubah data langsung di database untuk mensimulasikan waktu berjalan; jalankan hanya di lingkungan development.
 
+#### Pemeriksaan database setelah skenario I3
+
+Dijalankan **setelah** UI-FAC-44 s.d. 55 selesai, karena membutuhkan data hasil skenario tersebut. Berasal dari daftar pengecekan I3 butir C4 (ditunda sampai uji antarmuka dijalankan).
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-01 | I3 C4 | FAC-NF-08, KD-03, KD-04 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_id, actor_user_id, created_at from facility.audit_logs where action in ('booking.approve', 'booking.reject', 'booking.auto_reject', 'booking.expire') order by id"` | Ada keempat aksi sesuai skenario: `booking.reject` (UI-FAC-50, pelaku Sari), `booking.approve` (UI-FAC-51 pelaku Sari, UI-FAC-52 pelaku Hendra), `booking.auto_reject` (UI-FAC-52, pelaku Hendra), `booking.expire` (UI-FAC-53, `actor_user_id` kosong karena dilakukan sistem) | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 55 | | | |
+| 55 skenario UI + 1 pemeriksaan database (DB-FAC-01) | | | |
 
 Kesimpulan penguji:
