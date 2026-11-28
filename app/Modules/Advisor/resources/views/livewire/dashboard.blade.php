@@ -14,7 +14,7 @@
     @if (! $isStudent)
         <x-card>
             <x-empty-state icon="graduation-cap" title="Dasbor studi khusus mahasiswa">
-                Daftar mahasiswa bimbingan untuk Dosen PA akan tersedia di halaman tersendiri.
+                Dosen PA dapat memantau mahasiswa bimbingan melalui menu Mahasiswa bimbingan.
             </x-empty-state>
         </x-card>
     @elseif (! $summary)

@@ -8,6 +8,10 @@ use App\Core\Services\NavigationRegistry;
 use App\Modules\Advisor\Adapters\AkademikRecordsDummyAdapter;
 use App\Modules\Advisor\Console\SyncAcademicDataCommand;
 use App\Modules\Advisor\Livewire\Dashboard;
+use App\Modules\Advisor\Livewire\RegulationPage;
+use App\Modules\Advisor\Livewire\StudyPlanPage;
+use App\Modules\Advisor\Livewire\SupervisionDetail;
+use App\Modules\Advisor\Livewire\SupervisionList;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -47,14 +51,15 @@ class AdvisorServiceProvider extends ServiceProvider
             ->group(__DIR__.'/routes/web.php');
 
         Livewire::component('advisor.dashboard', Dashboard::class);
+        Livewire::component('advisor.study-plan', StudyPlanPage::class);
+        Livewire::component('advisor.supervision-list', SupervisionList::class);
+        Livewire::component('advisor.supervision-detail', SupervisionDetail::class);
+        Livewire::component('advisor.regulation', RegulationPage::class);
 
-        $this->app->make(NavigationRegistry::class)->add(
-            group: 'Akademik',
-            label: 'Dasbor studi',
-            route: 'advisor.dashboard',
-            icon: 'graduation-cap',
-            roles: [Role::MAHASISWA, Role::DOSEN],
-            active: 'advisor.*',
-        );
+        $nav = $this->app->make(NavigationRegistry::class);
+        $nav->add('Akademik', 'Dasbor studi', 'advisor.dashboard', 'graduation-cap', [Role::MAHASISWA], 'advisor.dashboard');
+        $nav->add('Akademik', 'Rencana studi', 'advisor.plan', 'calendar-days', [Role::MAHASISWA], 'advisor.plan');
+        $nav->add('Akademik', 'Mahasiswa bimbingan', 'advisor.supervision', 'users', [Role::DOSEN], 'advisor.supervision*');
+        $nav->add('Akademik', 'Parameter regulasi', 'advisor.regulation', 'info', [Role::STAF_AKADEMIK], 'advisor.regulation');
     }
 }
