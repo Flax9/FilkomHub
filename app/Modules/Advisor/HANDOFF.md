@@ -188,9 +188,14 @@ sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe
   dinotifikasi); portofolio contoh hanya untuk Rani.
 - Data demo: Andi Saputra (`Database/data/akademik_dummy.php`, smt 13, 140 SKS, IP smt 12 = 1,00)
   memicu `ip_rendah` + `masa_studi`; Rani memicu `sks_tertinggal` (tertinggal 19). Dosen PA keduanya Budi.
-- Tes: 134 passed (Advisor 104; `EarlyWarningRulesTest` 8, `EarlyWarningTest` 15). Uji di aplikasi
+- Tes: 136 passed (Advisor 106; `EarlyWarningRulesTest` 8, `EarlyWarningTest` 17). Uji di aplikasi
   berjalan: banner Rani/Andi, tag di daftar Budi, 6 notifikasi penting; sinkron ulang tidak
-  menambah notifikasi. **Belum**: uji tampilan banner di peramban 360 px dan pembaca layar (TC-ADV-EW-25).
+  menambah notifikasi.
+- Uji browser otomatis C-2 (Playwright, Chromium, oleh Claude, 29-11-2026): **9/9 Pass**, termasuk
+  ujung ke ujung AC-11.3 (ambang diubah lewat halaman regulasi → peringatan Rani Selesai) dan
+  360 px. Sesudahnya kalimat data dasar diseragamkan ("IP semester ke-12: 1,00 (ambang < 2,00).")
+  dan banner memakai `role="region"` + `aria-labelledby` (bukan `alert`, karena tampil saat halaman
+  dimuat). **Belum**: pembaca layar (TC-ADV-EW-26) dan uji browser ulang untuk format kalimat baru.
 
 #### Keputusan desain: syarat `masa_studi` (klarifikasi requirement)
 - Teks ADV-AC-11.1 menyebut "sisa masa studi ≤ ambang" saja. Pemilik ADV memutuskan (29-11-2026)
