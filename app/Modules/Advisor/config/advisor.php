@@ -26,9 +26,11 @@ return [
         'enabled' => (bool) env('ADVISOR_AI_ENABLED', false),
         'url' => rtrim((string) env('ADVISOR_AI_URL', 'http://ai-service:8000'), '/'),
 
-        // ADV-NF-01: rekomendasi <= 5 detik. Batch risiko dijalankan setelah sinkron (tidak interaktif).
-        'timeout' => (float) env('ADVISOR_AI_TIMEOUT', 5),
-        'connect_timeout' => (float) env('ADVISOR_AI_CONNECT_TIMEOUT', 2),
+        // ADV-NF-01: rekomendasi <= 5 detik, jadi batas tunggu jalur 4 detik + connect 1 detik agar
+        // fallback dan render tetap di bawah 5 detik saat ai-service macet (DEF-ADV-013). Batch risiko
+        // dijalankan setelah sinkron (tidak interaktif), jadi tetap 20 detik.
+        'timeout' => (float) env('ADVISOR_AI_TIMEOUT', 4),
+        'connect_timeout' => (float) env('ADVISOR_AI_CONNECT_TIMEOUT', 1),
         'batch_timeout' => (float) env('ADVISOR_AI_BATCH_TIMEOUT', 20),
         'batch_size' => (int) env('ADVISOR_AI_BATCH_SIZE', 200),
 

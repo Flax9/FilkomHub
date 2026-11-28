@@ -101,8 +101,8 @@ class AIAdapterTest extends TestCase
     public function test_konfigurasi_bawaan_flag_mati_dan_timeout(): void
     {
         $config = require base_path('app/Modules/Advisor/config/advisor.php');
-        $this->assertSame(5.0, (float) $config['ai']['timeout']);
-        $this->assertSame(2.0, (float) $config['ai']['connect_timeout']);
+        $this->assertSame(4.0, (float) $config['ai']['timeout']);
+        $this->assertSame(1.0, (float) $config['ai']['connect_timeout']);
         $this->assertSame(20.0, (float) $config['ai']['batch_timeout']);
         $this->assertSame(['jalur' => 'career-b-v2', 'risiko' => 'risk-a-v2'], $config['ai']['model_versions']);
         $this->assertInstanceOf(HttpAIAdapter::class, app(AIAdapter::class));
@@ -179,6 +179,27 @@ class AIAdapterTest extends TestCase
 
         $this->assertSame('rule_only', $p->source);
         $this->assertStringStartsWith($code, $p->fallbackReason);
+    }
+
+    /**
+     * DEF-ADV-013 / ADV-NF-01: ai-service macet (koneksi diterima, tidak pernah menjawab).
+     * Fallback harus selesai di bawah 5 detik (timeout jalur 4 detik).
+     */
+    public function test_jalur_service_macet_fallback_di_bawah_5_detik(): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        $this->assertNotFalse($server, $errstr);
+        config(['advisor.ai.url' => 'http://'.stream_socket_get_name($server, false)]);
+
+        $start = microtime(true);
+        $p = $this->adapter()->predictCareer($this->career());
+        $elapsed = microtime(true) - $start;
+        fclose($server);
+
+        $this->assertSame('rule_only', $p->source);
+        $this->assertStringStartsWith('timeout', $p->fallbackReason);
+        $this->assertGreaterThanOrEqual(3.9, $elapsed);
+        $this->assertLessThan(5.0, $elapsed, "Fallback {$elapsed} dtk melewati ADV-NF-01.");
     }
 
     public function test_jalur_flag_mati_tanpa_request_http(): void

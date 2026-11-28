@@ -380,8 +380,8 @@ Belum: batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (
     `source` (ai | rule_only), `model_version`, kelas/tingkat, `probabilitas`, `faktor` /
     `jalur_keputusan`, `jalur_kedua`, `peringatan`, `penyesuaian`, `fallback_reason`.
     Di-bind ke `HttpAIAdapter` (singleton) di `AdvisorServiceProvider`.
-  - `HttpAIAdapter`: kirim `spec_sha256` dari `FeatureSpec` (+ `konteks` risiko); jalur timeout 5 dtk,
-    connectTimeout 2 dtk; risiko batch per `batch_size` (200), timeout 20 dtk; kegagalan satu batch
+  - `HttpAIAdapter`: kirim `spec_sha256` dari `FeatureSpec` (+ `konteks` risiko); jalur timeout 4 dtk,
+    connectTimeout 1 dtk (DEF-ADV-013; semula 5 dan 2 dtk); risiko batch per `batch_size` (200), timeout 20 dtk; kegagalan satu batch
     hanya memengaruhi batch itu. Fallback ke `RuleOnlyAIAdapter` bila flag mati, timeout/koneksi
     gagal, non-2xx (termasuk 409/422), JSON tidak valid/tidak sesuai kontrak, atau `spec_sha256` /
     `model_version` tidak cocok. Kode `fallback_reason`: `ai_dimatikan`, `timeout`, `koneksi_gagal`,
@@ -395,7 +395,7 @@ Belum: batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (
     risiko termasuk batas 2,49/2,50, 0,74/0,75, 3/4, 1/2, −0,16/−0,15 × smt 8, 9-144, 9-143, 10;
     7 kasus jalur termasuk seri), dijaga pytest dan `RuleOnlyParityTest`.
   - Config modul `advisor.ai`: `enabled` (`ADVISOR_AI_ENABLED`, bawaan **false**), `url`,
-    `timeout` 5, `connect_timeout` 2, `batch_timeout` 20, `batch_size` 200, `model_versions`
+    `timeout` 4, `connect_timeout` 1 (DEF-ADV-013), `batch_timeout` 20, `batch_size` 200, `model_versions`
     (career-b-v2, risk-a-v2). `.env` lokal perlu `ADVISOR_AI_ENABLED=true` dan `ADVISOR_AI_URL`
     dari `.env.example` agar mode ai aktif di aplikasi.
   - Tes: `AIAdapterTest` 27 (`Http::fake`: sukses, timeout, koneksi gagal, 500, 409, 422, JSON rusak,
@@ -476,7 +476,7 @@ User Manual, dan Technical Documentation. Aturannya:
    (T1–T2 selesai, lihat bagian 3 "Sprint C bagian 3"). Catatan rencana awal di bawah sudah
    diperbarui oleh keputusan 29-11-2026 (14 fitur Model B, Model A ikut dikerjakan, validasi
    rekomendasi bersama draf rencana studi, tombol "Tambah ke rencana"):
-   - `AIAdapter` interface; `RuleOnlyAIAdapter` (fallback) dan `HttpAIAdapter` (timeout 5 dtk)
+   - `AIAdapter` interface; `RuleOnlyAIAdapter` (fallback) dan `HttpAIAdapter` (timeout 4 dtk sejak DEF-ADV-013)
      dengan feature flag `ADVISOR_AI_ENABLED`.
    - Container `ai-service/` (FastAPI + scikit-learn) – **perubahan `docker-compose.yml` adalah
      area bersama**, buat sebagai commit `chore(core):` terpisah.
