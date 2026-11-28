@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T2: spesifikasi fitur + generator data sintetis; Sprint C bagian 2: early warning;
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T4: spesifikasi fitur, generator data sintetis, training + evaluasi Model A dan B; Sprint C bagian 2: early warning;
 sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
@@ -216,9 +216,11 @@ sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe
 
 ### Sprint C bagian 3 (berjalan): lapisan AI, Model B jalur karier + Model A risiko studi
 Rencana disetujui pemilik ADV pada 29-11-2026: 11 tahap (T1–T11), review per tahap.
-**Selesai: T1–T2** (spesifikasi fitur, extractor PHP, generator data sintetis). Belum: training
-(T3–T4), serving FastAPI (T5), `chore(core)` compose/.env/CONTRIBUTING (T6), adapter AI (T7),
-batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
+**Selesai: T1–T2** (spesifikasi fitur, extractor PHP, generator data sintetis; direview Claude
+sesi chat secara independen: pytest/PHPUnit lulus, sha256 CSV identik) dan **T3–T4** (training +
+evaluasi kedua model, menunggu review). Belum: serving FastAPI (T5), `chore(core)`
+compose/.env/CONTRIBUTING (T6), adapter AI (T7), batch risiko + tampilan (T8), rekomendasi +
+halaman (T9–T10), dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
   CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
@@ -245,22 +247,54 @@ batch risiko + tampilan (T8), rekomendasi + halaman (T9–T10), dokumen (T11).
   - Generator membangkitkan data **mentah** (transkrip + portofolio), lalu fitur dihitung
     `app/features.py` yang sama dengan serving; nilai MK dibulatkan ke huruf karena aplikasi hanya
     melihat huruf.
-  - Model B: jalur laten → kemampuan per rumpun (μ, σ 0,45) → nilai per MK (τ 0,35) → MK pilihan
-    softmax(1,5·a_k) → portofolio Poisson; noise label η 0,08; N 2.000, seed 20261129.
+  - Model B: jalur laten → kemampuan per rumpun a_k = μ[t,k] + **g** + ε_k (σ 0,45) → nilai per MK
+    (τ 0,35) → MK pilihan softmax(1,5·a_k) → portofolio Poisson; noise label η 0,08; N 2.000,
+    seed 20261129.
+  - **Keputusan sebelum training (pemilik ADV, 29-11-2026): kemampuan akademik umum g ~ N(0, 0,40²)**
+    per mahasiswa, ditambahkan ke kelima rumpun dan rumpun "umum" (`g_sd` di `config/generator_b.yaml`).
+    Alasan realisme, bukan skor (belum ada model dilatih): tanpa g, SD IPK sintetis hanya 0,21,
+    sehingga Andi (IPK 2,22) berada di persentil 0,1 % (z = −3,5) dan Rani (3,41) di persentil
+    99,0 % distribusi latih; di Model A keduanya wajar (persentil 11,7 % dan 70,1 %). Setelah g:
+    SD IPK 0,418; Andi persentil 4,6 % (z −1,72), Rani 86,0 % (z +1,12). Informasi jalur tetap ada
+    pada selisih antarrumpun. Tes generator menjaga SD IPK di 0,35–0,60.
   - Model A: risiko laten r → kemampuan, tren, volatilitas IP → kegagalan sigmoid(−3 + 1,1 r) →
     **pengulangan MK** (E diulang 0,7; D/D+ diperbaiki 0,3) dengan **batas SKS dari IP semester
     sebelumnya** → simulasi sampai lulus/semester 14. Label = hasil studi (lulus ≤ 9 rendah,
     10–14 sedang, tidak lulus tinggi), noise η 0,07; fitur hanya dari semester < s; N 3.000,
     seed 20261130. Parameter **tidak disetel demi skor**.
 - **Statistik data (T2, apa adanya)**:
-  - B: proporsi laten 29,6/24,7/19,1/16,0/10,6 % (π 30/25/18/17/10); noise 8,3 %; IPK rata-rata
-    2,94, SD hanya 0,21 (lebih sempit dari kenyataan karena IPK = rata-rata banyak MK).
+  - B (setelah g): proporsi laten 31,8/24,9/17,3/16,4/9,6 % (π 30/25/18/17/10); noise 8,1 %; IPK
+    rata-rata 2,94, SD 0,418; nilai_rumpun_* SD 0,61–0,71. Sebelum g (T2 awal): SD IPK 0,21.
   - A: proporsi laten **70,0/19,9/10,1 %** (rendah/sedang/tinggi), lebih timpang dari target kasar
     55/30/15 di rencana; dilaporkan, tidak disetel. Noise 8,0 %. 66,3 % mahasiswa punya MK diulang
     di riwayat teramati. 28.950 semester tersimulasi: **0** melebihi batas SKS; 5.275 tepat di batas.
 - **Keterbatasan generator**: B tanpa pengulangan MK; A tanpa prasyarat MK; generator A memakai 24
   SKS untuk semester 1 (aplikasi: 15 bila belum ada IP); satu kurikulum (TIF-2020).
-- Tes: pytest 27 passed; PHPUnit 147 passed (`FeatureParityTest` 11).
+- **Hasil T3–T4** (nested CV 5×5, data sintetis; laporan lengkap `docs/evaluasi-model-b.md` dan
+  `docs/evaluasi-model-a.md`; macro-F1 rata-rata ± SD 5 fold):
+
+  | Model | Decision Tree | Logistic Regression | Mayoritas | Aturan | Pohon final |
+  |---|---|---|---|---|---|
+  | B jalur (`career-b-v1`) | 0,440 ± 0,032 | 0,589 ± 0,012 | 0,095 | 0,571 ± 0,028 | max_depth 5 |
+  | A risiko (`risk-a-v1`) | **0,730 ± 0,009** | 0,694 ± 0,020 | 0,264 | 0,492 ± 0,016 | max_depth 3, class_weight None |
+
+  - **Model B: pohon TIDAK mengungguli baseline aturan** (kalah di 5/5 fold, selisih −0,131) maupun
+    LR (−0,149). Diagnostik (tidak dipakai): pohon lebih dalam 6–10 hanya 0,463; nilai rumpun
+    relatif (dikurangi rata-rata 5 rumpun) menaikkan pohon dangkal ke 0,545. Penyebab: label jalur
+    ditentukan rumpun yang **relatif** terkuat, sedangkan `g` menggeser semua rumpun bersama; pohon
+    membelah pada ambang absolut satu fitur. **Keputusan terbuka untuk pemilik ADV** sebelum T5:
+    pertahankan pohon, ubah fitur (spec baru → hash baru, paritas ulang), atau serve LR untuk B.
+  - **Model A: pohon mengungguli** LR (5/5 fold, +0,036) dan aturan (5/5 fold, +0,238). Pohon final
+    terutama memakai `ip_rata_3_terakhir`, `ipk_kumulatif`, `n_mk_tidak_lulus`. Baseline aturan
+    (= fallback `rule_only`) cenderung memberi "sedang" pada mahasiswa berlabel rendah (900 dari
+    1.969), sehingga fallback lebih pesimis daripada model.
+  - Proporsi Model A 70,0/19,9/10,1 % menyimpang dari target kasar 55/30/15; dicatat di laporan,
+    tidak disetel.
+  - Artefak (di-commit, reprodusibel): `ai-service/models/career-b-v1.joblib` sha256
+    `f2d16bd6…46ff2c`, `risk-a-v1.joblib` sha256 `adafbb61…d1b9b2`; `.meta.json` memuat
+    hiperparameter, spec_sha256, parameter generator, data_sha256, ringkasan evaluasi, versi pustaka.
+- Tes: pytest 43 passed (termasuk `test_train.py` 15: artefak/meta, reprodusibilitas, isi laporan,
+  nilai batas aturan risiko); PHPUnit 147 passed (`FeatureParityTest` 11).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |

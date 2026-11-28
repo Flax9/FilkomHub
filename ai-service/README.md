@@ -58,10 +58,33 @@ Dengan image ini (Python 3.12.16, numpy 2.1.3, scikit-learn 1.5.2) dan config ba
 
 | Perintah | sha256 CSV |
 |---|---|
-| `python -m app.generate --model jalur --out data/jalur.csv` (N 2.000, seed 20261129) | `7322aa2825ed168f267e20910c56f6f8105f68d17be31f30d467fe551cb1c5be` |
+| `python -m app.generate --model jalur --out data/jalur.csv` (N 2.000, seed 20261129, dengan kemampuan umum `g_sd` 0,40) | `251db99a90296dd037c351c4d20f91231f0b095ab15668a5854c05be925cc5a7` |
 | `python -m app.generate --model risiko --out data/risiko.csv` (N 3.000, seed 20261130) | `2af778b3b67024e4a9935ce814397eae6f5d5ce759fb95a7d6550fb8cc8e7359` |
 
 Versi numpy berbeda dapat mengubah urutan bilangan acak, sehingga hash ikut berubah.
+Hash `jalur` sebelum penambahan `g` (review T1–T2) adalah `7322aa28…b1c5be`.
+
+## Training dan evaluasi (T3–T4)
+
+```powershell
+docker run --rm -v "${PWD}/ai-service:/srv" -v "${PWD}/app/Modules/Advisor/docs:/reports" filkomhub-ai:dev python train.py --model jalur  --report /reports/evaluasi-model-b.md
+docker run --rm -v "${PWD}/ai-service:/srv" -v "${PWD}/app/Modules/Advisor/docs:/reports" filkomhub-ai:dev python train.py --model risiko --report /reports/evaluasi-model-a.md
+```
+
+Keluaran: `models/career-b-v1.{joblib,meta.json}`, `models/risk-a-v1.{joblib,meta.json}`, dan laporan
+`app/Modules/Advisor/docs/evaluasi-model-{b,a}.md`. Nested CV (luar 5 fold untuk angka, dalam 5 fold
+untuk hiperparameter); Decision Tree vs Logistic Regression vs baseline mayoritas vs baseline
+aturan (`app/rules.py`, sama dengan fallback `rule_only`). Training reprodusibel:
+
+| Artefak | sha256 |
+|---|---|
+| `models/career-b-v1.joblib` | `f2d16bd69a9feefcc633078f469cc1ac358b05942f9dc8be379f97c74346ff2c` |
+| `models/risk-a-v1.joblib` | `adafbb61dac93fb682feb231d7011b8f9ec266272fa046d2034a4bd213d1b9b2` |
+
+`data_sha256` di setiap `.meta.json` sama dengan sha256 CSV `app.generate` di atas.
+
+Artefak `.joblib` hanya aman dimuat oleh layanan ini dengan versi scikit-learn yang sama
+(1.5.2); jangan memuat berkas `.joblib` dari sumber lain.
 
 ### Paritas fitur dengan Laravel
 

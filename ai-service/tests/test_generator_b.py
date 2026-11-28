@@ -59,6 +59,14 @@ def test_fitur_dalam_rentang_spec(data):
             assert lo <= v <= hi, (s["id"], k, v)
 
 
+def test_sebaran_ipk_realistis(data):
+    """Dengan kemampuan umum g (g_sd 0,40) SD IPK berada di 0,35-0,60 (tanpa g hanya ~0,21)."""
+    ipk = [career_features(SPEC, s)["ipk_kumulatif"] for s in data]
+    mean = sum(ipk) / len(ipk)
+    sd = (sum((x - mean) ** 2 for x in ipk) / len(ipk)) ** 0.5
+    assert 0.35 <= sd <= 0.60, sd
+
+
 def test_rumpun_jalur_lebih_tinggi_pada_rata_rata(data):
     # Sanity generator: rata-rata nilai rumpun utama jalur laten > rata-rata rumpun lain.
     main = {k["kode"]: k["rumpun_utama"] for k in SPEC["models"]["jalur"]["kelas"]}

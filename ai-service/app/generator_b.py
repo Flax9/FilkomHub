@@ -1,7 +1,8 @@
 """Generator data sintetis Model B (jalur karier) dengan model generatif laten.
 
     jalur laten  t ~ Categorical(pi)
-    kemampuan    a_k = mu[t,k] + N(0, sigma^2)           (5 rumpun; 'umum' = mu_umum + N(0, sigma^2))
+    kemampuan    g ~ N(0, g_sd^2) (kemampuan akademik umum, sama untuk semua rumpun)
+                 a_k = mu[t,k] + g + N(0, sigma^2)       (5 rumpun; 'umum' = mu_umum + g + N(0, sigma^2))
     nilai MK     huruf_terdekat(clip(a_k + N(0, tau^2), 0, 4))
     MK pilihan   dipilih softmax(gamma * a_k) dari MK pilihan yang tersedia
     sertifikat_k ~ Poisson(lambda * f * exp(beta * (a_k - 2.5))), f = (s - 1) / 8
@@ -41,8 +42,9 @@ def generate(spec: dict, config: dict | None = None, n: int | None = None, seed:
     students = []
     for i in range(n):
         t = int(rng.choice(len(classes), p=cfg["pi"]))
-        ability = dict(zip(clusters, mu[t] + rng.normal(0.0, cfg["sigma"], len(clusters))))
-        ability["umum"] = cfg["mu_umum"] + rng.normal(0.0, cfg["sigma"])
+        g = rng.normal(0.0, cfg["g_sd"])
+        ability = dict(zip(clusters, mu[t] + g + rng.normal(0.0, cfg["sigma"], len(clusters))))
+        ability["umum"] = cfg["mu_umum"] + g + rng.normal(0.0, cfg["sigma"])
         s = int(rng.integers(s_lo, s_hi + 1))
 
         history: list[list] = []

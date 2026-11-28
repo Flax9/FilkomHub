@@ -16,7 +16,13 @@ mu:
   - [2.9, 2.6, 2.5, 2.9, 3.5]   # UI/UX
 mu_umum: 2.9
 
-sigma: 0.45        # sebaran kemampuan individu per rumpun
+# Kemampuan akademik umum per mahasiswa: a_k = mu[t,k] + g + eps_k, g ~ N(0, g_sd^2); g yang sama
+# juga ditambahkan ke rumpun "umum". Keputusan pemilik ADV 29-11-2026 SEBELUM training (realisme,
+# bukan skor): tanpa g, SD IPK sintetis hanya 0,21 sehingga Andi (IPK 2,22) berada di persentil
+# 0,1% (z = -3,5) dan Rani (3,41) di persentil 99,0% distribusi latih. Informasi jalur tetap ada
+# pada selisih antarrumpun.
+g_sd: 0.40
+sigma: 0.45        # sebaran kemampuan individu per rumpun (eps_k)
 tau: 0.35          # noise nilai per MK (sebelum dibulatkan ke huruf)
 eta: 0.08          # noise label (label diganti jalur lain secara acak)
 gamma: 1.5         # kecenderungan memilih MK pilihan di rumpun kuat: softmax(gamma * a_k)
