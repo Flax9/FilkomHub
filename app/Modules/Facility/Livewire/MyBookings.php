@@ -2,6 +2,7 @@
 
 namespace App\Modules\Facility\Livewire;
 
+use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Models\Booking;
 use App\Modules\Facility\Services\BookingRejected;
 use App\Modules\Facility\Services\BookingService;
@@ -152,7 +153,9 @@ class MyBookings extends Component
     private function find(int $bookingId): Booking
     {
         $booking = Booking::query()->with('room')->find($bookingId);
-        abort_unless($booking && $booking->user_id === auth()->id(), 403);
+        if (! $booking || $booking->user_id !== auth()->id()) {
+            FacilityAccess::deny('booking', $bookingId);
+        }
 
         return $booking;
     }

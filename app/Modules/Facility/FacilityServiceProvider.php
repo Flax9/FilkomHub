@@ -8,11 +8,13 @@ use App\Core\Services\NavigationRegistry;
 use App\Modules\Facility\Adapters\AkademikDummyAdapter;
 use App\Modules\Facility\Console\ExpireBookings;
 use App\Modules\Facility\Console\SyncClassSchedules;
+use App\Modules\Facility\Http\Middleware\LogDeniedAccess;
 use App\Modules\Facility\Livewire\ApprovalQueue;
 use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
 use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
+use App\Modules\Facility\Livewire\RoomManagement;
 use App\Modules\Facility\Livewire\RoomSearch;
 use App\Modules\Facility\Services\RoomSnapshotService;
 use Illuminate\Console\Scheduling\Schedule;
@@ -42,7 +44,8 @@ class FacilityServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/resources/views', 'facility');
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'facility'); // <x-facility::dayline>
 
-        Route::middleware(['web', 'auth'])
+        // LogDeniedAccess mencatat percobaan akses di luar peran (403) ke audit Facility (FAC-AC-11.3).
+        Route::middleware(['web', 'auth', LogDeniedAccess::class])
             ->prefix('facility')
             ->name('facility.')
             ->group(__DIR__.'/routes/web.php');
@@ -53,6 +56,7 @@ class FacilityServiceProvider extends ServiceProvider
         Livewire::component('facility.booking-result', BookingResult::class);
         Livewire::component('facility.my-bookings', MyBookings::class);
         Livewire::component('facility.approval-queue', ApprovalQueue::class);
+        Livewire::component('facility.room-management', RoomManagement::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncClassSchedules::class, ExpireBookings::class]);
@@ -72,6 +76,15 @@ class FacilityServiceProvider extends ServiceProvider
             icon: 'inbox',
             roles: FacilityAccess::ADMIN,
             active: 'facility.approvals.*',
+        );
+
+        $this->app->make(NavigationRegistry::class)->add(
+            group: 'Fasilitas',
+            label: 'Kelola ruang',
+            route: 'facility.manage.index',
+            icon: 'building-2',
+            roles: FacilityAccess::ADMIN,
+            active: 'facility.manage.*',
         );
 
         $this->app->make(NavigationRegistry::class)->add(

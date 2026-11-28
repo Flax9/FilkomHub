@@ -19,7 +19,8 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 | I1 katalog dan pencarian | Selesai | Termasuk panel "Hari ini di FILKOM" di halaman masuk |
 | I2 booking inti | Selesai | Uji konkurensi dua koneksi sungguhan dijadwalkan di Langkah 2; disesuaikan di I3 (KD-01) |
 | I3 persetujuan admin | Selesai | KD-01 s.d. KD-04 |
-| I4–I6 | Belum | |
+| I4 kelola ruang dan hak akses | Selesai | KD-05 s.d. KD-07; FAC-AC-11.5 (TLS, enkripsi) diukur di Langkah 4 |
+| I5–I6 | Belum | |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).
 
@@ -32,6 +33,9 @@ Keputusan yang menyimpang dari dokumen Tahap 1–4 atau mengisi hal yang belum d
 | KD-01 | 2026-11-28 | Pada ruang perlu persetujuan, atau bila pemesan pengurus organisasi, pengajuan **boleh bentrok** dengan pengajuan lain yang masih Diajukan; semuanya bersaing di antrean admin. Exclusion constraint hanya untuk status Disetujui. Booking yang langsung disetujui tetap ditolak bila bentrok dengan booking aktif apa pun | ERD 7.4 (constraint untuk Diajukan dan Disetujui) bertentangan dengan FAC-AC-14.3 dan layar persetujuan prototipe (dua pengajuan bentrok dengan penanda prioritas). AC menang | Menyimpang dari ERD 7.4. Nol double booking (FAC-NF-07) tetap dijamin karena dua booking Disetujui tidak mungkin bentrok. FAC-AC-02.4 ("hanya satu yang berhasil") ditafsirkan: hanya satu yang akhirnya **disetujui**, yang lain ditolak (KD-03) |
 | KD-02 | 2026-11-28 | Prioritas akademik hanya **penanda**: tag "Prioritas: akademik" dan urutan tampil (akademik dulu, lalu yang diajukan lebih dulu). Admin tetap bebas memilih | Bunyi FAC-AC-14.3: "ditandai berprioritas lebih tinggi"; FAC-F-07 menempatkan keputusan di admin | Tidak ada keputusan otomatis oleh sistem |
 | KD-03 | 2026-11-28 | Saat satu pengajuan disetujui, pengajuan lain yang bentrok **otomatis ditolak** dengan alasan "Waktu ini sudah disetujui untuk kegiatan lain…" dan pemesannya diberi notifikasi Penting | Admin cukup satu klik; pemesan segera tahu agar bisa mencari ruang lain | Tercatat di audit sebagai `booking.auto_reject` dengan admin sebagai pelaku |
+| KD-05 | 2026-11-28 | Menonaktifkan ruang **membatalkan otomatis** booking mendatang (Diajukan/Disetujui) di ruang itu, dengan alasan "Ruang dinonaktifkan: …", dan pemesannya diberi notifikasi Penting | FAC-AC-05.3 hanya mewajibkan konfirmasi dan pemberitahuan; prototipe membiarkan status booking tetap Disetujui sehingga data tidak konsisten | Riwayat dan audit (`booking.cancel_room_inactive`) mencatat admin sebagai pelaku; booking yang sudah lewat tidak diubah |
+| KD-06 | 2026-11-28 | Kode ruang **tidak bisa diubah** setelah dibuat; ruang **tidak dihapus**, cukup dinonaktifkan; ruang baru otomatis masuk unit admin pembuatnya | Kode ruang adalah identitas di URL dan tautan dari Portal (FAC-F-20); FAC-F-09 hanya menyebut tambah, ubah, nonaktifkan | Riwayat booking dan laporan utilisasi tetap utuh |
+| KD-07 | 2026-11-28 | Percobaan akses di luar peran (403) dicatat ke `facility.audit_logs` hanya untuk halaman dan aksi **Facility** | Pencatatan untuk semua modul memerlukan perubahan middleware Core (`EnsureRole`), berkas bersama | Pencatatan lintas modul ditunda sebagai T-08 |
 | KD-04 | 2026-11-28 | Notifikasi kedaluwarsa bertingkat **Penting** | SRS 2.4 tidak menyebut tingkatnya; dampaknya setara penolakan (pemesan tidak mendapat ruang) | Selalu dikirim ke aplikasi dan email |
 
 ## Posisi saat ini (awal Phase 2)

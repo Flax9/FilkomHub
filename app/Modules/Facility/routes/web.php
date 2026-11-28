@@ -6,6 +6,7 @@ use App\Modules\Facility\Livewire\BookingForm;
 use App\Modules\Facility\Livewire\BookingResult;
 use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
+use App\Modules\Facility\Livewire\RoomManagement;
 use App\Modules\Facility\Livewire\RoomSearch;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,5 @@ Route::middleware(FacilityAccess::middleware(FacilityAccess::PEMESAN))->group(fu
 
 Route::middleware(FacilityAccess::middleware(FacilityAccess::ADMIN))->group(function () {
     Route::get('/persetujuan', ApprovalQueue::class)->name('approvals.index');                       // SCR-17
+    Route::get('/kelola-ruang', RoomManagement::class)->name('manage.index');                        // SCR-18
 });

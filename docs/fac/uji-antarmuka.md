@@ -1,6 +1,6 @@
 # Skenario uji antarmuka Modul Facility (FAC)
 
-Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), dan I3 (persetujuan admin, SCR-17).
+Cakupan: Langkah 0 (prasyarat Core), I1 (katalog dan pencarian ruang, SCR-12 dan SCR-13), I2 (booking inti, SCR-14 sampai SCR-16), I3 (persetujuan admin, SCR-17), dan I4 (kelola ruang dan hak akses, SCR-18).
 Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 
 | Atribut | Isi |
@@ -128,10 +128,37 @@ Dijalankan **setelah** UI-FAC-44 s.d. 55 selesai, karena membutuhkan data hasil 
 |---|---|---|---|---|---|---|
 | DB-FAC-01 | I3 C4 | FAC-NF-08, KD-03, KD-04 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_id, actor_user_id, created_at from facility.audit_logs where action in ('booking.approve', 'booking.reject', 'booking.auto_reject', 'booking.expire') order by id"` | Ada keempat aksi sesuai skenario: `booking.reject` (UI-FAC-50, pelaku Sari), `booking.approve` (UI-FAC-51 pelaku Sari, UI-FAC-52 pelaku Hendra), `booking.auto_reject` (UI-FAC-52, pelaku Hendra), `booking.expire` (UI-FAC-53, `actor_user_id` kosong karena dilakukan sistem) | | |
 
+### Skenario I4: kelola ruang dan hak akses (SCR-18)
+
+Jalankan **berurutan**, boleh langsung setelah skenario I3. Keputusan desain yang diuji: KD-05 (booking mendatang dibatalkan saat ruang dinonaktifkan), KD-06 (kode tidak bisa diubah, tanpa hapus), KD-07 (akses ditolak dicatat untuk Facility).
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-56 | 1 | FAC-AC-05.2, SCR-18 | Sari | Klik menu **Kelola ruang** | Judul "Kelola ruang dan aturan", subjudul "Ruang milik unit Sarana Prasarana…". Tabel berisi ruang Sarpras saja (A2.5, C1.2, E3.2, F1.1, F2.3, F4.8), tanpa G1.4; C1.2 bertag Nonaktif dengan "Alasan nonaktif: Renovasi plafon"; kolom Jam, Maks, Batas, Persetujuan terisi | | |
+| UI-FAC-57 | 2 | Validasi masukan | Sari | Klik **Tambah ruang**, isi kode `lab baru`, kapasitas `0`, Buka `17:00`, Tutup `07:00`, lalu **Simpan ruang**. Setelah itu ganti kode ke `F2.3`, isi nama, gedung, kapasitas 10, simpan lagi | Pertama: galat "Gunakan format kode gedung, lantai, dan nomor ruang…", "Wajib diisi." pada nama dan gedung, "Isi kapasitas minimal 1 orang.", "Jam tutup harus setelah jam buka.". Kedua: "Kode F2.3 sudah dipakai ruang lain…" | | |
+| UI-FAC-58 | 3 | FAC-AC-05.1 | Sari, lalu Rani | Sari: tambah `F3.7`, nama "Ruang Kelas", jenis Kelas, Gedung F, kapasitas 40, fasilitas "Proyektor, AC", aturan bawaan. Rani: buka **Ruang** | Toast "F3.7 Ruang Kelas ditambahkan dan langsung tampil di pencarian ruang."; F3.7 muncul di tabel. Di pencarian Rani, kartu F3.7 "Lantai 3" tampil dengan fasilitas Proyektor dan AC | | |
+| UI-FAC-59 | 4 | FAC-AC-05.4 | Sari, lalu Rani | Sari: **Ubah** F4.8, kode tampil terkunci; ubah Batas pengajuan ke `1` dan centang **Perlu persetujuan**, simpan. Rani: buka formulir F4.8 untuk **hari ini** | Toast "Perubahan F4.8 disimpan dan berlaku untuk booking baru."; tabel menunjukkan Batas H-1 dan Persetujuan "Perlu". Formulir Rani: kolom tanggal merah "…paling lambat H-1…" dan tombol berubah menjadi **Ajukan booking** | | |
+| UI-FAC-60 | 5 | FAC-AC-05.3, KD-05 | Sari | Klik **Nonaktifkan** pada F2.3. Klik **Nonaktifkan** tanpa alasan, lalu isi "Renovasi plafon sampai 30 Nov" dan klik lagi | Panel konfirmasi menampilkan banner "N booking mendatang akan dibatalkan" beserta daftarnya (minimal BK-DEMO-0002). Tanpa alasan: galat "Alasan wajib diisi…". Dengan alasan: toast "F2.3 dinonaktifkan. N booking dibatalkan dan pemesannya sudah diberi tahu."; F2.3 bertag Nonaktif | | |
+| UI-FAC-61 | 6 | FAC-AC-05.3, FAC-AC-03.1 | Rani | Buka beranda Portal, **Booking saya** tab Riwayat, lalu **Ruang** untuk besok 15:00–17:00 | Notifikasi Penting "Booking dibatalkan: ruang dinonaktifkan (Belajar kelompok Basis Data)"; booking itu berstatus Dibatalkan di Riwayat; kartu F2.3 "Tidak tersedia, Ruang nonaktif: Renovasi plafon sampai 30 Nov" | | |
+| UI-FAC-62 | 7 | FAC-F-09 | Sari, lalu Rani | Sari klik **Aktifkan** pada F2.3. Rani buka **Ruang** untuk besok 15:00–17:00 | Toast "F2.3 aktif kembali dan tampil tersedia di pencarian."; di pencarian Rani F2.3 kembali Tersedia (booking yang dibatalkan tidak hidup lagi) | | |
+| UI-FAC-63 | 8 | FAC-AC-05.2 | Hendra | Buka **Kelola ruang** | Hanya G1.4 (unit Laboratorium) yang tampil | | |
+| UI-FAC-64 | 9 | FAC-AC-11.3, KD-07 | Rani, Joko | Rani buka `/facility/kelola-ruang`; Joko buka `/facility/persetujuan` | Keduanya 403; menu Kelola ruang dan Persetujuan booking tidak tampil bagi keduanya. Percobaan diperiksa di DB-FAC-02 | | |
+| UI-FAC-65 | 10 | FAC-AC-01.6, FAC-NF-05 | Sari | Buka **Kelola ruang** dan formulir **Ubah** di lebar 360 px | Halaman tanpa gulir horizontal; tabel bisa digulir mendatar **di dalam kartunya**; kolom formulir tersusun satu per baris dan tetap bisa diisi | | |
+
+Catatan I4:
+- Tombol **Nonaktifkan** di tabel berwarna netral (T-05); bukan defect.
+- Percobaan akses ditolak baru dicatat untuk modul Facility (KD-07); untuk modul lain menunggu T-08.
+
+#### Pemeriksaan database setelah skenario I4
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-02 | I4 | FAC-NF-08, FAC-AC-05.4, FAC-AC-11.3 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_type, object_id, actor_user_id, old_values->>'lead_days' as lead_lama, new_values->>'lead_days' as lead_baru, created_at from facility.audit_logs where action like 'room.%' or action in ('booking.cancel_room_inactive', 'access.denied') order by id"` | Berurutan sesuai skenario: `room.create` F3.7; `room.update` F4.8 dengan lead_lama 0 dan lead_baru 1; `room.deactivate` F2.3; `booking.cancel_room_inactive` untuk tiap booking terdampak; `room.activate` F2.3; `access.denied` dengan `object_id` `facility.manage.index` (Rani) dan `facility.approvals.index` (Joko). Semua aksi ruang berpelaku Sari | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 55 skenario UI + 1 pemeriksaan database (DB-FAC-01) | | | |
+| 65 skenario UI + 2 pemeriksaan database (DB-FAC-01, DB-FAC-02) | | | |
 
 Kesimpulan penguji:

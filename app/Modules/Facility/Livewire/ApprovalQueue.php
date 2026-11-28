@@ -4,6 +4,7 @@ namespace App\Modules\Facility\Livewire;
 
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Models\Booking;
 use App\Modules\Facility\Services\BookingApprovalService;
 use App\Modules\Facility\Services\BookingRejected;
@@ -108,7 +109,9 @@ class ApprovalQueue extends Component
     private function find(int $bookingId): Booking
     {
         $booking = Booking::query()->with('room')->find($bookingId);
-        abort_unless($booking && auth()->user()->unit !== null && $booking->room->unit === auth()->user()->unit, 403);
+        if (! $booking || auth()->user()->unit === null || $booking->room->unit !== auth()->user()->unit) {
+            FacilityAccess::deny('booking', $bookingId);
+        }
 
         return $booking;
     }

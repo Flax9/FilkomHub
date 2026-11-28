@@ -3,6 +3,8 @@
 namespace App\Modules\Facility;
 
 use App\Core\Models\Role;
+use App\Modules\Facility\Services\AuditLogger;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Peta peran untuk fitur Facility, satu tempat agar route, menu, dan tes konsisten.
@@ -30,5 +32,18 @@ final class FacilityAccess
     public static function middleware(array $roles): string
     {
         return 'role:'.implode(',', $roles);
+    }
+
+    /**
+     * Tolak aksi (HTTP 403) dan catat percobaannya (FAC-AC-11.3). Dipakai komponen Livewire, karena
+     * permintaan aksi Livewire tidak melewati middleware route Facility.
+     *
+     * @throws HttpException
+     */
+    public static function deny(string $objectType, int|string|null $objectId): never
+    {
+        app(AuditLogger::class)->log(auth()->id(), 'access.denied', $objectType, $objectId, null, ['role' => auth()->user()?->role]);
+
+        abort(403);
     }
 }
