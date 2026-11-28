@@ -80,11 +80,43 @@ sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (akhir Sprint B).
 - Ambang early warning (ADV-F-12): IP semester < 2,00, tertinggal ≥ 12 SKS, sisa ≤ 2 semester.
 - Semua angka di atas tersimpan sebagai data (seeder/regulasi), mudah diubah.
 
-## 5. Rencana Sprint C (berikutnya)
+## 5. Kaitan dengan luaran Phase 2 (wajib ikut dikerjakan setiap fitur)
 
-1. **Portofolio (ADV-F-08)**: unggah PDF/JPG/PNG ≤ 5 MB (kategori, rumpun, tingkat, poin SKM),
-   antrean verifikasi Staf ULT (setujui / tolak + alasan wajib), notifikasi (ditolak = penting),
-   audit. Hanya dokumen Terverifikasi dihitung (sudah diterapkan di ProgressService).
+Phase 2 bukan hanya implementasi. Setiap fitur ADV harus meninggalkan bukti untuk luaran:
+Test Plan, Test Cases, Testing Report, Defect Log, Software Quality Evaluation,
+User Manual, dan Technical Documentation. Aturannya:
+
+- **Test case berbasis acceptance criteria.** Setiap fitur memetakan ADV-AC-xx.x ke tes
+  otomatis (nama tes boleh Indonesia) dan ke baris di `app/Modules/Advisor/docs/test-cases.md`
+  (kolom: Test ID, Modul/Fitur, Level [Unit/Integration/System/UAT], Skenario, Prekondisi,
+  Input, Langkah, Expected, Actual, Status, Defect ID, Evidence). Status hanya diisi dari tes
+  yang benar-benar dijalankan.
+- **Defect log.** Bug yang ditemukan dicatat di `app/Modules/Advisor/docs/defect-log.md`
+  (ID, judul, modul, langkah reproduksi, expected/actual, severity, priority, status
+  Open→Fixed→Verified→Closed, root cause, perbaikan, hasil retest). Contoh dari Sprint B:
+  input tanpa border dan riwayat regulasi tampil sebagai JSON mentah (ditemukan lewat
+  screenshot, sudah diperbaiki).
+- **Keterlacakan.** Ikuti nomor layar prototipe Phase 1 (SCR-xx) dan ID requirement.
+- Folder `app/Modules/Advisor/docs/` termasuk wilayah ADV.
+
+## 6. Rencana Sprint C (berikutnya)
+
+1. **Portofolio (ADV-F-08, Should)** – acuan wajib:
+   - ADV-AC-06.1: unggah PDF/JPG/PNG ≤ 5 MB → status Menunggu, masuk antrean Staf ULT.
+   - ADV-AC-06.2: format lain atau > 5 MB ditolak dengan pesan batas format & ukuran
+     (validasi sisi server, PLT-NF-07).
+   - ADV-AC-06.3: Staf ULT verifikasi atau tolak, **alasan wajib bila ditolak**, keputusan
+     masuk audit trail (ADV-F-09), mahasiswa menerima notifikasi (ADV-F-10: ditolak =
+     `penting`, terverifikasi = `info`, pakai `idempotency_key`).
+   - ADV-AC-06.4: hanya dokumen Terverifikasi dihitung dasbor/rekomendasi (sudah di
+     ProgressService; tambahkan tes regresinya).
+   - PLT-NF-05/ADV-NF-02: berkas disimpan di disk **privat** (bukan `public`), terenkripsi
+     saat disimpan; diunduh hanya oleh pemilik, Dosen PA terkait, dan Staf ULT (lainnya 403).
+   - UI mengikuti prototipe Phase 1 (`docs/prototype-revisi3/assets/screens/adv.js`):
+     kartu "Portofolio" di dasbor studi (SCR-19) dengan status badge Menunggu/Terverifikasi/
+     Ditolak + modal "Unggah dokumen portofolio" (SCR-29). Antrean Staf ULT (SCR-31)
+     berstatus "Pola" di Phase 1, jadi dirancang memakai komponen yang sama.
+   - Peran: unggah = mahasiswa; verifikasi = `staf_ult` (akun demo Dewi Anggraini).
 2. **Early warning (ADV-F-12)**: tabel `early_warnings`, aturan memakai `ambang_early_warning`,
    dijalankan setelah sinkron; banner di dasbor + notifikasi **penting** ke mahasiswa dan
    Dosen PA dengan `idempotency_key`; ditandai selesai bila kondisi hilang (ADV-AC-11.3).
@@ -112,7 +144,7 @@ sebelum mengubah kode. Terakhir diperbarui: 28 November 2026 (akhir Sprint B).
    ganti tombol "Kirim eskalasi uji"; ringkasan studi PDF berlabel "dokumen tidak resmi"
    (ADV-F-11); lalu test plan, test case dari 45 AC, defect log, evaluasi kualitas.
 
-## 6. Perintah penting (Docker di laptop)
+## 7. Perintah penting (Docker di laptop)
 
 ```powershell
 docker compose up -d --build                       # nyalakan; buka http://localhost:8080
