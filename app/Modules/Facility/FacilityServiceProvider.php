@@ -17,6 +17,7 @@ use App\Modules\Facility\Livewire\MyBookings;
 use App\Modules\Facility\Livewire\RoomDetail;
 use App\Modules\Facility\Livewire\RoomManagement;
 use App\Modules\Facility\Livewire\RoomSearch;
+use App\Modules\Facility\Livewire\SecurityVerification;
 use App\Modules\Facility\Services\RoomSnapshotService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
@@ -58,6 +59,7 @@ class FacilityServiceProvider extends ServiceProvider
         Livewire::component('facility.my-bookings', MyBookings::class);
         Livewire::component('facility.approval-queue', ApprovalQueue::class);
         Livewire::component('facility.room-management', RoomManagement::class);
+        Livewire::component('facility.security-verification', SecurityVerification::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncClassSchedules::class, ExpireBookings::class, SendBookingReminders::class]);
@@ -88,6 +90,15 @@ class FacilityServiceProvider extends ServiceProvider
             icon: 'building-2',
             roles: FacilityAccess::ADMIN,
             active: 'facility.manage.*',
+        );
+
+        $this->app->make(NavigationRegistry::class)->add(
+            group: 'Fasilitas',
+            label: 'Verifikasi booking',
+            route: 'facility.verify.index',
+            icon: 'user-check',
+            roles: FacilityAccess::KEAMANAN,
+            active: 'facility.verify.*',
         );
 
         $this->app->make(NavigationRegistry::class)->add(

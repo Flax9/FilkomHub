@@ -171,10 +171,29 @@ Waktu disimulasikan dengan menggeser jadwal booking lewat SQL, karena pengingat 
 |---|---|---|---|---|---|---|
 | DB-FAC-03 | I5a | FAC-F-19, FAC-AC-02.5 | Setelah UI-FAC-67, Rani **Ubah waktu** booking itu ke besok 10:00–12:00 di Booking saya. Lalu: `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select code, starts_at, reminder_sent_at from facility.bookings where code = '<nomor booking UI-FAC-66>'"` | `reminder_sent_at` kosong lagi (pengingat akan dikirim ulang 1 jam sebelum waktu baru) dan `starts_at` sesuai waktu baru | | |
 
+### Skenario I5b: verifikasi booking oleh petugas keamanan (FAC-F-12)
+
+Boleh dijalankan setelah skenario sebelumnya. Booking contoh E3.2 hari ini 09.00–11.00 (Budi, Disetujui) dipakai sebagai booking sah.
+
+| ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|---|
+| UI-FAC-68 | 1 | FAC-AC-11.2 | Joko | Masuk | Langsung diarahkan ke **Verifikasi booking**; menu "Verifikasi booking" tampil di grup Fasilitas; panel kanan meminta "Pilih ruang" | | |
+| UI-FAC-69 | 2 | FAC-AC-07.1, 07.3 | Joko | Pilih ruang **E3.2**, tanggal hari ini | Tampil papan E3.2 dan "Sidang Skripsi: Rekomendasi Mata Kuliah", "Pemesan Budi Santoso", 09.00–11.00, bertag **Sah** (atau **Sedang berlangsung** dengan latar hijau bila dibuka pukul 09.00–11.00). Nomor booking, jumlah peserta, dan penanggung jawab **tidak** ditampilkan | | |
+| UI-FAC-70 | 3 | FAC-AC-07.2 | Arif, lalu Joko | Arif booking **A2.5** (perlu persetujuan) untuk 3 hari lagi 08:00–10:00, hasil "Booking diajukan". Joko pilih A2.5 dan tanggal itu | "Tidak ada booking sah" dengan keterangan "Tidak ada booking yang disetujui di A2.5 pada …"; pengajuan Arif yang masih menunggu tidak ditampilkan | | |
+| UI-FAC-71 | 4 | FAC-AC-07.2 | Joko | Pilih ruang **C1.2** | "Tidak ada booking sah"; pilihan C1.2 di daftar bertanda "(nonaktif)" | | |
+| UI-FAC-72 | 5 | FAC-AC-11.3 | Rani, Sari | Buka `/facility/verifikasi` | Keduanya 403; menu Verifikasi booking tidak tampil | | |
+| UI-FAC-73 | 6 | FAC-NF-05 | Joko | Buka Verifikasi booking di lebar 360 px | Tanpa gulir horizontal; pilihan ruang dan tanggal berada di atas daftar booking | | |
+
+#### Pemeriksaan database I5b
+
+| ID | Asal | Rujukan | Perintah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|---|
+| DB-FAC-04 | I5b | FAC-AC-07.4, FAC-NF-08 | `docker compose exec postgres psql -U filkomhub -d filkomhub -c "select action, object_id, actor_user_id, new_values, created_at from facility.audit_logs where action = 'booking.verify_view' order by id"` | Satu baris untuk tiap pemeriksaan di UI-FAC-69 s.d. 71 (E3.2, A2.5, C1.2), pelaku Joko, berisi tanggal dan jumlah booking sah (`approved_bookings`: 1, 0, 0); membuka halaman tanpa memilih ruang tidak dicatat. Percobaan Rani dan Sari tercatat sebagai `access.denied` | | |
+
 ## Ringkasan hasil
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 67 skenario UI + 3 pemeriksaan database (DB-FAC-01 s.d. 03) | | | |
+| 73 skenario UI + 4 pemeriksaan database (DB-FAC-01 s.d. 04) | | | |
 
 Kesimpulan penguji:

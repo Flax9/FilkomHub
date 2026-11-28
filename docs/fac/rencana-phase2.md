@@ -21,7 +21,8 @@ Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). 
 | I3 persetujuan admin | Selesai | KD-01 s.d. KD-04 |
 | I4 kelola ruang dan hak akses | Selesai | KD-05 s.d. KD-07; FAC-AC-11.5 (TLS, enkripsi) diukur di Langkah 4 |
 | I5a pengingat 1 jam | Selesai | Penjadwal tiap menit; `reminder_sent_at` direset saat waktu diubah |
-| I5b–I5e | Belum | I5e: utilisasi menghitung semua pemakaian (KD-08) |
+| I5b verifikasi keamanan | Selesai | Data minimum; setiap pemeriksaan tercatat |
+| I5c–I5e | Belum | I5e: utilisasi menghitung semua pemakaian (KD-08) |
 | I6 | Belum | |
 
 Pekerjaan yang ditunda karena berisiko konflik ada di [catatan-tertunda.md](catatan-tertunda.md).

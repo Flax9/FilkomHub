@@ -14,6 +14,9 @@ final class FacilityAccess
     /** Pengguna kampus yang boleh mencari dan membooking ruang (FAC-UC-01 s.d. 04). */
     public const PEMESAN = [Role::MAHASISWA, Role::DOSEN, Role::PENGURUS_ORGANISASI];
 
+    /** Petugas keamanan: verifikasi booking sah per ruang (FAC-UC-12). */
+    public const KEAMANAN = [Role::PETUGAS_KEAMANAN];
+
     /** Admin unit pemilik ruang (FAC-UC-07, 09, 15). */
     public const ADMIN = [Role::ADMIN_FASILITAS];
 
