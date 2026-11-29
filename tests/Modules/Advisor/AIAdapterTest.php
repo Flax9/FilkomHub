@@ -98,10 +98,17 @@ class AIAdapterTest extends TestCase
 
     // ---------- konfigurasi ----------
 
-    public function test_konfigurasi_bawaan_flag_mati_dan_timeout(): void
+    public function test_konfigurasi_bawaan_flag_menyala_dan_timeout(): void
     {
+        // DEF-ADV-022: bawaan menyala dan URL ai-service Docker (dibaca dari sumber, karena env
+        // container dapat menimpa); tes unit tetap mematikan AI (AdvisorServiceProvider).
+        $source = (string) file_get_contents(base_path('app/Modules/Advisor/config/advisor.php'));
+        $this->assertStringContainsString("env('ADVISOR_AI_ENABLED', true)", $source);
+        $this->assertStringContainsString("env('ADVISOR_AI_URL', 'http://ai-service:8000')", $source);
+
+        // DEF-ADV-016: jalur 3 dtk + connect 1 dtk; batch risiko tetap 20 dtk.
         $config = require base_path('app/Modules/Advisor/config/advisor.php');
-        $this->assertSame(4.0, (float) $config['ai']['timeout']);
+        $this->assertSame(3.0, (float) $config['ai']['timeout']);
         $this->assertSame(1.0, (float) $config['ai']['connect_timeout']);
         $this->assertSame(20.0, (float) $config['ai']['batch_timeout']);
         $this->assertSame(['jalur' => 'career-b-v2', 'risiko' => 'risk-a-v2'], $config['ai']['model_versions']);
@@ -198,8 +205,8 @@ class AIAdapterTest extends TestCase
 
         $this->assertSame('rule_only', $p->source);
         $this->assertStringStartsWith('timeout', $p->fallbackReason);
-        $this->assertGreaterThanOrEqual(3.9, $elapsed);
-        $this->assertLessThan(5.0, $elapsed, "Fallback {$elapsed} dtk melewati ADV-NF-01.");
+        $this->assertGreaterThanOrEqual(2.9, $elapsed);                 // timeout jalur 3 dtk (DEF-ADV-016)
+        $this->assertLessThan(4.0, $elapsed, "Fallback {$elapsed} dtk melewati batas 3 dtk + connect.");
     }
 
     public function test_jalur_flag_mati_tanpa_request_http(): void

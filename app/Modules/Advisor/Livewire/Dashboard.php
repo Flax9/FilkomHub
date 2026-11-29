@@ -9,8 +9,6 @@ use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\EarlyWarning;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Models\StudyRiskPrediction;
-use App\Modules\Advisor\Services\Ai\AIAdapter;
-use App\Modules\Advisor\Services\Ai\CareerFeatureExtractor;
 use App\Modules\Advisor\Services\Domain\GradeScale;
 use App\Modules\Advisor\Services\EscalationService;
 use App\Modules\Advisor\Services\ProgressService;
@@ -46,10 +44,10 @@ class Dashboard extends Component
     #[On('portfolio-uploaded')]
     public function refreshPortfolio(): void {}
 
-    public function render(ProgressService $progress, AIAdapter $ai, CareerFeatureExtractor $career): View
+    /** Dasbor tidak memanggil Model B (DEF-ADV-016, ADV-NF-01): rekomendasi jalur hanya di halaman Rekomendasi. */
+    public function render(ProgressService $progress): View
     {
         $isStudent = auth()->user()->hasRole(Role::MAHASISWA);
-        $profile = $isStudent ? AcademicProfile::query()->where('student_id', auth()->id())->first() : null;
         $lecturerId = $isStudent ? AdvisorAssignment::query()->where('student_id', auth()->id())->value('lecturer_id') : null;
 
         return view('advisor::livewire.dashboard', [
@@ -62,8 +60,6 @@ class Dashboard extends Component
             'risk' => $isStudent
                 ? StudyRiskPrediction::query()->where('student_id', auth()->id())->orderByDesc('semester')->first()
                 : null,
-            // Kartu ringkas Rekomendasi jalur (DEF-ADV-015); fallback aturan bila AI mati/gagal.
-            'career' => $profile ? $ai->predictCareer($career->forProfile($profile)) : null,
             'isStudent' => $isStudent,
             'summary' => $isStudent ? $progress->forStudent((int) auth()->id()) : null,
             // Kartu Portofolio (prototipe dasbor): 3 dokumen terbaru milik mahasiswa ini saja (DEF-ADV-015:

@@ -148,10 +148,6 @@
                         @endforeach
                     </ol>
                 </x-card>
-
-                <div class="order-3 lg:order-none" data-card="rekomendasi">
-                    @include('advisor::partials.career-summary-card', ['career' => $career])
-                </div>
             </div>
 
             <div class="contents lg:flex lg:flex-col lg:gap-4">

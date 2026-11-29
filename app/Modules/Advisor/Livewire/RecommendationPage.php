@@ -8,6 +8,7 @@ use App\Modules\Advisor\Services\RecommendationService;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Lazy;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -15,8 +16,10 @@ use Livewire\Component;
 /**
  * Halaman Rekomendasi (C-3 T10, ADV-F-05): jalur karier, skill gap, dan mata kuliah pilihan yang
  * disarankan dengan tombol "Tambah ke rencana". Mahasiswa hanya melihat datanya sendiri (auth()->id()).
- * Waktu tampil <= 5 detik termasuk saat AI timeout (ADV-NF-01; timeout jalur 4 dtk, DEF-ADV-013).
+ * ADV-NF-01 (<= 5 detik dengan indikator proses): komponen lazy, sehingga halaman langsung tampil dengan
+ * placeholder (skeleton + status) lalu memuat hasil AI; timeout jalur 3 dtk (DEF-ADV-016).
  */
+#[Lazy]
 #[Layout('layouts.app')]
 #[Title('Rekomendasi')]
 class RecommendationPage extends Component
@@ -47,6 +50,12 @@ class RecommendationPage extends Component
         } catch (DomainException $e) {
             $this->flash(false, $e->getMessage());
         }
+    }
+
+    /** Indikator proses selama menunggu AI (DEF-ADV-016). */
+    public function placeholder(): View
+    {
+        return view('advisor::livewire.recommendation-placeholder');
     }
 
     public function render(RecommendationService $recommendations): View
