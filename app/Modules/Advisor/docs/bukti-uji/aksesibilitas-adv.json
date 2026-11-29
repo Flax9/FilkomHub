@@ -221,16 +221,16 @@
    "judul_dialog": "Unggah dokumen portofolio",
    "fokus_awal": "pf-title",
    "alert_galat": [
-    "The nama kegiatan field is required.",
-    "The poin SKM field is required.",
-    "The berkas field is required."
+    "Nama kegiatan wajib diisi.",
+    "Poin SKM wajib diisi.",
+    "Berkas wajib diisi."
    ],
    "lulus": true
   },
   "TC-ADV-EW-26": {
    "region_ditemukan": true,
    "bukan_alert": true,
-   "isi": "- region \"Early warning akademik\":\n  - heading \"Early warning akademik\" [level=2]\n  - list:\n    - listitem: \"IP semester rendah. IP semester ke-12: 1,00 (ambang < 2,00).\"\n    - listitem: \"Sisa masa studi hampir habis. Sisa masa studi: 1 semester (ambang ≤ 2 semester); semester ke-13 dari maksimal 14, SKS lulus 140 dari 144.\"\n  - paragraph: \"Data dasar: sinkron sistem akademik 29 November 2026, 19.38 · terdeteksi 29 November 2026 · ambang menurut parameter regulasi yang berlaku.\"\n  - link \"Hubung",
+   "isi": "- region \"Early warning akademik\":\n  - heading \"Early warning akademik\" [level=2]\n  - list:\n    - listitem: \"IP semester rendah. IP semester ke-12: 1,00 (ambang < 2,00).\"\n    - listitem: \"Sisa masa studi hampir habis. Sisa masa studi: 1 semester (ambang ≤ 2 semester); semester ke-13 dari maksimal 14, SKS lulus 140 dari 144.\"\n  - paragraph: \"Data dasar: sinkron sistem akademik 29 November 2026, 21.01 · terdeteksi 29 November 2026 · ambang menurut parameter regulasi yang berlaku.\"\n  - link \"Hubung",
    "tautan_eskalasi": true
   },
   "TC-ADV-REC-18": {
@@ -252,7 +252,7 @@
    "sebelum": [
     [
      "Membantu",
-     "true"
+     "false"
     ],
     [
      "Tidak membantu",

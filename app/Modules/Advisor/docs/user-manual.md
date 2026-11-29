@@ -123,6 +123,18 @@ Gunakan eskalasi agar kendala ditangani pihak yang tepat tanpa mengulang cerita.
 
 ![Jawaban Dosen PA di riwayat](gambar/14-mhs-eskalasi-dijawab.jpg)
 
+### 1.7 Mengunduh ringkasan studi (PDF)
+
+1. Di **Dasbor studi**, pilih **Unduh ringkasan studi (PDF)** di bagian atas.
+2. Berkas `ringkasan-studi-<NIM>-tidak-resmi.pdf` terunduh. Isinya: identitas, IPK, SKS lulus, poin SKM, riwayat
+   mata kuliah per semester (dengan IP semester), dan portofolio **terverifikasi**.
+3. Setiap halaman berlabel **DOKUMEN TIDAK RESMI** dan memuat tautan ke pengajuan **transkrip resmi** di
+   helpdesk Portal. Gunakan tautan itu bila Anda membutuhkan dokumen resmi.
+
+![Tombol unduh ringkasan studi](gambar/19-mhs-unduh-ringkasan.jpg)
+
+![Ringkasan studi PDF halaman 1](gambar/20-mhs-ringkasan-pdf-hal1.jpg)
+
 ---
 
 ## 2. Dosen PA
@@ -142,7 +154,8 @@ mahasiswa lain ditolak dan dicatat.
 
 Profil memuat banner early warning (bila ada), **Kemajuan studi**, **Rencana studi**, **Eskalasi**,
 **Skill gap** (dimuat setelah model AI selesai menghitung; disembunyikan bila AI tidak tersedia),
-**Prediksi risiko studi**, dan **Portofolio** (berkas dapat diunduh).
+**Prediksi risiko studi**, dan **Portofolio** (berkas dapat diunduh). Tombol **Unduh ringkasan studi (PDF)**
+di bagian atas mengunduh ringkasan studi mahasiswa bimbingan untuk bahan bimbingan.
 
 ![Profil mahasiswa bimbingan](gambar/11-pa-detail-mahasiswa.jpg)
 
@@ -203,5 +216,6 @@ Setelah masuk, Anda langsung berada di **Parameter regulasi**.
 | Mengapa poin SKM saya belum bertambah? | Dokumen masih Menunggu verifikasi Staf ULT. Hanya dokumen terverifikasi yang dihitung. |
 | Mengapa muncul "AI sedang tidak tersedia"? | Layanan AI tidak menjawab; rekomendasi dihitung dengan aturan sederhana. Fitur lain tetap berjalan. |
 | Apakah prediksi risiko menentukan kelulusan? | Tidak. Prediksi adalah bantuan pemantauan, bukan keputusan akademik. |
+| Apakah ringkasan studi PDF bisa dipakai sebagai transkrip? | Tidak. PDF berlabel dokumen tidak resmi; ajukan transkrip resmi lewat tautan di kaki halaman PDF (helpdesk Portal). |
 | Data apa yang dikirim saat eskalasi? | Hanya ringkasan kasus Anda dan data di kotak "Data yang akan dikirim", setelah Anda menyetujuinya. |
 | Mengapa batas SKS saya 21, bukan 24? | Batas SKS mengikuti IP semester sebelumnya menurut parameter regulasi yang berlaku. |

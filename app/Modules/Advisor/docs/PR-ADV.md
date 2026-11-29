@@ -62,10 +62,21 @@ lain. Migrasi baru memakai rentang ADV (3xxxxx). View berubah, jadi `npm run bui
 - **DEF-ADV-007 dan 009 (Deferred):** usulan perbaikan `docker/` ada di defect log, yaitu `su-exec`/`artisan-www`, worker `www-data`, dan ekstensi GD.
 - Ketua dev menjalankan ulang uji antarmuka FAC sebelum merge.
 
-## 5. Belum dikerjakan
+## 5. Tambahan 30 November 2026
 
-- **ADV-F-11 ringkasan studi PDF** (Could, ADV-AC-04.1 s.d. 04.4).
-- Uji beban (ADV-NF-01 P95, NF-05), ketersediaan (NF-03), cakupan kode (NF-09): belum diukur.
-- Uji pembaca layar dengan NVDA/VoiceOver sungguhan, dan UAT dengan peserta nyata.
+| Butir | Hasil |
+|---|---|
+| **ADV-F-11 ringkasan studi PDF** (ADV-AC-04.1 s.d. 04.4) | Selesai: `StudySummaryService`, `StudySummaryController`, `Support/SimplePdf` (penulis PDF teks di modul, tanpa dependensi Composer baru), tombol di dasbor dan profil bimbingan; `StudySummaryTest` 6 tes; PDF diverifikasi dengan pypdf/pdfium |
+| **Uji beban** (ADV-NF-01, NF-05) | k6 `tests/Modules/Advisor/Kinerja/advisor.js`. 500 VU dengan 40 worker php-fpm: P95 dasbor 0,90 dtk, rencana 0,89 dtk, rekomendasi AI 1,75 dtk, 0 gagal. Dengan bawaan image (5 worker): P95 3,4 dtk. **Usulan ke ketua dev:** naikkan `pm.max_children` di `docker/` untuk deployment. Diukur di laptop |
+| **Cakupan kode** (ADV-NF-09) | PCOV di salinan container (Dockerfile tidak diubah): logika bisnis 96,7%, seluruh PHP modul 96,5% |
+| Hasil tes | PHPUnit **572 passed** (Advisor 298), Pint bersih, pytest 92 passed 2 skipped, axe 0 pelanggaran |
+
+Bukti: `app/Modules/Advisor/docs/bukti-uji/` (`kinerja-*.json`, `cakupan-kode-adv.txt`, `aksesibilitas-adv.json`).
+
+## 6. Belum dikerjakan
+
+- Ketersediaan (NF-03) dan TLS: butuh deployment yang dipantau.
+- Uji pembaca layar dengan NVDA/VoiceOver sungguhan, dan UAT dengan peserta nyata: butuh penguji/peserta manusia.
+- ADV-AC-10.2 sebagian (nomor tiket POR belum dikirim balik ke ADV).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -1,0 +1,23 @@
+Cakupan kode modul Advisor (ADV-NF-09), 30 November 2026
+Alat: PHPUnit 11 + PCOV (dipasang sementara di salinan container, Dockerfile tidak diubah)
+Perintah: vendor/bin/phpunit --testsuite=Advisor --coverage-clover (298 tes, 1902 asersi, OK)
+Satuan: baris (statements) berkas PHP; template Blade tidak dihitung (dieksekusi dari hasil kompilasi).
+
+Bagian                    tercakup   baris       %
+(akar modul)                    39      39  100.0%
+Adapters                        27      28   96.4%
+Console                          8       8  100.0%
+Database                       417     438   95.2%
+Http                            41      42   97.6%
+Livewire                       294     304   96.7%
+Models                         104     110   94.5%
+Services                       911     929   98.1%
+Services/Ai                    343     373   92.0%
+Services/Domain                102     103   99.0%
+Support                         92      93   98.9%
+config                          44      44  100.0%
+routes                          36      36  100.0%
+
+Logika bisnis (Services, Ai, Domain, Support)  1448/1498 = 96.7%
+Seluruh kode PHP modul                         2458/2547 = 96.5%
+Target ADV-NF-09 / PLT-NF-09: >= 70% logika bisnis -> TERPENUHI

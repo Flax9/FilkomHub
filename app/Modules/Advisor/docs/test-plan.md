@@ -17,6 +17,7 @@ Kasus uji: [test-cases.md](test-cases.md) · hasil: [testing-report.md](testing-
 | Rencana studi + validasi regulasi + draf otomatis | F-04 | 04.x, 08.x, 09.x |
 | Rekomendasi jalur, skill gap, MK pilihan, penilaian | F-05, F-06 | 03.x |
 | Eskalasi ke Dosen PA atau tiket helpdesk POR | F-07 | 10.1 s.d. 10.4 |
+| Ringkasan studi PDF berlabel dokumen tidak resmi | F-11 | 04.1 s.d. 04.4 |
 | Portofolio dan verifikasi Staf ULT | F-08 | 06.x |
 | Audit trail | F-09 | 05.4, 07.x |
 | Notifikasi ke Portal | F-10 | 05.2, 06.4, 10.x, 11.x |
@@ -28,10 +29,8 @@ Kasus uji: [test-cases.md](test-cases.md) · hasil: [testing-report.md](testing-
 
 | Butir | Alasan |
 |---|---|
-| ADV-F-11 ringkasan studi PDF (Could) | Belum diimplementasikan; dilaporkan sebagai sisa backlog |
-| Kinerja di bawah beban (ADV-NF-01 P95, ADV-NF-05 500 pengguna) | Belum ada uji beban k6 untuk ADV dan belum ada server deployment; dicatat "belum diukur" |
 | Ketersediaan (ADV-NF-03) dan TLS (bagian ADV-NF-02) | Hanya bisa diukur pada deployment yang dipantau (ketua dev) |
-| Cakupan kode ≥ 70% (ADV-NF-09) | PCOV belum ada di image `app` (berkas bersama, ketua dev) |
+| Uji beban di server | Dijalankan di laptop dengan salinan aplikasi tanpa bind mount; skrip k6 siap untuk server |
 | Pembaca layar sungguhan (NVDA/VoiceOver) | Tidak tersedia penguji; diganti pemeriksaan pohon aksesibilitas Chromium + axe-core |
 | UAT dengan peserta nyata | Atas izin dosen pengampu diganti **simulasi UAT dengan data sintesis, bukan peserta nyata** (U4) |
 
@@ -45,6 +44,8 @@ Kasus uji: [test-cases.md](test-cases.md) · hasil: [testing-report.md](testing-
 | Aksesibilitas | WCAG 2.1 A/AA; pohon aksesibilitas untuk skenario pembaca layar | axe-core 4.10.2 lewat Playwright |
 | Model AI | Nested cross-validation, baseline, kalibrasi, uji perilaku, uji kewajaran (data sintetis) | pytest, `ai-service/train.py` |
 | Acceptance | U4 "menyebutkan syarat kelulusan yang belum terpenuhi dari dasbor" | Simulasi UAT data sintesis (skrip ketua dev) |
+| Kinerja | Dasbor, rencana studi, rekomendasi AI (halaman + lazy load + ai-service) pada 1, 50, 500 pengguna | k6 (`tests/Modules/Advisor/Kinerja/advisor.js`) |
+| Cakupan kode | Suite Advisor dengan PCOV | PHPUnit `--coverage-clover` |
 
 Setiap perbaikan defect disertai tes regresi; Pint dan `ModuleBoundaryTest` wajib hijau.
 
@@ -66,14 +67,14 @@ FastAPI, scikit-learn). Basis data uji `filkomhub_test` (`RefreshDatabase`); bas
 
 | NFR | Ukuran | Cara ukur di Langkah 2 |
 |---|---|---|
-| ADV-NF-01 Kinerja | Rekomendasi AI ≤ 5 dtk dengan indikator proses; dasbor P95 ≤ 2 dtk | Tes: rekomendasi saat AI macet < 4,5 dtk (timeout 3 dtk), indikator proses; P95 di bawah beban **belum diukur** |
+| ADV-NF-01 Kinerja | Rekomendasi AI ≤ 5 dtk dengan indikator proses; dasbor P95 ≤ 2 dtk | k6 1/50/500 VU; tes fallback saat AI macet < 4,5 dtk dan indikator proses |
 | ADV-NF-02 Keamanan | RBAC, 403 untuk akses lain, berkas terenkripsi | Tes matriks peran × halaman/aksi; enkripsi berkas portofolio; TLS di deployment |
 | ADV-NF-04 Toleransi kegagalan | Draf tersimpan ≤ 10 dtk dan dipulihkan; data sinkron terakhir saat sistem akademik mati | Tes autosave per perubahan, pemulihan draf, sistem akademik tidak tersedia |
-| ADV-NF-05 Skalabilitas | 500 pengguna bersamaan | **Belum diukur** (butuh k6 dan server) |
+| ADV-NF-05 Skalabilitas | 500 pengguna bersamaan | k6 500 VU (lokal); di server memakai skrip yang sama |
 | ADV-NF-06 Audit | Pelaku, waktu, aksi, objek, nilai lama/baru | Tes audit per aksi; inspeksi tabel `advisor.audit_logs` |
 | ADV-NF-07 Modifikasi | AI di balik adapter + flag; fitur tetap jalan saat AI mati | Tes AI mati/timeout/galat untuk dasbor, validasi, verifikasi, eskalasi |
 | ADV-NF-08 Aksesibilitas | WCAG 2.1 AA; 360–1920 px | axe-core; Playwright 360–1920 px |
-| ADV-NF-09 Keterpeliharaan | Regulasi tanpa deploy; tanpa akses tabel modul lain; cakupan ≥ 70% | Tes parameter regulasi bertanggal; `ModuleBoundaryTest`; cakupan **belum diukur** |
+| ADV-NF-09 Keterpeliharaan | Regulasi tanpa deploy; tanpa akses tabel modul lain; cakupan ≥ 70% | Tes parameter regulasi bertanggal; `ModuleBoundaryTest`; PCOV |
 | ADV-NF-10 Interoperabilitas | Kunci idempotensi; sinkron minimal harian | Tes idempotensi notifikasi; jadwal `advisor:sync-akademik` 02.00 dengan kunci 60 menit |
 
 ## 6. Risiko dan keterbatasan
@@ -82,6 +83,7 @@ FastAPI, scikit-learn). Basis data uji `filkomhub_test` (`RefreshDatabase`); bas
 |---|---|---|
 | Model AI dilatih dengan data sintetis | Angka evaluasi tidak mencerminkan mahasiswa nyata | Label "data sintetis" di laporan model; fallback aturan; validasi dengan data nyata sebelum produksi |
 | UAT memakai data sintesis | Tidak menangkap kebingungan nyata pengguna | Label "simulasi UAT dengan data sintesis, bukan peserta nyata"; UAT nyata direkomendasikan |
-| Belum ada uji beban dan deployment | NF-01 P95, NF-03, NF-05 tidak terbukti | Dilaporkan "belum diukur" di quality evaluation |
+| Uji beban hanya di laptop | Angka bisa berbeda di server | Skrip k6 dijalankan ulang di deployment; konfigurasi worker php-fpm dicatat |
+| Belum ada deployment yang dipantau | NF-03 dan TLS tidak terbukti | Dilaporkan "belum diukur" |
 | Data akademik dari adapter dummy | Integrasi API akademik asli belum teruji | Adapter di balik kontrak `AcademicRecords` |
 | Nomor tiket POR belum dikirim balik ke ADV | ADV-AC-10.2 sebagian (nomor tiket tampil di Portal, ADV menampilkan ID kasus) | Dilaporkan ke POR; usulan kontrak balikan di testing report |
