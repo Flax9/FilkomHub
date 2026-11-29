@@ -31,13 +31,14 @@ sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe
 ## 3. Yang sudah selesai
 
 ### Commit core (di `feature/adv`, perlu disetujui tim saat sinkronisasi)
-- `NotificationRequested`: field opsional `level` (info|penting) dan `idempotency_key`.
+- `NotificationRequested`: field opsional `level` dan `idempotency_key`. Setelah merge `upstream/main`
+  nilainya `'Info'`/`'Penting'` (dibaca Portal); selalu pakai konstanta `LEVEL_INFO`/`LEVEL_PENTING`.
 - `EscalationTicketRequested`: field opsional `category`, `case_id`, `consented_at`.
 - Interface baru `App\Core\Contracts\AcademicRecords` (+ DTO `AcademicProfile`, `CourseRecord`,
   exception `AcademicSystemUnavailable`), terpisah dari `AcademicSystem` milik FAC.
 - Peran baru `staf_ult`, `staf_akademik` + akun demo (Dewi Anggraini, Hendra Wijaya).
-- Satu baris di `app/Modules/Portal/routes/web.php` (peran baru boleh membuka beranda Portal)
-  – **perlu persetujuan Jildan**. Portal belum menyimpan `level`/`idempotency_key` (tugas POR).
+- Route beranda Portal kini memakai `Role::ALL` (versi upstream), sehingga peran baru ADV ikut
+  tanpa perubahan di folder Portal (merge `upstream/main`, 29-11-2026).
 - `AdvisorSeeder` didaftarkan di `DatabaseSeeder`.
 - Akun demo mahasiswa berisiko **Andi Saputra (205150200111002)** di `database/seeders/UserSeeder.php`
   untuk demo early warning (commit `chore(core): akun demo mahasiswa berisiko untuk early warning`).
