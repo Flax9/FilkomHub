@@ -1,6 +1,6 @@
 # FilkomHub: lingkungan development.
 # docker compose up -d  -> http://localhost:8080
-# Service: app (PHP-FPM), nginx, postgres, redis, queue (worker antrean Redis),
+# Service: app (PHP-FPM), nginx, postgres, redis, queue (worker antrean Redis), scheduler,
 # ai-service (layanan AI Advisor, FastAPI; tidak dibuka ke host).
 
 x-php: &php
@@ -67,6 +67,16 @@ services:
       ADVISOR_AI_ENABLED: "true"
       ADVISOR_AI_URL: http://ai-service:8000
     command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--backoff=10"]
+
+  # Penjadwal: sinkron jadwal kuliah tiap jam, pengingat booking, kedaluwarsa (FAC), dsb.
+  # Tiap modul mendaftarkan jadwalnya sendiri di ServiceProvider.
+  scheduler:
+    <<: *php
+    environment:
+      ROLE: worker
+      ADVISOR_AI_ENABLED: "true"
+      ADVISOR_AI_URL: http://ai-service:8000
+    command: ["php", "artisan", "schedule:work"]
 
   postgres:
     image: postgres:16-alpine

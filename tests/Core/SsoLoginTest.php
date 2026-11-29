@@ -21,6 +21,17 @@ class SsoLoginTest extends TestCase
         $this->get(route('sso.redirect'))->assertRedirect(route('sso.dummy'));
     }
 
+    public function test_sso_tidak_tersedia_menampilkan_pesan_jelas(): void // FAC-AC-11.4
+    {
+        $this->post(route('sso.simulate-down'))->assertRedirect(route('login'));
+
+        $this->get('/login')->assertSee('Layanan SSO UB sedang tidak tersedia')->assertSee('Pulihkan SSO');
+        $this->get(route('sso.redirect'))->assertRedirect(route('login'))->assertSessionHasErrors('sso');
+
+        $this->post(route('sso.simulate-down')); // pulihkan
+        $this->get(route('sso.redirect'))->assertRedirect(route('sso.dummy'));
+    }
+
     public function test_pemilih_akun_dummy_menampilkan_akun_seed(): void
     {
         $user = $this->userWithRole(Role::DOSEN);

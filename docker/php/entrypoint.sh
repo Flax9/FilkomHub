@@ -32,6 +32,7 @@ fi
 
 php artisan package:discover --ansi
 php artisan migrate --force --seed
+[ -L public/storage ] || php artisan storage:link   # unggahan (mis. foto laporan kerusakan)
 
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 touch storage/framework/.ready
