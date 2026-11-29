@@ -21,9 +21,10 @@ return [
     'ai' => [
         'feature_spec_path' => base_path('ai-service/feature_spec.json'),
 
-        // Feature flag (ADV-NF-07). Bawaan mati: tanpa ai-service, Advisor memakai fallback
-        // berbasis aturan (RuleOnlyAIAdapter). .env.example menyalakannya untuk Docker.
-        'enabled' => (bool) env('ADVISOR_AI_ENABLED', false),
+        // Feature flag (ADV-NF-07). Bawaan MENYALA (DEF-ADV-022); bila ai-service tidak tersedia,
+        // Advisor tetap memakai fallback berbasis aturan (RuleOnlyAIAdapter). Tes unit mematikannya
+        // (AdvisorServiceProvider) kecuali tes mode AI.
+        'enabled' => filter_var(env('ADVISOR_AI_ENABLED', true), FILTER_VALIDATE_BOOL),
         'url' => rtrim((string) env('ADVISOR_AI_URL', 'http://ai-service:8000'), '/'),
 
         // ADV-NF-01: rekomendasi <= 5 detik, jadi batas tunggu jalur 4 detik + connect 1 detik agar
