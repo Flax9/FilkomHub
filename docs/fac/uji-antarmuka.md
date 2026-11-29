@@ -9,7 +9,7 @@ Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 | Lingkungan | Docker Compose lokal, http://localhost:8080 |
 | Browser | Chrome/Firefox/Edge versi terbaru; mobile disimulasikan dengan DevTools 360 px. Putaran otomatis: Chromium 1248 (Playwright 1.65.1), lebar 1280 px dan 360 px |
 | Penguji | Claude Code, otomatis lewat Playwright (`tests/Modules/Facility/Browser/uji-antarmuka.mjs`); bukan UAT pengguna |
-| Tanggal uji | 29 Nov 2026 (Minggu) pukul 14.22–14.42 WIB, putaran verifikasi setelah FAC, POR, dan ADV digabung ke `main` (TESTING.md T-LOG-28); putaran integrasi FAC + POR pukul 12.36–12.56; putaran ketiga sebelum integrasi pukul 02.15–02.35 (log di `docs/fac/log-uji-d-putaran-2.md`) |
+| Tanggal uji | 29 Nov 2026 (Minggu) pukul 17.28–17.50 WIB, putaran verifikasi setelah revisi ADV (PR #7) dan POR (PR #8) (TESTING.md T-LOG-29); setelah ADV digabung pukul 14.22–14.42; putaran integrasi FAC + POR pukul 12.36–12.56; putaran ketiga sebelum integrasi pukul 02.15–02.35 (log di `docs/fac/log-uji-d-putaran-2.md`) |
 
 ## Prasyarat
 
@@ -84,7 +84,7 @@ Bila hari uji jatuh pada **Minggu**, booking contoh F2.3 "besok 15.00–17.00" j
 | UI-FAC-32 | 6a | FAC-AC-14.1 | Budi | Buka formulir E3.2, jam 16:00–18:00 | Kolom mulai merah: "Di luar jam operasional ruang ini (07.00–17.00)." | Lulus | [bukti](bukti-uji/UI-FAC-32.jpg) |
 | UI-FAC-33 | 6b | Kapasitas | Budi | Buka formulir F4.8, isi jumlah peserta **20** | Kolom peserta merah: "Melebihi kapasitas ruang (10 orang)…"; aturan "Kapasitas 10 orang" merah | Lulus | [bukti](bukti-uji/UI-FAC-33.jpg) |
 | UI-FAC-34 | 7 | FAC-AC-02.1, FAC-NF-10 | Rani | Isi lengkap formulir F2.3 Senin 13:00–15:00, lalu kirim | Halaman hasil (langkah 3 dari 3): ikon centang hijau, "Booking disetujui", tag Disetujui, nomor booking `BK-…`, ruang, waktu, kegiatan, peserta, penanggung jawab. Seluruh alur selesai dalam 3 layar. **Catat nomor booking** untuk UI-FAC-41 | Lulus | [bukti](bukti-uji/UI-FAC-34.jpg) |
-| UI-FAC-37 | 8 | FAC-AC-03.1, FAC-F-06 | Rani | Buka beranda Portal | Lonceng menunjukkan jumlah belum dibaca bertambah; daftar notifikasi memuat "Booking disetujui: …" berlabel Facility (tag merah untuk tingkat Penting); di **Notifikasi** (pusat notifikasi) item itu bertag **Penting** | Lulus | Beranda Portal versi POR menandai Penting hanya dengan warna tag; label tertulis ada di pusat notifikasi. [bukti beranda](bukti-uji/UI-FAC-37.jpg), [bukti pusat notifikasi](bukti-uji/UI-FAC-37b.jpg) |
+| UI-FAC-37 | 8 | FAC-AC-03.1, FAC-F-06 | Rani | Buka beranda Portal | Lonceng menunjukkan jumlah belum dibaca bertambah; daftar notifikasi memuat "Booking disetujui: …" berlabel Facility dan tag **Penting**; di **Notifikasi** (pusat notifikasi) item itu juga bertag **Penting** | Lulus | Sejak PR #8 (T-13a) beranda Portal kembali menuliskan tag "Penting"; skrip memeriksa label di pusat notifikasi. [bukti beranda](bukti-uji/UI-FAC-37.jpg), [bukti pusat notifikasi](bukti-uji/UI-FAC-37b.jpg) |
 | UI-FAC-35 | 9 | FAC-AC-04.1, FAC-AC-02.1 | Budi | Booking A2.5 (perlu persetujuan) Senin 08:00–10:00 | Tombol berbunyi **Ajukan booking** dengan keterangan "Status awal: Menunggu persetujuan"; halaman hasil "Booking diajukan", ikon jam pasir kuning, tag "Menunggu persetujuan" | Lulus | [bukti](bukti-uji/UI-FAC-35.jpg) |
 | UI-FAC-36 | 10 | FAC-AC-04.1 | Arif | Booking F2.3 Senin 15:30–17:00 | Banner biru "Booking atas nama organisasi" tampil; tombol **Ajukan booking**; hasil "Booking diajukan" | Lulus dengan catatan | Hari uji Minggu: memakai 18.00–19.30 sesuai catatan buku uji, karena 15.30–17.00 bentrok dengan booking contoh F2.3 hari Senin. [bukti](bukti-uji/UI-FAC-36.jpg) |
 | UI-FAC-38 | 11 | FAC-AC-02.5, SCR-16 | Rani | Buka **Booking saya** dari menu, klik **Ubah waktu** pada booking UI-FAC-34, ganti ke 11:00–12:00 lalu **Simpan perubahan** | Banner merah "Waktu baru belum bisa dipakai" dengan penyebab bentrok jadwal kuliah; jadwal booking tidak berubah | Lulus | [bukti](bukti-uji/UI-FAC-38.jpg) |
@@ -273,6 +273,8 @@ Keputusan yang diuji: KD-11 (booking yang bentrok ditampilkan, lalu dibatalkan s
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
 | 105 skenario UI + 7 pemeriksaan database (DB-FAC-01 s.d. 07) | 112 (105 lulus, 7 lulus dengan catatan) | 0 | 0 |
+
+Kesimpulan penguji (setelah revisi ADV dan POR, 29 Nov 17.28–17.50 WIB): seluruh 112 pemeriksaan lulus, termasuk tautan helpdesk Portal ke formulir Facility (UI-FAC-83, 84) yang kini memakai `FacilityLinks`. Skrip UI-FAC-31, 97, dan 103 tidak lagi bergantung jam (dijalankan setelah 16.00 dan lulus).
 
 Kesimpulan penguji (setelah ADV digabung, 29 Nov 14.22–14.42 WIB): seluruh 112 pemeriksaan lulus. UI-FAC-01 kini menerima minimal 9 akun demo karena ADV menambah 3 (12 akun). Staf ULT dan Staf Akademik mendapat akses Facility seperti dosen (KD-12), diuji di PHPUnit.
 

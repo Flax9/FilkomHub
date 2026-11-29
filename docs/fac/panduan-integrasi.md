@@ -1,7 +1,8 @@
 # Panduan integrasi FAC, POR, dan ADV ke main (draf)
 
 Status: **FAC, POR, dan ADV sudah di `main`** (29 Nov 2026): PR #1 FAC (`a6ce66a`), PR #2 POR (`264938c`),
-PR #4 ADV (`fd563e1`), terverifikasi di bagian 5a dan 5b. Semua perintah dijalankan oleh pemilik
+PR #4 ADV (`fd563e1`), terverifikasi di bagian 5a dan 5b. Revisi pasca-integrasi: PR #7 ADV (`4dbe8b8`) dan
+PR #8 POR (`22237f3`), terverifikasi di TESTING.md T-LOG-29. Semua perintah dijalankan oleh pemilik
 branch masing-masing.
 
 ## 1. Kondisi awal
@@ -137,7 +138,7 @@ Portal, migrasi FAC `..._100001_...` dihapus (K1), 16 route Portal memakai `Role
 | V5 | Lulus | Pint bersih |
 | V6 | Lulus | `npm run build` dari host; CSS 31,3 kB menjadi 35,8 kB karena kelas Tailwind dari view POR. **Wajib dijalankan sebelum V7** |
 | V7 | Lulus | Putaran 1: 111/112 (UI-FAC-37, beranda baru tidak menulis "Penting", K3); skrip disesuaikan; putaran 2: 112/112; putaran 3 setelah V6: 112/112 (bukti final) |
-| V8 | Sebagian | Notifikasi Facility tampil di beranda dan pusat notifikasi Portal; menu Portal dan Fasilitas tampil bersama; helpdesk ke formulir Facility menunggu T-09 |
+| V8 | Lulus (setelah PR #8) | Notifikasi Facility tampil di beranda dan pusat notifikasi Portal; menu Portal dan Fasilitas tampil bersama; helpdesk ke formulir Facility lewat `FacilityLinks` (T-09 selesai) |
 | V9 | Lulus | Notifikasi Penting dari FAC terkirim ke aplikasi dan email (log mail) |
 | V10 | Lulus | Arif, Joko, Agus, Wahyu: 200 di 7 halaman Portal, 403 di halaman admin Portal |
 

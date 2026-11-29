@@ -389,7 +389,10 @@ await scenario('UI-FAC-31', 'Batas pengajuan H-2', async (c) => {
     await page.waitForURL(/\/facility\/booking\/baru/);
     await settle(page, 700);
     await see(page, 'paling lambat H-2');
-    need((await page.locator('aside li.text-bad-fg').innerText()).includes('Diajukan paling lambat H-2'), 'Aturan H-2 tidak ditandai merah');
+    // Aturan lain (mis. jam operasional) bisa ikut merah bila uji dijalankan menjelang tutup; yang dinilai aturan H-2.
+    const redRules = page.locator('aside li.text-bad-fg');
+    need((await redRules.filter({ hasText: 'Diajukan paling lambat H-2' }).count()) === 1, 'Aturan H-2 tidak ditandai merah');
+    if ((await redRules.count()) > 1) c.info.push('Aturan lain ikut ditandai merah karena jam default formulir di luar jam operasional G1.4 (uji dijalankan menjelang tutup).');
     c.shot = await shot(page, 'UI-FAC-31');
 });
 
@@ -1294,7 +1297,10 @@ await scenario('UI-FAC-97', 'Halaman jadwal perawatan', async (c) => {
     await NAV(page).getByRole('link', { name: 'Jadwal perawatan' }).click();
     await page.waitForURL(/\/facility\/perawatan/);
     await settle(page);
-    await see(page, 'Ruang unit Sarana Prasarana', 'Jadwalkan perawatan', 'Perbaikan AC');
+    await see(page, 'Ruang unit Sarana Prasarana', 'Jadwalkan perawatan');
+    // Perawatan contoh seeder "Perbaikan AC" berlaku hari ini 13.00–16.00 WIB; tampil hanya bila belum lewat.
+    if (new Date().getHours() < 16) await see(page, 'Perbaikan AC');
+    else c.info.push('Dijalankan setelah 16.00, sehingga perawatan contoh "Perbaikan AC" (13.00–16.00) sudah lewat dan tidak diperiksa.');
     c.shot = await shot(page, 'UI-FAC-97');
 });
 
@@ -1398,9 +1404,11 @@ await scenario('UI-FAC-103', 'Akhiri perawatan sekarang', async (c) => {
     await settle(page);
     await see(page, 'Ganti lampu');
     c.shot = await shot(page, 'UI-FAC-103');
-    const now = new Date();
-    const s = `${String(now.getHours()).padStart(2, '0')}:00`;
-    const e = `${String(Math.min(now.getHours() + 1, 23)).padStart(2, '0')}:59`;
+    // "Jam berikutnya" (buku uji): mulai dari jam penuh setelah perawatan diakhiri, agar rentang pencarian
+    // tidak mencakup menit sebelum diakhiri.
+    const next = Math.min(new Date().getHours() + 1, 22);
+    const s = `${String(next).padStart(2, '0')}:00`;
+    const e = `${String(next).padStart(2, '0')}:59`;
     const rani = await as('rani');
     await go(rani, search(TODAY, s, e), 'rani');
     need(!(await card(rani, 'F4.8').innerText()).includes('Ganti lampu'), 'F4.8 masih bertanda perawatan Ganti lampu');

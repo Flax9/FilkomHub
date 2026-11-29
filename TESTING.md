@@ -25,11 +25,11 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah FAC, POR, dan ADV digabung ke `main` dan diverifikasi (T-LOG-27, T-LOG-28).
+Status per 29 November 2026, setelah revisi pasca-integrasi ADV (PR #7) dan POR (PR #8) masuk `main` dan diverifikasi (T-LOG-29).
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
-| Modul lain di `main` (Core 16, Portal 58, Advisor 260) | 334 tes, lulus (dicatat pemilik modul masing-masing) | – | – |
+| Modul lain di `main` (Core 16, Portal 75, Advisor 274) | 365 tes, lulus (dicatat pemilik modul masing-masing) | – | – |
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Lulus (tercakup di UI-FAC-01 s.d. 27) |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | 27/27 lulus, 1 dengan catatan (UI-FAC-26 di luar jam operasional) |
 | I2 booking inti | 43 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03, 2 untuk FAC-AC-03.4) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
@@ -41,7 +41,7 @@ Status per 29 November 2026, setelah FAC, POR, dan ADV digabung ke `main` dan di
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | 5/5 lulus (DEF-03 diperbaiki) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | 9/9 lulus, 2 dengan catatan (CSV/XLSX belum dibuka di Excel); DB-FAC-06 lulus |
 | I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-07 lulus |
-| **Total** | **Facility 183 tes; seluruh suite `main` 517 tes, 2693 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
+| **Total** | **Facility 183 tes; seluruh suite `main` 548 tes, 2902 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
 
 ## Inventaris tes otomatis
 
@@ -362,6 +362,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **Lulus.** Sebelum merge: 513 tes, pytest 92 lulus 2 dilewati, uji antarmuka 111/112 (UI-FAC-01 mengharuskan tepat 9 akun, ADV menambah 3). Setelah KD-12: **517 tes, 2693 assertion** (Facility 183, Advisor 260, Portal 58, Core 16); Pint lulus; **uji antarmuka 112/112 (105 lulus, 7 dengan catatan), 14.22–14.42 WIB** |
 | Catatan | Akses per peran: semua peran 200 di Portal; Staf ULT dan Staf Akademik 403 di Facility sebelum KD-12. Temuan untuk rekan ADV (kunci penjadwal pola DEF-05, pengurus organisasi seperti mahasiswa, halaman awal staf, uji peramban) di `docs/fac/instruksi-adv.md` dan T-14 |
 
+### T-LOG-29 · 29 Nov 2026 · Verifikasi revisi ADV (PR #7) dan POR (PR #8); skrip uji tidak lagi bergantung jam
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev |
+| Cakupan | PR #7 ADV (A-1 s.d. A-4) dan PR #8 POR (T-09, T-13, basis pengetahuan, auto-routing, analitik defleksi); perbaikan skrip UI-FAC-31, 97, 103 |
+| Cara | Tiap revisi digabung lokal ke `main` dalam *detached HEAD* (tanpa branch baru), `migrate:fresh --seed`, PHPUnit, Pint, akses per peran, `npm run build`, uji antarmuka FAC. Setelah PR #8 di-merge, isi `main` dipastikan identik dengan gabungan yang diuji (`git diff` 0 berkas) |
+| Hasil | PR #7: **531 tes lulus**; Arif 200 di 4 halaman mahasiswa Advisor; Dewi dan Hendra W. diarahkan ke halaman kerjanya; uji antarmuka 109/112 (3 gagal karena skrip bergantung jam). PR #8: **548 tes, 2902 assertion** (Facility 183, Advisor 274, Portal 75, Core 16); Pint lulus; **uji antarmuka 112/112 (105 lulus, 7 dengan catatan), 17.28–17.50 WIB** |
+| Catatan | Skrip UI-FAC-31 (aturan lain boleh ikut merah menjelang tutup), 97 (perawatan contoh hanya diperiksa sebelum 16.00), dan 103 (cari mulai jam penuh berikutnya) disesuaikan dengan buku uji; terbukti lulus saat dijalankan setelah 16.00. Satu putaran di antaranya gagal di UI-FAC-34, 35, 57, 58, DB-FAC-02 karena respons server melambat > 15 detik (nginx 499, data tetap tersimpan, laptop menjalankan container lain); putaran berikutnya lulus. FAC-AC-02.7 menjadi Teruji (48 dari 51 AC) |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-05 sudah diverifikasi).
@@ -382,7 +392,6 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Integrasi Portal | FAC-AC-02.7 (helpdesk memakai `FacilityLinks`, T-09) | Setelah rekan POR mengerjakan T-09 |
 | Sisa uji antarmuka | CSV/XLSX UI-FAC-92/93 dibuka di Excel; tampilan kontrol tanggal/jam/berkas di browser berbahasa Indonesia | Manual oleh ketua dev; uji otomatis lainnya sudah lulus (T-LOG-24) |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
