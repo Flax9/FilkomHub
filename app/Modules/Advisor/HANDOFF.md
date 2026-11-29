@@ -223,7 +223,7 @@ direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** 
 (DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; direview) dan
 **aturan konsistensi label Model A** (DEF-ADV-012 **Verified** oleh Claude 29-11-2026; Model A dan B
 dinyatakan siap diintegrasikan), **T7** (adapter AI + feature flag + fallback; direview, DEF-ADV-013
-timeout 4 dtk Verified), **T8** (prediksi risiko di dasbor dan Dosen PA; disetujui) dan **T9–T10** (mesin + halaman rekomendasi; menunggu review).
+timeout 4 dtk Verified), **T8** (prediksi risiko di dasbor dan Dosen PA; disetujui) dan **T9–T10** (mesin + halaman rekomendasi; disetujui, perbaikan DEF-016..024 menunggu review).
 Belum: dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
@@ -395,10 +395,10 @@ Belum: dokumen (T11).
     yang mustahil. Paritas ketiga aturan: `ai-service/tests/fixtures/rules_parity.json` (60 kasus
     risiko termasuk batas 2,49/2,50, 0,74/0,75, 3/4, 1/2, −0,16/−0,15 × smt 8, 9-144, 9-143, 10;
     7 kasus jalur termasuk seri), dijaga pytest dan `RuleOnlyParityTest`.
-  - Config modul `advisor.ai`: `enabled` (`ADVISOR_AI_ENABLED`, bawaan **false**), `url`,
-    `timeout` 4, `connect_timeout` 1 (DEF-ADV-013), `batch_timeout` 20, `batch_size` 200, `model_versions`
-    (career-b-v2, risk-a-v2). `.env` lokal perlu `ADVISOR_AI_ENABLED=true` dan `ADVISOR_AI_URL`
-    dari `.env.example` agar mode ai aktif di aplikasi.
+  - Config modul `advisor.ai`: `enabled` (`ADVISOR_AI_ENABLED`, bawaan **true** sejak DEF-ADV-022), `url`,
+    `timeout` 3 (DEF-ADV-016; semula 4, DEF-ADV-013), `connect_timeout` 1, `batch_timeout` 20, `batch_size` 200, `model_versions`
+    (career-b-v2, risk-a-v2). Compose menyetel `ADVISOR_AI_ENABLED=true` dan `ADVISOR_AI_URL` (dahulu `.env` lokal perlu
+    menyalinnya dari `.env.example`).
   - Tes: `AIAdapterTest` 27 (`Http::fake`: sukses, timeout, koneksi gagal, 500, 409, 422, JSON rusak,
     kontrak salah, spec/model tidak cocok, flag mati tanpa request, batch per 2 dengan satu batch
     503, penyesuaian dan peringatan diteruskan utuh), `RuleOnlyParityTest` 68,
@@ -476,14 +476,64 @@ Belum: dokumen (T11).
   - Fallback: banner `FallbackReason::message($code, 'Rekomendasi AI')` ("Rekomendasi AI sementara tidak
     tersedia; ditampilkan hasil berbasis aturan."), tanpa detail teknis.
   - `add()` hanya menerima kode dalam daftar saran (`#[Locked] $suggested`), lalu `addToPlan()`.
-  - Waktu tampil saat AI macet 4,88 dtk di tes (timeout 4 dtk + render). Margin tipis: bila halaman
-    bertambah berat, pertimbangkan timeout jalur 3,5 dtk.
+  - Waktu tampil saat AI macet 4,88 dtk di tes (timeout 4 dtk + render); diperbaiki di DEF-ADV-016
+    (timeout 3 dtk + indikator proses).
   - Tes: `RecommendationPageTest` 6 (TC-ADV-REC-11..16); peramban 1280/768/360 px tanpa scroll
     horizontal (REC-17); pembaca layar Not Run (REC-18).
+- **Review T9/T10 (29-11-2026)**: T9 dan T10 disetujui; DEF-ADV-014 dan 015 **Verified**. Batasan pemilik
+  ADV: semua perubahan harus berdasar dokumen Phase 1, tanpa fitur di luar Phase 1. Temuan (Fixed, menunggu
+  retest; rincian di defect-log.md):
+  - DEF-016 (ADV-NF-01): kartu "Rekomendasi jalur" dihapus dari dasbor, **dasbor tidak memanggil
+    `predictCareer`** (dasbor P95 ≤ 2 dtk); timeout jalur **3 dtk** + connect 1 dtk (batch 20 dtk);
+    `RecommendationPage` `#[Lazy]` + `placeholder()` (skeleton + "Memuat rekomendasi…", `role="status"`).
+    Tes Livewire memakai `Livewire::withoutLazyLoading()`; flag statisnya tidak di-reset otomatis antar tes,
+    jadi `RecommendationPageTest::tearDown` me-reset `SupportLazyLoading::$disableWhileTesting`.
+  - DEF-017 (ADV-F-05, ADV-AC-03.3): MK dari semua rumpun kompetensi, urut **target rumpun untuk jalur**
+    (menurun) lalu gap, semester, kode; **hanya MK yang lolos StudyPlanValidator** ditampilkan.
+  - DEF-018: label jalur di daftar peluang membungkus (`break-words`, tanpa `truncate`).
+  - DEF-019: dasbor baris berpasangan (A: syarat | risiko; B: IP | portofolio), tiap baris grid sendiri
+    `items-stretch`, `xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]` (di bawah xl satu kolom), kartu
+    flex-col (kelas varian `[&>div:last-child]:flex-1`, tanpa mengubah komponen `x-card` bersama) dengan aksi
+    `mt-auto`; urutan DOM tanpa `order`. Kartu risiko ringkas + satu `<details>` "Lihat faktor dan
+    penjelasan" (faktor lain, penyesuaian, keyakinan rendah, beda early warning, sumber model, waktu).
+    Lencana/status di badan kartu agar judul satu baris. Portofolio dasbor 5 dokumen; kosong → panduan.
+    Playwright 360–1920 px × Rani/Andi, mode AI dan mode cadangan: semua lulus.
+  - DEF-020: kaki "Hasil prediksi, bukan keputusan akademik." / "Hasil rekomendasi, bukan keputusan
+    akademik. Diskusikan pilihan jalur dengan Dosen PA."; keterangan data sintetis → "Keterbatasan".
+  - DEF-021: partial `source-badge`: "Sumber: AI" / "AI sedang tidak tersedia" / "AI dinonaktifkan".
+  - DEF-022: `ai.enabled` bawaan **true**; compose app dan queue `ADVISOR_AI_ENABLED=true`,
+    `ADVISOR_AI_URL`, `depends_on ai-service: service_healthy` (`chore(core)`); tes unit tetap mematikan AI.
+  - DEF-023 (SCR-21b, ADV-AC-03.4): mode cadangan menyembunyikan skill gap dengan pesan "Analisis skill gap
+    tersedia saat model AI aktif."; alasan MK tanpa angka gap.
+  - DEF-024 (ADV-AC-03.5): tombol "Membantu" / "Tidak membantu" di kartu jalur; tabel
+    `advisor.recommendation_feedback` (profil, semester, jalur, sumber, model_version, nilai, waktu; unik
+    profil + semester + jalur, boleh diubah); audit `rekomendasi.dinilai` (nilai lama/baru). Profil selalu
+    dari `auth()->id()`.
+  - Dibatalkan pemilik ADV: versi "masukan pemilik ADV" (tata letak syarat + portofolio | risiko, lencana
+    "Mode cadangan (aturan)") dan "DEF-022 demo" (`advisor:ai-status`, `advisor:demo-siap`, tunggu /health).
+
+#### Checklist sebelum presentasi (perintah yang sudah ada)
+1. `docker compose up -d` — app dan queue baru menyala setelah ai-service healthy (DEF-ADV-022).
+2. Cek model termuat dari container app:
+   `docker compose exec app curl -s http://ai-service:8000/health` → `"status":"ok"`, `career-b-v2`, `risk-a-v2`.
+3. `docker compose exec app php artisan advisor:sync-akademik` — membuat ulang prediksi risiko dengan AI.
+4. Login Rani (SSO dummy), buka dasbor: kartu "Prediksi risiko studi" berlencana **"Sumber: AI"** (bukan
+   "AI sedang tidak tersedia"/"AI dinonaktifkan"); halaman Rekomendasi juga "Sumber: AI".
+   Bila tidak: ulangi langkah 2, lalu langkah 3.
+
+#### Keterbatasan: model AI dan data sintetis (untuk dokumentasi teknis dan user manual)
+- Model A (risiko, `risk-a-v2`) dan Model B (jalur, `career-b-v2`) **dilatih dengan data sintetis**
+  dari generator (`ai-service/config/generator_*.yaml`), bukan data mahasiswa FILKOM. Angka keyakinan,
+  faktor, dan "rata-rata data contoh" pada kalimat faktor mengacu ke data sintetis itu.
+- Target skill gap per jalur (`advisor.recommendation.targets`) = parameter `mu` generator B (asumsi),
+  bukan standar kompetensi resmi prodi.
+- Peringatan "Keyakinan rendah" muncul bila fitur di luar p1–p99 data latih (mis. semester > 11).
+- Hasil ditampilkan sebagai "Hasil prediksi/rekomendasi, bukan keputusan akademik"; keputusan tetap
+  pada mahasiswa dan Dosen PA. Mode cadangan (aturan) cenderung memberi tingkat risiko lebih tinggi.
 - Tes: pytest **92 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
-  **285 passed** (Advisor 255; `FeatureParityTest` 18, `AIAdapterTest` 28, `RuleOnlyParityTest` 68,
-  `AiServiceIntegrationTest` 1 (skip bila ai-service tidak tersedia), `RiskPredictionTest` 15, `DashboardLayoutTest` 5,
-  `RecommendationServiceTest` 8, `RecommendationPageTest` 6).
+  **290 passed** (Advisor 260; `FeatureParityTest` 18, `AIAdapterTest` 28, `RuleOnlyParityTest` 68,
+  `AiServiceIntegrationTest` 1 (skip bila ai-service tidak tersedia), `RiskPredictionTest` 15, `DashboardLayoutTest` 6,
+  `RecommendationServiceTest` 9, `RecommendationPageTest` 9).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |
