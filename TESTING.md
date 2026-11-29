@@ -25,23 +25,23 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah uji antarmuka (D) otomatis dan perbaikan DEF-05.
+Status per 29 November 2026, setelah uji antarmuka (D) otomatis, perbaikan DEF-05, dan matriks ketertelusuran AC.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
 | Fondasi (Core, Portal, Advisor) | 30 tes, lulus | – | – |
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Lulus (tercakup di UI-FAC-01 s.d. 27) |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | 27/27 lulus, 1 dengan catatan (UI-FAC-26 di luar jam operasional) |
-| I2 booking inti | 41 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
+| I2 booking inti | 43 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03, 2 untuk FAC-AC-03.4) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
 | I3 persetujuan admin | 20 tes, lulus (1 untuk DEF-05) | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | 12/12 lulus, 3 dengan catatan; DB-FAC-01 lulus |
-| I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | 10/10 lulus (DEF-04 diperbaiki); DB-FAC-02 lulus |
+| I4 kelola ruang dan hak akses | 19 tes, lulus (1 untuk FAC-AC-11.1) | A1–A5, B1–B4, C1–C2 lulus | 10/10 lulus (DEF-04 diperbaiki); DB-FAC-02 lulus |
 | I5a pengingat 1 jam | 10 tes, lulus (4 kunci penjadwal untuk DEF-05) | A1–A4, B1–B3, C1–C2 lulus | 2/2 lulus; DB-FAC-03 lulus |
 | I5b verifikasi keamanan | 7 tes, lulus (1 untuk DEF-03) | A1–A3, B1–B3, C1–C2 lulus | 6/6 lulus; DB-FAC-04 lulus |
 | I5c laporan kerusakan | 12 tes, lulus (1 untuk DEF-03) | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-05 lulus |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | 5/5 lulus (DEF-03 diperbaiki) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | 9/9 lulus, 2 dengan catatan (CSV/XLSX belum dibuka di Excel); DB-FAC-06 lulus |
 | I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-07 lulus |
-| **Total** | **206 tes, 649 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
+| **Total** | **209 tes, 661 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
 
 ## Inventaris tes otomatis
 
@@ -54,7 +54,7 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Portal/PortalRouteTest.php` | 8 | Ya | Beranda Portal terbuka untuk 8 peran | FAC-AC-11.2 |
 | `tests/Modules/Portal/NotificationRequestedTest.php` | 4 | Ya | Event notifikasi tersimpan, idempoten, tampil di beranda; eskalasi ADV jadi tiket | FAC-AC-03.1, 03.3; FAC-NF-11 |
 | `tests/Modules/Advisor/AdvisorRouteTest.php` | 5 | Ya | Akses dasbor Advisor per peran, eskalasi uji | – |
-| `tests/Modules/Facility/FacilityRouteTest.php` | 9 | Ya | Akses halaman Ruang untuk 7 peran Facility, 403 untuk admin portal, adapter akademik | FAC-AC-11.3 |
+| `tests/Modules/Facility/FacilityRouteTest.php` | 10 | Ya | Tamu dialihkan ke halaman masuk SSO dan tidak ada kolom kata sandi, akses halaman Ruang untuk 7 peran Facility, 403 untuk admin portal, adapter akademik | FAC-AC-11.1, 11.3 |
 | `tests/Modules/Facility/RoomAvailabilityServiceTest.php` | 14 | Tidak | Status Tersedia/Terpakai/Tidak tersedia beserta penyebab, garis waktu, grid per jam, "kosong sampai" | FAC-AC-01.1, 01.4 |
 | `tests/Modules/Facility/RoomSearchTest.php` | 10 | Ya | Pencarian dan filter, saran saat kosong, detail ruang, sinkron jadwal kuliah, panel halaman masuk, exclusion constraint | FAC-AC-01.1–01.5, FAC-F-05, FAC-NF-07 |
 | `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
@@ -63,6 +63,7 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/BookingApprovalServiceTest.php` | 12 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa (termasuk dijalankan dua kali tanpa data ganda) | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
 | `tests/Modules/Facility/RoomManagementServiceTest.php` | 10 | Ya | Daftar per unit, tambah (kode unik, lantai dari kode), ubah aturan tercatat nilai lama dan baru, aturan baru hanya untuk booking baru, unit lain dan bukan admin ditolak, nonaktifkan membatalkan booking mendatang, aktifkan | FAC-AC-05.1–05.4; KD-05, KD-06 |
 | `tests/Modules/Facility/RoomManagementTest.php` | 8 | Ya | Layar Kelola ruang: tabel per unit, tambah dan validasi, ubah aturan, nonaktifkan dengan booking terdampak, unit lain 403 dan tercatat, akses halaman di luar peran 403 dan tercatat | FAC-AC-05.1–05.3, 11.3; KD-07 |
+| `tests/Modules/Facility/NotificationDeliveryFailureTest.php` | 2 | Ya (juga Redis) | Notifikasi ke Portal lewat antrean sehingga booking tidak menunggu Portal; Portal tidak terjangkau: gagal dilaporkan ke log, dicoba ulang 3 kali lalu masuk `core.failed_jobs`, status booking tetap | FAC-AC-03.4 |
 | `tests/Modules/Facility/SchedulerLockTest.php` | 4 | Tidak | Masa kunci `withoutOverlapping` perintah terjadwal (5, 5, 30 menit) dan kunci yang tertinggal lepas sendiri setelah 5 menit (DEF-05) | FAC-AC-04.4, FAC-F-19, FAC-NF-11 |
 | `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-11 |
 | `tests/Modules/Facility/SecurityVerificationTest.php` | 7 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), kode ruang huruf kecil dinormalkan, booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
@@ -331,6 +332,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | TC-DEF05-07 | Kunci di Redis asli (Docker) | TTL ≤ 300 detik; kunci dilepas setelah perintah selesai | Lulus: TTL 297–299 detik (sebelumnya 86.400); kunci hilang di antara putaran penjadwal |
 | TC-DEF05-08 | Regresi seluruh suite dan Pint | Semua lulus | Lulus: 206 tes, 649 assertion |
 
+### T-LOG-26 · 29 Nov 2026 · Matriks ketertelusuran AC dan pemeriksaan branch POR (commit matriks AC)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev, untuk menutup Langkah 1 |
+| Cakupan | 51 acceptance criteria FAC; branch `origin/feature/por` (`dff8458`) terhadap `FAC` |
+| Cara | Setiap AC dipetakan ke tes PHPUnit dan skenario uji antarmuka (`docs/fac/matriks-ac.md`). AC tanpa tes ditambahi tes: FAC-AC-03.4 (`NotificationDeliveryFailureTest`, worker antrean Redis sungguhan dengan `--tries=3`) dan FAC-AC-11.1 (`FacilityRouteTest`). Branch POR diperiksa tanpa mengubah working tree: `git merge-tree` untuk konflik, lalu membaca listener, layanan notifikasi, email, route, dan seeder |
+| Hasil | **Matriks: 46 Teruji, 2 Sebagian (01.1 kinerja, 02.4 konkurensi sungguhan, keduanya Langkah 2), 2 Menunggu integrasi (02.7, 03.5), 1 Langkah 4 (11.5).** Seluruh suite **209 lulus (661 assertion)**; Pint lulus. Branch POR: 4 konflik teks, 1 konflik migrasi tersembunyi, 16 route Portal menolak peran baru FAC (rincian di `docs/fac/panduan-integrasi.md` bagian 4a) |
+| Catatan | FAC-AC-03.5 (email) dipenuhi Portal: branch POR punya `DeliverNotificationEmailJob` dan tingkat Penting selalu ke email; diverifikasi setelah merge. Saat menulis tes 03.4, satu percobaan macet karena `tearDown` memanggil `clear()` pada antrean palsu; diperbaiki dan worker diberi `--max-time` |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-05 sudah diverifikasi).
@@ -351,6 +362,7 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
+| Integrasi Portal | FAC-AC-02.7 (helpdesk memakai `FacilityLinks`, T-09) dan FAC-AC-03.5 (email notifikasi Penting) | Setelah merge POR, panduan integrasi V9 dan V10 |
 | Sisa uji antarmuka | UI-FAC-26 di hari kerja 07.00–09.59; CSV/XLSX UI-FAC-92/93 dibuka di Excel; tampilan kontrol tanggal/jam/berkas di browser berbahasa Indonesia | Manual oleh ketua dev; uji otomatis lainnya sudah lulus (T-LOG-24) |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |

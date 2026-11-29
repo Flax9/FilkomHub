@@ -7,6 +7,7 @@ use App\Core\Models\Role;
 use App\Modules\Facility\FacilityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -33,6 +34,13 @@ class FacilityRouteTest extends TestCase
         };
         $this->actingAs($user)->get('/facility')->assertRedirect($home);
         $this->actingAs($user)->get('/facility/ruang')->assertOk()->assertSee('Cari ruang');
+    }
+
+    public function test_tamu_dialihkan_ke_masuk_sso_dan_kata_sandi_tidak_disimpan(): void // AC-11.1
+    {
+        $this->get('/facility')->assertRedirect(route('login'));
+        $this->get('/facility/booking/baru?ruang=F2.3')->assertRedirect(route('login'));
+        $this->assertFalse(Schema::hasColumn('core.users', 'password'), 'Identitas dari SSO; tidak ada kolom kata sandi');
     }
 
     public function test_admin_portal_tidak_boleh_membuka_facility(): void
