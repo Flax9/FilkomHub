@@ -6,6 +6,7 @@ use App\Core\Models\User;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Services\Domain\Cluster;
 use App\Modules\Advisor\Services\PortfolioService;
+use App\Modules\Advisor\Support\ValidationMessages;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -58,7 +59,7 @@ class PortfolioVerificationQueue extends Component
 
     public function approve(PortfolioService $portfolio): void
     {
-        $this->validate(['points' => ['required', 'integer', 'between:0,100']], attributes: ['points' => 'poin SKM']);
+        $this->validate(['points' => ['required', 'integer', 'between:0,100']], ValidationMessages::id(), ['points' => 'poin SKM']);
 
         $this->decide(fn () => $portfolio->approve((int) $this->reviewingId, (int) auth()->id(), (int) $this->points), 'Dokumen diverifikasi');
     }

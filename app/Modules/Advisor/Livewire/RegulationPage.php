@@ -5,6 +5,7 @@ namespace App\Modules\Advisor\Livewire;
 use App\Modules\Advisor\Models\RegulationParam;
 use App\Modules\Advisor\Services\RegulationAdminService;
 use App\Modules\Advisor\Services\RegulationService;
+use App\Modules\Advisor\Support\ValidationMessages;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -49,7 +50,7 @@ class RegulationPage extends Component
             'creditLimits' => ['required', 'array', 'min:1'],
             'creditLimits.*.min_ip' => ['required', 'numeric', 'between:0,4'],
             'creditLimits.*.max_credits' => ['required', 'integer', 'between:1,30'],
-        ], attributes: ['creditLimits.*.min_ip' => 'IP minimal', 'creditLimits.*.max_credits' => 'batas SKS']);
+        ], ValidationMessages::id(), ['effectiveFrom' => 'tanggal berlaku', 'creditLimits' => 'batas SKS', 'creditLimits.*.min_ip' => 'IP minimal', 'creditLimits.*.max_credits' => 'batas SKS']);
 
         $rows = collect($this->creditLimits)
             ->map(fn ($r) => ['min_ip' => round((float) $r['min_ip'], 2), 'max_credits' => (int) $r['max_credits']])
@@ -63,7 +64,7 @@ class RegulationPage extends Component
         $this->validate([
             'effectiveFrom' => ['required', 'date'],
             'creditsPerSemester' => ['required', 'integer', 'between:1,30'],
-        ], attributes: ['creditsPerSemester' => 'target SKS']);
+        ], ValidationMessages::id(), ['effectiveFrom' => 'tanggal berlaku', 'creditsPerSemester' => 'target SKS']);
 
         $this->store($admin, RegulationParam::KEY_CREDITS_PER_SEMESTER, (int) $this->creditsPerSemester);
     }
@@ -75,6 +76,8 @@ class RegulationPage extends Component
             'ewMinIp' => ['required', 'numeric', 'between:0,4'],
             'ewCreditsBehind' => ['required', 'integer', 'between:1,60'],
             'ewSemestersLeft' => ['required', 'integer', 'between:1,14'],
+        ], ValidationMessages::id(), [
+            'effectiveFrom' => 'tanggal berlaku', 'ewMinIp' => 'IP semester', 'ewCreditsBehind' => 'SKS tertinggal', 'ewSemestersLeft' => 'sisa semester',
         ]);
 
         $this->store($admin, 'ambang_early_warning', [
