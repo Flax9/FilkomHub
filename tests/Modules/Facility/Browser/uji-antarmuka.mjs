@@ -421,8 +421,13 @@ await scenario('UI-FAC-34', 'Booking berhasil dalam tiga layar', async (c) => {
 await scenario('UI-FAC-37', 'Notifikasi Penting di Portal', async (c) => {
     const page = c.page = await as('rani');
     await portalHas(page, 'rani', 'Booking disetujui: Belajar kelompok RPL');
-    await see(page, 'Penting');
     c.shot = await shot(page, 'UI-FAC-37');
+    // Sejak beranda Portal versi POR, tingkat Penting di beranda hanya ditandai warna tag;
+    // label "Penting" tertulis di pusat notifikasi.
+    await go(page, '/portal/notifikasi', 'rani');
+    const item = page.locator('li, article').filter({ hasText: 'Booking disetujui: Belajar kelompok RPL' }).first();
+    need(/Penting/.test(await item.innerText()), 'Item notifikasi tidak berlabel Penting di pusat notifikasi');
+    await shot(page, 'UI-FAC-37b');
 });
 
 await scenario('UI-FAC-35', 'Ruang perlu persetujuan', async (c) => {
