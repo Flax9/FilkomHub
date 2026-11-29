@@ -38,7 +38,6 @@ class RecommendationService
         $career = $this->ai->predictCareer($vector);
 
         $paths = $this->paths($career);
-        $classes = array_column($this->spec->model('jalur')['kelas'], null, 'kode');
         $gaps = $this->gaps($features, $career->kelas);
         $positive = array_values(array_filter($gaps, fn ($g) => $g['gap'] > 0));
         usort($positive, fn ($a, $b) => $b['gap'] <=> $a['gap']);
@@ -54,7 +53,7 @@ class RecommendationService
             targetLabel: $career->label,
             gaps: $gaps,
             largestGap: $positive[0] ?? null,
-            courses: $this->courses($profile, $gaps, $classes[$career->kelas]['rumpun_utama'] ?? null, $career->label, $plan),
+            courses: $this->courses($profile, $gaps, $career, $plan),
             planStatus: $plan?->status,
             planEditable: $plan === null || $plan->isEditable(),
         );
@@ -171,13 +170,14 @@ class RecommendationService
     }
 
     /**
-     * Mata kuliah pilihan yang belum lulus (>= C) dan tidak sedang diambil (yang sudah di draf ditandai); urut gap rumpun
-     * terbesar, lalu yang lolos validasi, semester anjuran, kode. Rumpun tanpa gap hanya dipakai bila
-     * itu rumpun utama jalur (memperdalam).
+     * Mata kuliah pilihan yang belum lulus (>= C), tidak sedang diambil, dan 100% lolos StudyPlanValidator
+     * terhadap draf (ADV-AC-03.3); MK yang sudah di draf ditandai "Sudah di rencana". Urutan (DEF-ADV-017):
+     * rumpun dengan target tertinggi untuk jalur ini lebih dahulu, lalu gap terbesar, semester anjuran, kode.
+     * Mode cadangan: alasan tanpa angka skill gap (SCR-21b, DEF-ADV-023).
      *
      * @return list<array{code: string, name: string, credits: int, cluster: string, cluster_label: string, reason: string, valid: bool, issues: list<string>, in_plan: bool}>
      */
-    private function courses(AcademicProfile $profile, array $gaps, ?string $mainCluster, string $pathLabel, ?StudyPlan $plan): array
+    private function courses(AcademicProfile $profile, array $gaps, CareerPrediction $career, ?StudyPlan $plan): array
     {
         $gapBy = array_column($gaps, null, 'rumpun');
         $histories = $profile->courseHistories()->get();
@@ -193,9 +193,9 @@ class RecommendationService
             ->where('type', Course::TYPE_PILIHAN)
             ->get()
             ->reject(fn (Course $c) => in_array($c->code, $passed, true) || in_array($c->code, $inProgress, true))
-            ->filter(fn (Course $c) => ($gapBy[$c->cluster]['gap'] ?? 0) > 0 || $c->cluster === $mainCluster)
-            ->map(function (Course $c) use ($profile, $planCodes, $gapBy, $pathLabel) {
-                $g = $gapBy[$c->cluster] ?? null;
+            ->filter(fn (Course $c) => isset($gapBy[$c->cluster]))
+            ->map(function (Course $c) use ($profile, $planCodes, $gapBy, $career) {
+                $g = $gapBy[$c->cluster];
                 // MK yang sudah ada di draf tetap tampil ("Sudah di rencana"), tanpa validasi tambahan.
                 $inPlan = in_array($c->code, $planCodes, true);
                 $issues = $inPlan ? [] : $this->issuesFor($profile, $planCodes, $c->code);
@@ -206,26 +206,38 @@ class RecommendationService
                     'credits' => (int) $c->credits,
                     'cluster' => $c->cluster,
                     'cluster_label' => Cluster::label($c->cluster),
-                    'gap' => $g['gap'] ?? 0.0,
+                    'target' => $g['target'],
+                    'gap' => $g['gap'],
                     'semester' => (int) $c->recommended_semester,
-                    'reason' => ($g['gap'] ?? 0) > 0
-                        ? sprintf('Menutup gap %s (%s dari target %s)', Cluster::label($c->cluster), self::num($g['nilai'], false), self::num($g['target'], false))
-                        : "Memperdalam rumpun utama jalur {$pathLabel}",
+                    'reason' => $this->reason($career, $g),
                     'valid' => $issues === [],
                     'issues' => $issues,
                     'in_plan' => $inPlan,
                 ];
             })
-            ->sort(fn ($a, $b) => [$b['gap'], $b['valid'], $a['semester'], $a['code']] <=> [$a['gap'], $a['valid'], $b['semester'], $b['code']])
+            ->filter(fn (array $c) => $c['valid'])
+            ->sort(fn ($a, $b) => [$b['target'], $b['gap'], $a['semester'], $a['code']] <=> [$a['target'], $a['gap'], $b['semester'], $b['code']])
             ->take((int) config('advisor.recommendation.max_courses', 5))
             ->values()
             ->all();
 
         return array_map(function (array $c) {
-            unset($c['gap'], $c['semester']);
+            unset($c['target'], $c['gap'], $c['semester']);
 
             return $c;
         }, $candidates);
+    }
+
+    /** @param array{label: string, nilai: float, target: float, gap: float} $g */
+    private function reason(CareerPrediction $career, array $g): string
+    {
+        if (! $career->isAi()) {
+            return "Memperkuat rumpun {$g['label']} untuk jalur {$career->label}";
+        }
+
+        return $g['gap'] > 0
+            ? sprintf('Menutup gap %s (%s dari target %s)', $g['label'], self::num($g['nilai'], false), self::num($g['target'], false))
+            : sprintf('Rumpun %s penting untuk jalur %s (target %s)', $g['label'], $career->label, self::num($g['target'], false));
     }
 
     /**

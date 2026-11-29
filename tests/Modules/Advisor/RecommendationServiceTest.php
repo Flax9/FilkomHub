@@ -108,16 +108,18 @@ class RecommendationServiceTest extends TestCase
         $this->assertSame('jaringan_keamanan', $rec->largestGap['rumpun']);
         $this->assertEqualsWithDelta(0.54, $rec->largestGap['gap'], 0.001);   // 2,60 - 2,06
 
-        // MK pilihan: maks. 5, menutup gap terbesar, belum lulus/tidak sedang diambil, lolos validasi.
+        // MK pilihan: maks. 5, belum lulus/tidak sedang diambil, 100% lolos validasi (ADV-AC-03.3).
+        // Mode cadangan: alasan tanpa angka skill gap (DEF-ADV-023).
         $this->assertNotEmpty($rec->courses);
         $this->assertLessThanOrEqual(5, count($rec->courses));
         $catalog = Course::query()->get()->keyBy('code');
         foreach ($rec->courses as $c) {
             $this->assertSame(Course::TYPE_PILIHAN, $catalog[$c['code']]->type);
-            $this->assertSame('jaringan_keamanan', $c['cluster']);
             $this->assertTrue($c['valid'], $c['code']);
             $this->assertSame([], $c['issues']);
-            $this->assertSame('Menutup gap Jaringan & Keamanan (2,06 dari target 2,60)', $c['reason']);
+            $this->assertStringStartsWith('Memperkuat rumpun ', $c['reason']);
+            $this->assertStringEndsWith(' untuk jalur Data/AI', $c['reason']);
+            $this->assertDoesNotMatchRegularExpression('/\d,\d\d/', $c['reason']);
         }
         $history = $this->profile($this->rani)->courseHistories()->pluck('grade', 'course_code');
         foreach ($rec->courses as $c) {
@@ -167,15 +169,22 @@ class RecommendationServiceTest extends TestCase
     {
         $profile = $this->profile($this->rani);
 
+        // ADV-AC-03.3: hanya MK yang lolos StudyPlanValidator yang disarankan.
         // Prasyarat: hapus riwayat Jaringan Komputer (CIF61402), prasyarat CIF61554 dan CIF61654.
+        $before = array_column($this->service()->forProfile($profile)->courses, 'code');
+        $this->assertContains('CIF61554', $before);
         $profile->courseHistories()->where('course_code', 'CIF61402')->delete();
-        $byCode = array_column($this->service()->forProfile($profile)->courses, null, 'code');
-        $this->assertFalse($byCode['CIF61554']['valid']);
-        $this->assertStringContainsString('membutuhkan prasyarat', $byCode['CIF61554']['issues'][0]);
-        $this->assertStringContainsString('(CIF61402)', $byCode['CIF61554']['issues'][0]);
-        $this->assertTrue($byCode['CIF61653']['valid']);              // prasyarat lain terpenuhi
+        $after = array_column($this->service()->forProfile($profile)->courses, 'code');
+        $this->assertNotContains('CIF61554', $after);
+        $this->assertNotContains('CIF61654', $after);
+        $this->assertContains('CIF61653', $after);                   // prasyarat lain terpenuhi
+        $validator = app(StudyPlanService::class)->validator($profile);
+        $ip = app(StudyPlanService::class)->previousIp($profile);
+        foreach ($after as $code) {
+            $this->assertTrue($validator->validate([$code], $ip)->passes(), $code);
+        }
 
-        // Batas SKS: draf sudah 24 SKS (batas IP 3,50 = 24) -> semua saran gagal dengan alasan batas.
+        // Batas SKS: draf sudah 24 SKS (batas IP 3,50 = 24) -> tidak ada saran (semua melebihi batas).
         $plans = app(StudyPlanService::class);
         $plan = $plans->currentPlanFor($profile);
         $codes = Course::query()->where('type', Course::TYPE_WAJIB)->orderBy('code')->get()
@@ -183,10 +192,24 @@ class RecommendationServiceTest extends TestCase
         $plans->saveDraft($plan, $codes);
         $this->assertSame(24, $plans->validate($profile, $plan->refresh()->load('items'))->totalCredits);
 
-        foreach ($this->service()->forProfile($profile)->courses as $c) {
-            $this->assertFalse($c['valid'], $c['code']);
-            $this->assertMatchesRegularExpression('/Total 27 SKS melebihi batas 24 SKS/', implode(' ', $c['issues']));
-        }
+        $this->assertSame([], $this->service()->forProfile($profile)->courses);
+    }
+
+    /** DEF-ADV-017: rumpun dengan target tertinggi untuk jalur lebih dahulu; tidak hanya satu rumpun. */
+    public function test_rec_09_urutan_mk_menurut_target_rumpun_jalur(): void
+    {
+        $this->fakeCareer(['software_engineering' => 0.19, 'data_ai' => 0.55, 'jaringan_keamanan' => 0.0, 'sistem_informasi' => 0.2, 'uiux' => 0.06]);
+
+        $rec = $this->service()->forProfile($this->profile($this->rani));
+        $targets = config('advisor.recommendation.targets.data_ai');
+        $order = array_map(fn ($c) => $targets[$c['cluster']], $rec->courses);
+
+        $this->assertSame(['CIF61755', 'CIF61555', 'CIF61656', 'CIF61554', 'CIF61653'], array_column($rec->courses, 'code'));
+        $this->assertSame($order, array_values(collect($order)->sortDesc()->all()));   // target tidak naik
+        $this->assertGreaterThan(1, count(array_unique(array_column($rec->courses, 'cluster'))));
+        $this->assertSame('Rumpun Pemrograman & Rekayasa Perangkat Lunak penting untuk jalur Data/AI (target 3,00)', $rec->courses[0]['reason']);
+        $this->assertSame('Menutup gap Jaringan & Keamanan (2,06 dari target 2,60)', $rec->courses[3]['reason']);
+        $this->assertTrue(collect($rec->courses)->every(fn ($c) => $c['valid']));
     }
 
     public function test_rec_05_tambah_ke_rencana_berhasil_dan_ditandai(): void

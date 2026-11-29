@@ -158,7 +158,7 @@
                 @endunless
 
                 @if ($rec->courses === [])
-                    <p class="text-sm text-ink-soft">Belum ada mata kuliah pilihan yang dapat disarankan: semua mata kuliah pilihan di rumpun yang relevan sudah lulus atau sedang diambil.</p>
+                    <p class="text-sm text-ink-soft">Belum ada mata kuliah pilihan yang dapat disarankan dan lolos validasi terhadap draf rencana studi Anda (misalnya semua sudah lulus, sedang diambil, atau batas SKS sudah penuh).</p>
                 @else
                     <ul class="-mx-4 -mb-4 divide-y divide-line" aria-label="Mata kuliah pilihan yang disarankan">
                         @foreach ($rec->courses as $course)
