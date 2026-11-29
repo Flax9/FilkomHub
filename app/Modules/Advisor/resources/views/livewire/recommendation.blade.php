@@ -86,8 +86,15 @@
                 <p class="mt-4 border-t border-line pt-2 text-xs text-ink-mute">Hasil rekomendasi, bukan keputusan akademik. Diskusikan pilihan jalur dengan Dosen PA.</p>
             </x-card>
 
-            {{-- b. Skill gap terhadap jalur --}}
-            <x-card :title="'Skill gap terhadap jalur '.$rec->targetLabel">
+            {{-- b. Skill gap terhadap jalur. Mode cadangan: disembunyikan disertai pesan (SCR-21b, ADV-AC-03.4, DEF-ADV-023). --}}
+            @unless ($career->isAi())
+                <x-card title="Skill gap">
+                    <p class="text-sm text-ink-soft" data-testid="skill-gap-hidden">Analisis skill gap tersedia saat model AI aktif. Saat ini rekomendasi dihitung dengan aturan sederhana.</p>
+                </x-card>
+            @else
+            {{-- Judul pendek agar tidak patah di 360 px (DEF-ADV-019); nama jalur di kalimat pertama. --}}
+            <x-card title="Skill gap" data-testid="skill-gap">
+                <p class="mb-2 text-sm text-ink">Nilai rumpun Anda dibanding target jalur <span class="font-semibold">{{ $rec->targetLabel }}</span>.</p>
                 <p class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-mute">
                     <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-0.5 bg-ink" aria-hidden="true"></span>Garis = target jalur</span>
                     <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-4 rounded-full bg-warn-ring" aria-hidden="true"></span>Di bawah target</span>
@@ -142,6 +149,7 @@
                     </table>
                 </details>
             </x-card>
+            @endunless
 
             {{-- c. Mata kuliah pilihan yang disarankan --}}
             <x-card title="Mata kuliah pilihan yang disarankan">
