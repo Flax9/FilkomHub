@@ -187,7 +187,9 @@ class RiskPredictionTest extends TestCase
             ->assertSee('Disesuaikan dengan aturan konsistensi: lulus &le; semester 9 tidak lagi mungkin.', false)
             ->assertSee('Perkiraan sebelum penyesuaian: Rendah.')
             ->assertSee('Model AI sedang dinonaktifkan; ditampilkan hasil berbasis aturan.')
-            ->assertSee('Mode aturan cenderung lebih hati-hati')
+            ->assertSee('Mode aturan cenderung memberi tingkat risiko lebih tinggi daripada model AI.')
+            ->assertSee('lulus ≤ semester 9 tidak lagi mungkin.')
+            ->assertDontSee('lulus &lt;= semester', false)
             ->assertSee('Prediksi model pada data contoh, bukan keputusan akademik.')
             ->assertDontSee('keyakinan');                           // rule_only tanpa probabilitas
     }
@@ -202,7 +204,7 @@ class RiskPredictionTest extends TestCase
             ->assertSee('70%')
             ->assertSee('Faktor utama (jalur keputusan model)')
             ->assertSee('Rata-rata IP 3 semester terakhir: 3,66 (di atas 2,42)')
-            ->assertSee('Jumlah pengambilan tidak lulus: 1 (tidak lebih dari 4,50)')
+            ->assertSee('Jumlah pengambilan tidak lulus: 1 (tidak lebih dari 4)')
             ->assertSee('Keyakinan rendah: sebagian data Anda berbeda dari data contoh model (Semester yang sudah ditempuh).')
             ->assertSee('Sumber: model AI (risk-a-v2) + aturan konsistensi label.')
             ->assertDontSee('Mode aturan cenderung');
@@ -295,5 +297,31 @@ class RiskPredictionTest extends TestCase
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
             ->assertSee('Prediksi belum tersedia. Prediksi dibuat setelah sinkron data akademik berikutnya.');
         $this->actingAs($this->lecturer)->get('/advisor/bimbingan')->assertOk()->assertSee('Belum ada');
+    }
+
+    /** DEF-ADV-014b: fitur bilangan bulat memakai ambang bulat setara; fitur pecahan tetap. */
+    public function test_risk_15_ambang_fitur_bilangan_bulat_ditampilkan_bulat(): void
+    {
+        $spec = app(FeatureSpec::class);
+        $integers = $spec->integerFeatures('risiko');
+        $this->assertContains('n_mk_tidak_lulus', $integers);
+        $this->assertContains('semester_selesai', $integers);
+        $this->assertNotContains('ip_rata_3_terakhir', $integers);
+        $this->assertNotContains('rasio_mk_tidak_lulus', $integers);
+
+        $p = new StudyRiskPrediction(['decision_path' => [
+            ['fitur' => 'n_mk_tidak_lulus', 'ambang' => 4.5, 'nilai' => 1, 'arah' => '<='],
+            ['fitur' => 'n_mk_diulang', 'ambang' => 4.5, 'nilai' => 6, 'arah' => '>'],
+            ['fitur' => 'ip_rata_3_terakhir', 'ambang' => 2.4217, 'nilai' => 1.3333, 'arah' => '<='],
+        ]]);
+        $this->assertSame([
+            'Jumlah pengambilan tidak lulus: 1 (tidak lebih dari 4)',
+            'Jumlah MK diulang: 6 (minimal 5)',
+            'Rata-rata IP 3 semester terakhir: 1,33 (tidak lebih dari 2,42)',
+        ], $p->factorSentences($spec));
+
+        // Operator aturan B.4 (< dan >=) pada fitur bulat.
+        $this->assertSame(['tidak lebih dari', 1.0], StudyRiskPrediction::condition('<', 2, true));
+        $this->assertSame(['minimal', 4.0], StudyRiskPrediction::condition('>=', 4, true));
     }
 }

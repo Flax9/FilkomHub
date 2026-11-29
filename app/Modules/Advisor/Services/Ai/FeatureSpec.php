@@ -51,6 +51,19 @@ final class FeatureSpec
         return array_column($this->model($model)['fitur'], 'nama');
     }
 
+    /**
+     * Fitur bilangan bulat (cacah): min di spec ditulis tanpa pecahan (0, bukan 0.0).
+     *
+     * @return list<string>
+     */
+    public function integerFeatures(string $model): array
+    {
+        return array_values(array_column(
+            array_filter($this->model($model)['fitur'], fn (array $f) => is_int($f['min']) && is_int($f['max'])),
+            'nama',
+        ));
+    }
+
     /** @return list<string> */
     public function classCodes(string $model): array
     {

@@ -76,14 +76,44 @@ class StudyRiskPrediction extends Model
     public function factorSentences(FeatureSpec $spec, int $max = 3): array
     {
         $labels = array_column($spec->model('risiko')['fitur'], 'label', 'nama');
-        $words = ['<=' => 'tidak lebih dari', '>' => 'di atas', '<' => 'di bawah', '>=' => 'minimal'];
+        $integers = $spec->integerFeatures('risiko');
 
-        return array_map(function (array $step) use ($labels, $words) {
+        return array_map(function (array $step) use ($labels, $integers) {
             $op = $step['arah'] ?? $step['operator'] ?? '';
             $label = $step['label'] ?? $labels[$step['fitur']] ?? $step['fitur'];
+            [$word, $threshold] = self::condition($op, (float) $step['ambang'], in_array($step['fitur'], $integers, true));
 
-            return sprintf('%s: %s (%s %s)', $label, self::num($step['nilai']), $words[$op] ?? $op, self::num($step['ambang']));
+            return sprintf('%s: %s (%s %s)', $label, self::num($step['nilai']), $word, self::num($threshold));
         }, array_slice($this->decision_path ?? [], 0, $max));
+    }
+
+    /**
+     * Kata dan ambang yang ditampilkan. Fitur bilangan bulat memakai ambang bulat setara
+     * (DEF-ADV-014): x <= 4,5 -> "tidak lebih dari 4"; x > 4,5 -> "minimal 5"; x < 2 -> "tidak lebih dari 1".
+     *
+     * @return array{0: string, 1: float}
+     */
+    public static function condition(string $op, float $threshold, bool $integer): array
+    {
+        if ($integer) {
+            return match ($op) {
+                '<=' => ['tidak lebih dari', floor($threshold)],
+                '<' => ['tidak lebih dari', ceil($threshold) - 1],
+                '>' => ['minimal', floor($threshold) + 1],
+                '>=' => ['minimal', ceil($threshold)],
+                default => [$op, $threshold],
+            };
+        }
+
+        return [['<=' => 'tidak lebih dari', '>' => 'di atas', '<' => 'di bawah', '>=' => 'minimal'][$op] ?? $op, $threshold];
+    }
+
+    /** Alasan penyesuaian untuk tampilan: "<=" ditulis "≤" (teks tersimpan tetap sama dengan Python). */
+    public function adjustmentReason(): ?string
+    {
+        $reason = $this->adjustment['alasan'] ?? null;
+
+        return $reason === null ? null : str_replace(['<=', '>='], ['≤', '≥'], $reason);
     }
 
     /** @return list<string> label fitur yang berada di luar rentang data latih */

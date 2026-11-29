@@ -59,7 +59,7 @@
                     @if (($risk->adjustment['tingkat_sebelum'] ?? null) && $risk->adjustment['tingkat_sebelum'] !== $risk->level)
                         Perkiraan sebelum penyesuaian: {{ \App\Modules\Advisor\Models\StudyRiskPrediction::LEVELS[$risk->adjustment['tingkat_sebelum']] ?? $risk->adjustment['tingkat_sebelum'] }}.
                     @endif
-                    <span class="block text-xs">{{ $risk->adjustment['alasan'] }}</span>
+                    <span class="block text-xs">{{ $risk->adjustmentReason() }}</span>
                 </p>
             @endif
 
@@ -73,7 +73,7 @@
             @endif
 
             <div class="border-t border-line pt-2 text-xs text-ink-mute">
-                <p>{{ $risk->sourceMessage() }}@unless ($risk->isAi()) Mode aturan cenderung lebih hati-hati (lebih sering memberi Sedang).@endunless</p>
+                <p>{{ $risk->sourceMessage() }}@unless ($risk->isAi()) Mode aturan cenderung memberi tingkat risiko lebih tinggi daripada model AI.@endunless</p>
                 <p>Prediksi model pada data contoh, bukan keputusan akademik. Diperbarui {{ $risk->predicted_at->translatedFormat('d F Y, H.i') }}.</p>
             </div>
         </div>
