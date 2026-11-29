@@ -289,7 +289,7 @@
             </ul>
         </x-card>
 
-        <x-card title="Audit log routing &amp; FAQ">
+        <x-card title="Audit log routing & FAQ">
             <ul class="divide-y divide-line text-sm">
                 @forelse ($audits as $audit)
                     <li class="py-3 first:pt-0 last:pb-0">
@@ -361,7 +361,7 @@
             </form>
         </x-card>
 
-        <x-card title="Anggota &amp; koordinator unit layanan">
+        <x-card title="Anggota & koordinator unit layanan">
             <div class="space-y-4">
                 <form wire:submit.prevent="addUnitMember" class="space-y-2.5 rounded-ctl border border-line bg-ground/40 p-3">
                     <div>

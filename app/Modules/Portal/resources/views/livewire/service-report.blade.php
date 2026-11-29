@@ -147,7 +147,7 @@
             </ul>
         </x-card>
 
-        <x-card title="Efektivitas Self-Service KB &amp; Chatbot">
+        <x-card title="Efektivitas Self-Service KB & Chatbot">
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div class="rounded-ctl bg-ground/60 p-2.5">
                     <p class="text-[11px] font-medium text-ink-soft">Total interaksi</p>
