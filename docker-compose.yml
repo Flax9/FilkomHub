@@ -15,6 +15,10 @@ x-php: &php
       condition: service_healthy
     redis:
       condition: service_started
+    # DEF-ADV-022: app/queue baru menyala setelah model AI termuat (healthcheck /health). Gangguan
+    # saat berjalan tetap ditangani fallback berbasis aturan di modul Advisor.
+    ai-service:
+      condition: service_healthy
   restart: unless-stopped
 
 services:
@@ -22,6 +26,8 @@ services:
     <<: *php
     environment:
       ROLE: app
+      ADVISOR_AI_ENABLED: "true"
+      ADVISOR_AI_URL: http://ai-service:8000
 
   nginx:
     image: nginx:1.27-alpine
@@ -35,8 +41,8 @@ services:
     restart: unless-stopped
 
   # Layanan AI modul Advisor (wilayah ADV: ai-service/). Port TIDAK dibuka ke host: hanya
-  # container app/queue yang memanggil http://ai-service:8000. Advisor tetap berjalan bila
-  # service ini mati (fallback berbasis aturan), jadi app tidak depends_on service ini.
+  # container app/queue yang memanggil http://ai-service:8000. app/queue depends_on service ini
+  # (service_healthy, DEF-ADV-022); bila service mati saat berjalan, Advisor tetap memakai fallback aturan.
   ai-service:
     build:
       context: ./ai-service
@@ -58,6 +64,8 @@ services:
     <<: *php
     environment:
       ROLE: worker
+      ADVISOR_AI_ENABLED: "true"
+      ADVISOR_AI_URL: http://ai-service:8000
     command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--backoff=10"]
 
   postgres:
