@@ -250,10 +250,10 @@ await scenario('UI-FAC-19', 'Petugas keamanan masuk', async (c) => {
 await scenario('UI-FAC-20', 'Unit admin di menu profil', async (c) => {
     const page = c.page = await as('sari');
     await go(page, '/portal', 'sari');
-    await page.locator('summary[aria-label="Menu profil"]').click();
+    await page.locator('summary[data-menu="profil"]').click();
     await see(page, 'Admin Fasilitas, unit Sarana Prasarana');
     c.shot = await shot(page, 'UI-FAC-20');
-    await page.locator('summary[aria-label="Menu profil"]').click();
+    await page.locator('summary[data-menu="profil"]').click();
 });
 
 await scenario('UI-FAC-21', 'Cari ruang di 360 px', async (c) => {
@@ -1104,7 +1104,7 @@ await scenario('DB-FAC-05', 'Riwayat laporan kerusakan', async (c) => {
 await scenario('UI-FAC-83', 'Tamu dari helpdesk kembali ke formulir', async (c) => {
     const page = c.page = await as('rani');
     await go(page, '/portal', 'rani');
-    await page.locator('summary[aria-label="Menu profil"]').click();
+    await page.locator('summary[data-menu="profil"]').click();
     await page.getByRole('button', { name: 'Keluar' }).click();
     await page.waitForURL(/\/login/);
     await page.goto(`${BASE}/facility/booking/baru?ruang=F2.3&asal=helpdesk`);

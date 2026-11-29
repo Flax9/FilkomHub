@@ -1,0 +1,784 @@
+{
+ "label": "SIMULASI UAT DENGAN DATA SINTESIS, BUKAN PESERTA NYATA (atas izin dosen pengampu)",
+ "seed": 20261130,
+ "klm": {
+  "K": 0.28,
+  "P": 1.1,
+  "H": 0.4,
+  "M": 1.35
+ },
+ "persona": {
+  "mahasiswa_baru": {
+   "faktor": 1.35,
+   "salah": 0.12,
+   "puas": -0.15
+  },
+  "mahasiswa": {
+   "faktor": 1.0,
+   "salah": 0.06,
+   "puas": 0.1
+  },
+  "dosen": {
+   "faktor": 1.25,
+   "salah": 0.08,
+   "puas": 0.0
+  },
+  "admin": {
+   "faktor": 0.95,
+   "salah": 0.05,
+   "puas": 0.1
+  }
+ },
+ "tugas": {
+  "U1": {
+   "modul": "POR",
+   "judul": "Mengajukan tiket helpdesk terkait KRS",
+   "rujukan": "POR-NF-11",
+   "langkah": "Bantuan, Ajukan tiket, pilih topik KRS, prodi, jenis layanan, ketik judul (±25 karakter) dan deskripsi (±80 karakter), Kirim",
+   "layar": 3,
+   "batas_detik": 180,
+   "waktu_klm_dasar_detik": 50.4,
+   "peserta": [
+    {
+     "peserta": "S-U1-01",
+     "persona": "mahasiswa_baru",
+     "detik": 135.0,
+     "salah_langkah": true,
+     "berhasil": true,
+     "sus_jawaban": [
+      3,
+      3,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      3,
+      3
+     ],
+     "sus": 42.5
+    },
+    {
+     "peserta": "S-U1-02",
+     "persona": "mahasiswa_baru",
+     "detik": 77.9,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2
+     ],
+     "sus": 67.5
+    },
+    {
+     "peserta": "S-U1-03",
+     "persona": "mahasiswa_baru",
+     "detik": 75.8,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      5,
+      2
+     ],
+     "sus": 72.5
+    },
+    {
+     "peserta": "S-U1-04",
+     "persona": "mahasiswa_baru",
+     "detik": 59.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      2
+     ],
+     "sus": 62.5
+    },
+    {
+     "peserta": "S-U1-05",
+     "persona": "mahasiswa",
+     "detik": 61.9,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      3,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+     ],
+     "sus": 85.0
+    },
+    {
+     "peserta": "S-U1-06",
+     "persona": "mahasiswa",
+     "detik": 55.7,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      1,
+      5,
+      2,
+      5,
+      1,
+      5,
+      2,
+      4,
+      2
+     ],
+     "sus": 90.0
+    },
+    {
+     "peserta": "S-U1-07",
+     "persona": "mahasiswa",
+     "detik": 35.5,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      2,
+      3,
+      1,
+      4,
+      2,
+      4,
+      2
+     ],
+     "sus": 75.0
+    },
+    {
+     "peserta": "S-U1-08",
+     "persona": "mahasiswa",
+     "detik": 33.8,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      5,
+      2,
+      5,
+      1,
+      4,
+      1,
+      5,
+      1
+     ],
+     "sus": 92.5
+    },
+    {
+     "peserta": "S-U1-09",
+     "persona": "mahasiswa",
+     "detik": 44.2,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      3,
+      4,
+      2,
+      5,
+      2
+     ],
+     "sus": 77.5
+    },
+    {
+     "peserta": "S-U1-10",
+     "persona": "mahasiswa",
+     "detik": 61.7,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2
+     ],
+     "sus": 77.5
+    }
+   ],
+   "ringkasan": {
+    "jumlah": 10,
+    "berhasil": 10,
+    "median_detik": 60.5,
+    "maks_detik": 135.0,
+    "rata_sus": 74.2
+   }
+  },
+  "U2": {
+   "modul": "FAC",
+   "judul": "Membooking ruang untuk 20 orang esok hari pukul 13.00",
+   "rujukan": "FAC-NF-09",
+   "langkah": "Ruang, isi tanggal besok, jam 13.00 dan 15.00, kapasitas 20, Pilih ruang ini, ketik nama kegiatan (±20 karakter), pilih jenis, ketik peserta, Booking sekarang",
+   "layar": 3,
+   "batas_detik": 180,
+   "waktu_klm_dasar_detik": 29.9,
+   "peserta": [
+    {
+     "peserta": "S-U2-01",
+     "persona": "mahasiswa_baru",
+     "detik": 18.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      3,
+      2,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2
+     ],
+     "sus": 67.5
+    },
+    {
+     "peserta": "S-U2-02",
+     "persona": "mahasiswa_baru",
+     "detik": 44.2,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      3,
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1
+     ],
+     "sus": 85.0
+    },
+    {
+     "peserta": "S-U2-03",
+     "persona": "mahasiswa",
+     "detik": 39.7,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      4,
+      1,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2
+     ],
+     "sus": 82.5
+    },
+    {
+     "peserta": "S-U2-04",
+     "persona": "mahasiswa",
+     "detik": 30.5,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      5,
+      2,
+      4,
+      1
+     ],
+     "sus": 90.0
+    },
+    {
+     "peserta": "S-U2-05",
+     "persona": "mahasiswa",
+     "detik": 27.1,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      2,
+      5,
+      2,
+      3,
+      2,
+      4,
+      2
+     ],
+     "sus": 75.0
+    },
+    {
+     "peserta": "S-U2-06",
+     "persona": "mahasiswa",
+     "detik": 52.3,
+     "salah_langkah": true,
+     "berhasil": true,
+     "sus_jawaban": [
+      3,
+      2,
+      4,
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      2
+     ],
+     "sus": 60.0
+    },
+    {
+     "peserta": "S-U2-07",
+     "persona": "mahasiswa",
+     "detik": 49.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      2,
+      4,
+      1,
+      5,
+      2,
+      4,
+      1,
+      4,
+      2
+     ],
+     "sus": 85.0
+    },
+    {
+     "peserta": "S-U2-08",
+     "persona": "dosen",
+     "detik": 26.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      2,
+      4,
+      3,
+      4,
+      2,
+      5,
+      2,
+      3,
+      2
+     ],
+     "sus": 75.0
+    },
+    {
+     "peserta": "S-U2-09",
+     "persona": "dosen",
+     "detik": 41.1,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      3,
+      3,
+      3
+     ],
+     "sus": 62.5
+    },
+    {
+     "peserta": "S-U2-10",
+     "persona": "dosen",
+     "detik": 36.7,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      2
+     ],
+     "sus": 62.5
+    }
+   ],
+   "ringkasan": {
+    "jumlah": 10,
+    "berhasil": 10,
+    "median_detik": 38.2,
+    "maks_detik": 52.3,
+    "rata_sus": 74.5
+   }
+  },
+  "U3": {
+   "modul": "POR",
+   "judul": "Menemukan pengumuman Wajib dan membuka lampirannya",
+   "rujukan": "POR-AC-01.2",
+   "langkah": "Beranda (pengumuman Wajib di urutan teratas), buka pengumuman, unduh lampiran",
+   "layar": 2,
+   "batas_detik": 60,
+   "waktu_klm_dasar_detik": 7.4,
+   "peserta": [
+    {
+     "peserta": "S-U3-01",
+     "persona": "mahasiswa_baru",
+     "detik": 9.9,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      3,
+      3,
+      3,
+      5,
+      2,
+      4,
+      2,
+      3,
+      3
+     ],
+     "sus": 65.0
+    },
+    {
+     "peserta": "S-U3-02",
+     "persona": "mahasiswa_baru",
+     "detik": 9.9,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      2,
+      5,
+      1,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1
+     ],
+     "sus": 90.0
+    },
+    {
+     "peserta": "S-U3-03",
+     "persona": "mahasiswa",
+     "detik": 9.2,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      4,
+      1,
+      4,
+      2,
+      4,
+      1,
+      4,
+      1
+     ],
+     "sus": 85.0
+    },
+    {
+     "peserta": "S-U3-04",
+     "persona": "mahasiswa",
+     "detik": 9.7,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      4,
+      2,
+      5,
+      1,
+      5,
+      1,
+      5,
+      2
+     ],
+     "sus": 90.0
+    },
+    {
+     "peserta": "S-U3-05",
+     "persona": "mahasiswa",
+     "detik": 7.3,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      2
+     ],
+     "sus": 97.5
+    }
+   ],
+   "ringkasan": {
+    "jumlah": 5,
+    "berhasil": 5,
+    "median_detik": 9.7,
+    "maks_detik": 9.9,
+    "rata_sus": 85.5
+   }
+  },
+  "U4": {
+   "modul": "ADV",
+   "judul": "Menyebutkan syarat kelulusan yang belum terpenuhi dari dasbor",
+   "rujukan": "Bagian A §9",
+   "langkah": "Dasbor studi, baca kartu sisa syarat kelulusan, sebutkan",
+   "layar": 1,
+   "batas_detik": 60,
+   "waktu_klm_dasar_detik": 6.5,
+   "peserta": [
+    {
+     "peserta": "S-U4-01",
+     "persona": "mahasiswa_baru",
+     "detik": 7.7,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      3
+     ],
+     "sus": 60.0
+    },
+    {
+     "peserta": "S-U4-02",
+     "persona": "mahasiswa_baru",
+     "detik": 6.2,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2,
+      5,
+      2
+     ],
+     "sus": 82.5
+    },
+    {
+     "peserta": "S-U4-03",
+     "persona": "mahasiswa",
+     "detik": 6.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+     ],
+     "sus": 82.5
+    },
+    {
+     "peserta": "S-U4-04",
+     "persona": "mahasiswa",
+     "detik": 8.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2,
+      4,
+      2
+     ],
+     "sus": 77.5
+    },
+    {
+     "peserta": "S-U4-05",
+     "persona": "mahasiswa",
+     "detik": 4.2,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      5,
+      2,
+      5,
+      1
+     ],
+     "sus": 92.5
+    }
+   ],
+   "ringkasan": {
+    "jumlah": 5,
+    "berhasil": 5,
+    "median_detik": 6.4,
+    "maks_detik": 8.4,
+    "rata_sus": 79.0
+   }
+  },
+  "U5": {
+   "modul": "FAC",
+   "judul": "Menyetujui satu booking dan menolak satu booking dengan alasan",
+   "rujukan": "FAC-AC-04.3",
+   "langkah": "Persetujuan booking, pilih pengajuan, Setujui; pilih pengajuan lain, Tolak, ketik alasan (±30 karakter), Tolak booking",
+   "layar": 1,
+   "batas_detik": 180,
+   "waktu_klm_dasar_detik": 22.6,
+   "peserta": [
+    {
+     "peserta": "S-U5-01",
+     "persona": "admin",
+     "detik": 17.2,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      1,
+      5,
+      1
+     ],
+     "sus": 85.0
+    },
+    {
+     "peserta": "S-U5-02",
+     "persona": "admin",
+     "detik": 17.9,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      5,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      2
+     ],
+     "sus": 85.0
+    },
+    {
+     "peserta": "S-U5-03",
+     "persona": "admin",
+     "detik": 19.4,
+     "salah_langkah": false,
+     "berhasil": true,
+     "sus_jawaban": [
+      4,
+      2,
+      3,
+      1,
+      4,
+      2,
+      5,
+      2,
+      5,
+      1
+     ],
+     "sus": 82.5
+    }
+   ],
+   "ringkasan": {
+    "jumlah": 3,
+    "berhasil": 3,
+    "median_detik": 17.9,
+    "maks_detik": 19.4,
+    "rata_sus": 84.2
+   }
+  }
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "dijalankan": "2026-11-29T12:00:14.286Z",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa"
+ ],
+ "hasil": [
+  {
+   "halaman": "Halaman masuk",
+   "url": "/login",
+   "peran": "guest",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 21,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Halaman masuk",
+   "url": "/login",
+   "peran": "guest",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Cari ruang (SCR-12)",
+   "url": "/facility/ruang",
+   "peran": "rani",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 27,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Cari ruang (SCR-12)",
+   "url": "/facility/ruang",
+   "peran": "rani",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 27,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Detail ruang (SCR-13)",
+   "url": "/facility/ruang/F2.3",
+   "peran": "rani",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 28,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Detail ruang (SCR-13)",
+   "url": "/facility/ruang/F2.3",
+   "peran": "rani",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 28,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Formulir booking (SCR-14)",
+   "url": "/facility/booking/baru?ruang=F2.3&date=2026-12-02&start=13:00&end=15:00",
+   "peran": "rani",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 26,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Formulir booking (SCR-14)",
+   "url": "/facility/booking/baru?ruang=F2.3&date=2026-12-02&start=13:00&end=15:00",
+   "peran": "rani",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 26,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Booking saya (SCR-16)",
+   "url": "/facility/booking",
+   "peran": "rani",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 25,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Booking saya (SCR-16)",
+   "url": "/facility/booking",
+   "peran": "rani",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 25,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Lapor kerusakan",
+   "url": "/facility/kerusakan?ruang=F2.3",
+   "peran": "rani",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Lapor kerusakan",
+   "url": "/facility/kerusakan?ruang=F2.3",
+   "peran": "rani",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Persetujuan booking (SCR-17)",
+   "url": "/facility/persetujuan",
+   "peran": "sari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 24,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Persetujuan booking (SCR-17)",
+   "url": "/facility/persetujuan",
+   "peran": "sari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 24,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Kelola ruang (SCR-18)",
+   "url": "/facility/kelola-ruang",
+   "peran": "sari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Kelola ruang (SCR-18)",
+   "url": "/facility/kelola-ruang",
+   "peran": "sari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 23,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Jadwal perawatan",
+   "url": "/facility/perawatan",
+   "peran": "sari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Jadwal perawatan",
+   "url": "/facility/perawatan",
+   "peran": "sari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Laporan utilisasi",
+   "url": "/facility/laporan",
+   "peran": "sari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 23,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Laporan utilisasi",
+   "url": "/facility/laporan",
+   "peran": "sari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 24,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Verifikasi booking",
+   "url": "/facility/verifikasi",
+   "peran": "joko",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 20,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Verifikasi booking",
+   "url": "/facility/verifikasi",
+   "peran": "joko",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 20,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Antrean perbaikan",
+   "url": "/facility/pemeliharaan",
+   "peran": "agus",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Antrean perbaikan",
+   "url": "/facility/pemeliharaan",
+   "peran": "agus",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  }
+ ]
+}

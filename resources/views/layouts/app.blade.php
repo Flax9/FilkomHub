@@ -25,12 +25,14 @@
 <div class="relative z-[1] min-h-screen lg:flex lg:gap-5 lg:p-4">
     <aside class="relative hidden w-64 shrink-0 flex-col overflow-hidden rounded-card bg-brand-800 text-white lg:sticky lg:top-4 lg:flex lg:h-[calc(100vh-2rem)]" aria-label="Navigasi utama">
         <x-sulur class="sulur-sidebar absolute bottom-0 left-0 h-80 w-full text-white" :opacity="0.26" />
-        <a href="{{ route('home') }}" class="relative flex items-center gap-3 px-5 pb-4 pt-6" aria-label="FilkomHub, ke halaman awal">
+        {{-- Nama aksesibel memuat teks yang terlihat (WCAG 2.5.3, DEF-06). --}}
+        <a href="{{ route('home') }}" class="relative flex items-center gap-3 px-5 pb-4 pt-6">
             <span class="grid h-10 w-10 place-items-center rounded-ctl bg-white font-display text-base font-extrabold text-brand-800">FH</span>
             <span class="leading-tight">
                 <span class="block font-display text-lg font-bold">FilkomHub</span>
                 <span class="block text-xs text-white/70">Fakultas Ilmu Komputer UB</span>
             </span>
+            <span class="sr-only">, ke halaman awal</span>
         </a>
         <nav class="relative flex-1 overflow-y-auto px-3 pb-6">
             @foreach ($menu as $group => $items)
@@ -57,9 +59,10 @@
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="app-header sticky z-40 bg-canvas/95 backdrop-blur lg:static lg:bg-transparent">
             <div class="gutter flex h-16 items-center gap-3 lg:px-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 lg:hidden" aria-label="FilkomHub, ke halaman awal">
+                <a href="{{ route('home') }}" class="flex items-center gap-2 lg:hidden">
                     <span class="grid h-9 w-9 place-items-center rounded-ctl bg-brand-800 font-display text-sm font-extrabold text-white">FH</span>
                     <span class="font-display text-lg font-bold text-brand-800">FilkomHub</span>
+                    <span class="sr-only">, ke halaman awal</span>
                 </a>
                 <div class="ml-auto flex items-center gap-1">
                     <a href="{{ route('portal.dashboard') }}" wire:navigate class="relative rounded-ctl p-2 text-brand-800 hover:bg-white"
@@ -70,12 +73,13 @@
                         @endif
                     </a>
                     <details class="relative" id="profile-menu">
-                        <summary class="flex items-center gap-2 rounded-ctl p-1.5 hover:bg-white" aria-label="Menu profil">
+                        <summary class="flex items-center gap-2 rounded-ctl p-1.5 hover:bg-white" data-menu="profil">
                             <span class="hidden text-right leading-tight sm:block">
                                 <span class="block text-sm font-bold text-brand-800">Halo, {{ $firstName }}</span>
                                 <span class="block text-xs text-ink-soft">{{ $user->roleLabel() }}</span>
                             </span>
                             <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-800 text-sm font-bold text-white">{{ mb_substr($firstName, 0, 1) }}</span>
+                            <span class="sr-only">Menu profil</span>
                         </summary>
                         <div class="absolute right-0 mt-2 w-72 rounded-card bg-white p-2 text-ink shadow-pop ring-1 ring-line">
                             <div class="mb-1 border-b border-line px-3 py-2">

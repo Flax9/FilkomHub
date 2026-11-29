@@ -107,7 +107,7 @@
         @if ($rooms->isEmpty())
             <x-empty-state icon="building-2" title="Belum ada ruang di unit ini">Tambahkan ruang pertama dengan tombol Tambah ruang.</x-empty-state>
         @else
-            <div class="scroll-x relative">
+            <div class="scroll-x relative" tabindex="0" role="region" aria-label="Tabel ruang">
                 <table class="w-full min-w-[820px] text-sm">
                     <caption class="sr-only">Ruang milik unit {{ $unitLabel }}</caption>
                     <thead class="bg-ground text-left text-sm font-semibold text-ink-soft">

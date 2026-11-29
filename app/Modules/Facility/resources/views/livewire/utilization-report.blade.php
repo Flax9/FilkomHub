@@ -51,7 +51,7 @@
         @if (! $report || $report->rows === [])
             <x-empty-state icon="building-2" title="Belum ada data">Pilih periode yang valid. Ruang di unit yang dipilih akan tampil di sini.</x-empty-state>
         @else
-            <div class="scroll-x">
+            <div class="scroll-x" tabindex="0" role="region" aria-label="Tabel utilisasi ruang">
                 <table class="w-full min-w-[860px] text-sm">
                     <caption class="sr-only">Utilisasi ruang {{ $report->from->toDateString() }} sampai {{ $report->to->toDateString() }}</caption>
                     <thead class="bg-ground text-left text-sm font-semibold text-ink-soft">

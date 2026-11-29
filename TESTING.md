@@ -372,6 +372,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | PR #7: **531 tes lulus**; Arif 200 di 4 halaman mahasiswa Advisor; Dewi dan Hendra W. diarahkan ke halaman kerjanya; uji antarmuka 109/112 (3 gagal karena skrip bergantung jam). PR #8: **548 tes, 2902 assertion** (Facility 183, Advisor 274, Portal 75, Core 16); Pint lulus; **uji antarmuka 112/112 (105 lulus, 7 dengan catatan), 17.28–17.50 WIB** |
 | Catatan | Skrip UI-FAC-31 (aturan lain boleh ikut merah menjelang tutup), 97 (perawatan contoh hanya diperiksa sebelum 16.00), dan 103 (cari mulai jam penuh berikutnya) disesuaikan dengan buku uji; terbukti lulus saat dijalankan setelah 16.00. Satu putaran di antaranya gagal di UI-FAC-34, 35, 57, 58, DB-FAC-02 karena respons server melambat > 15 detik (nginx 499, data tetap tersimpan, laptop menjalankan container lain); putaran berikutnya lulus. FAC-AC-02.7 menjadi Teruji (48 dari 51 AC) |
 
+### T-LOG-30 · 29 Nov 2026 · Langkah 2: konkurensi, aksesibilitas, UAT sintesis, dokumen pengujian FAC
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev |
+| Cakupan | FAC-AC-02.4 dan FAC-NF-07 (konkurensi), FAC-NF-05 (aksesibilitas), FAC-NF-09 (UAT U2, U5), FAC-NF-02/03 (skrip kinerja) |
+| Cara | `tests/Modules/Facility/Concurrency/race.sh` (20 proses paralel); `tests/Modules/Facility/Browser/aksesibilitas.mjs` (axe-core, 12 halaman × 360/1280 px); `tests/UatSintesis/uat_sintesis.py` (simulasi dengan data sintesis atas izin dosen pengampu); `tests/Modules/Facility/Kinerja/ketersediaan.js` (k6) |
+| Hasil | Konkurensi: 1 dari 20 disetujui, 0 booking disetujui bertumpuk. Aksesibilitas: DEF-06 dan DEF-07 ditemukan dan diperbaiki, audit ulang 0 pelanggaran, 548 tes lulus. UAT sintesis: U2 10/10 (SUS 74,5), U5 3/3 (SUS 84,2). Kinerja: di laptop satu permintaan ±2,2 s karena bind mount Windows dan mode debug, sehingga pengukuran resmi dipindah ke deployment |
+| Catatan | Label NFR FAC disesuaikan dengan SRS (kegunaan NF-09, interoperabilitas NF-10). Dokumen: `docs/fac/test-plan.md`, `docs/fac/testing-report.md`, `docs/fac/user-manual.md`. Port 8080 IPv4 di laptop juga dipakai layanan PEMHTTPD-x64 (Apache bawaan PostgreSQL EDB); k6 dijalankan di jaringan Docker |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-05 sudah diverifikasi).
