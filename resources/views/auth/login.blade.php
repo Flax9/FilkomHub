@@ -15,7 +15,7 @@
 
             {{-- "Hari ini di FILKOM": data publik tanpa login (prototipe revisi 3). Isi dari kontrak Core. --}}
             <h2 class="mt-10 font-sans text-base font-semibold text-white/85">Hari ini di FILKOM, {{ $now->locale('id')->translatedFormat('l, j F Y') }}</h2>
-            <div class="scroll-x -mx-4 mt-3 px-4 lg:mx-0 lg:px-0">
+            <div class="scroll-x -mx-4 mt-3 px-4 lg:mx-0 lg:px-0" tabindex="0" role="region" aria-label="Ringkasan hari ini di FILKOM">
                 <div class="grid min-w-[34rem] grid-cols-2 gap-3 lg:min-w-0">
                     <div class="col-span-2 rounded-card bg-white p-4 text-ink">
                         @if ($rooms?->roomCode)
