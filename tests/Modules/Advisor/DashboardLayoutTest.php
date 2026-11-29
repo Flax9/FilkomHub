@@ -5,12 +5,17 @@ namespace Tests\Modules\Advisor;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Modules\Advisor\Database\Seeders\AdvisorSeeder;
+use App\Modules\Advisor\Models\PortfolioDocument;
+use App\Modules\Advisor\Services\Ai\AIAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Mockery\MockInterface;
 use Tests\TestCase;
 
 /**
- * Tata letak dasbor DEF-ADV-015: strip angka ringkas, kartu "Ringkasan akademik" diganti baris kecil
- * di bawah judul, grid lg 2/3 + 1/3, dan urutan baca satu kolom (order-*) di bawah lg.
+ * Tata letak dasbor DEF-ADV-015/019: strip angka ringkas, kartu "Ringkasan akademik" diganti baris kecil
+ * di bawah judul, baris berpasangan (A: syarat | risiko; B: IP | portofolio) dengan items-stretch, urutan
+ * DOM tanpa order CSS, dan dasbor tidak memanggil Model B (DEF-ADV-016).
  * Ukuran tinggi kolom (selisih <= 25 % pada 1280 px) diperiksa di peramban, bukan di sini.
  */
 class DashboardLayoutTest extends TestCase
@@ -40,35 +45,39 @@ class DashboardLayoutTest extends TestCase
         $this->assertMatchesRegularExpression('/NIM 225150200111001 · [^<]+ · Sinkron terakhir /', $html);
     }
 
-    public function test_dash_10_kartu_ringkasan_akademik_hilang(): void
+    public function test_dash_10_kartu_ringkasan_akademik_dan_rekomendasi_jalur_hilang(): void
     {
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
             ->assertDontSee('Ringkasan akademik')
+            ->assertDontSee('Rekomendasi jalur')                       // DEF-ADV-019
+            ->assertDontSee('Lihat rekomendasi')
+            ->assertDontSee('data-card="rekomendasi"', false)
             ->assertSee('Sisa syarat kelulusan')
             ->assertSee('IP per semester')
-            ->assertSee('Rekomendasi jalur')
             ->assertSee('Prediksi risiko studi')
             ->assertSee('Portofolio');
     }
 
-    public function test_dash_11_kolom_desktop_dan_urutan_baca_mobile(): void
+    public function test_dash_11_baris_berpasangan_dan_urutan_dom(): void
     {
         $html = $this->actingAs($this->rani)->get('/advisor')->assertOk()->getContent();
 
-        // Desktop: kolom kiri (2/3) syarat -> IP -> rekomendasi; kolom kanan (1/3) risiko -> portofolio.
-        $this->assertStringContainsString('lg:grid-cols-3', $html);
-        $left = $this->between($html, 'contents lg:col-span-2', 'contents lg:flex lg:flex-col');
-        $this->assertSame(['syarat', 'ip', 'rekomendasi'], $this->cards($left));
-        $right = $this->between($html, 'contents lg:flex lg:flex-col lg:gap-4">', 'Kirim eskalasi uji');
-        $this->assertSame(['risiko', 'portofolio'], $this->cards($right));
+        // DEF-ADV-019: baris A syarat | risiko, baris B IP | portofolio; tiap baris grid sendiri, items-stretch,
+        // dua kolom minmax(0,1fr) + minmax(340px,400px) hanya mulai xl.
+        $rowA = $this->between($html, 'data-testid="row-a"', 'data-testid="row-b"');
+        $rowB = $this->between($html, 'data-testid="row-b"', 'Kirim eskalasi uji');
+        $this->assertSame(['syarat', 'risiko'], $this->cards($rowA));
+        $this->assertSame(['ip', 'portofolio'], $this->cards($rowB));
+        $this->assertSame(2, substr_count($html, 'grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]'));
+        $this->assertStringContainsString('[&amp;&gt;div:last-child]:flex-1', $html);  // kartu flex-col, badan mengisi
+        $this->assertStringContainsString('mt-auto', $rowB);                           // aksi unggah di bawah
 
-        // Mobile (< lg): urutan visual dari order-*: syarat, risiko, rekomendasi, IP, portofolio.
-        preg_match_all('/order-(\d) lg:order-none[^"]*" data-card="(\w+)"/', $html, $m);
-        $order = array_combine($m[2], array_map('intval', $m[1]));
-        asort($order);
-        $this->assertSame(['syarat', 'risiko', 'rekomendasi', 'ip', 'portofolio'], array_keys($order));
-        // Banner early warning di atas grid.
-        $this->assertLessThan(strpos($html, 'data-testid="dashboard-grid"'), strpos($html, 'Peringatan dini'));
+        // Urutan satu kolom = urutan DOM, tanpa order CSS: strip -> early warning -> syarat -> risiko -> IP -> portofolio.
+        $this->assertDoesNotMatchRegularExpression('/\border-\d/', $html);
+        preg_match_all('/data-card="(\w+)"/', $html, $m);
+        $this->assertSame(['syarat', 'risiko', 'ip', 'portofolio'], $m[1]);
+        $this->assertLessThan(strpos($html, 'id="ew-title"'), strpos($html, 'data-testid="stat-strip"'));
+        $this->assertLessThan(strpos($html, 'data-testid="row-a"'), strpos($html, 'id="ew-title"'));
     }
 
     public function test_dash_12_ip_per_semester_dengan_garis_ambang_dan_teks_nilai(): void
@@ -79,12 +88,30 @@ class DashboardLayoutTest extends TestCase
             ->assertSee('left: 50%', false);
     }
 
-    public function test_dash_13_kartu_rekomendasi_jalur_mode_aturan(): void
+    /** DEF-ADV-019: membuka dasbor tidak memanggil Model B, baik lewat adapter maupun HTTP. */
+    public function test_dash_13_dasbor_tidak_memanggil_predict_career(): void
     {
+        config(['advisor.ai.enabled' => true, 'advisor.ai.url' => 'http://ai-service.test']);
+        Http::preventStrayRequests();
+        Http::fake(['http://ai-service.test/*' => Http::response([], 500)]);
+
+        $this->actingAs($this->rani)->get('/advisor')->assertOk();
+        Http::assertNothingSent();
+
+        $this->mock(AIAdapter::class, fn (MockInterface $m) => $m->shouldNotReceive('predictCareer'));
+        $this->actingAs($this->rani)->get('/advisor')->assertOk()->assertSee('Prediksi risiko studi');
+    }
+
+    /** DEF-ADV-019: portofolio kosong memandu (kurang poin SKM + kategori), bukan hanya satu baris. */
+    public function test_dash_16_portofolio_kosong_memandu(): void
+    {
+        PortfolioDocument::query()->delete();
+
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
-            ->assertSee('Jalur karier paling sesuai')
-            ->assertSee('Sumber: aturan')
-            ->assertSee('Model AI sedang dinonaktifkan; ditampilkan hasil berbasis aturan.');
+            ->assertSee('data-testid="portfolio-empty"', false)
+            ->assertSee('Belum ada dokumen portofolio.')
+            ->assertSee('Anda masih kurang 100 poin SKM. Unggah bukti kegiatan agar diverifikasi Staf ULT:')
+            ->assertSeeInOrder(array_values(PortfolioDocument::CATEGORY_LABELS));
     }
 
     private function between(string $html, string $from, string $to): string

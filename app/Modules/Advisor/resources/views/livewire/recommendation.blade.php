@@ -164,7 +164,8 @@
                     <ul class="-mx-4 -mb-4 divide-y divide-line" aria-label="Mata kuliah pilihan yang disarankan">
                         @foreach ($rec->courses as $course)
                             <li class="flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm" wire:key="rec-{{ $course['code'] }}">
-                                <div class="min-w-0 flex-1">
+                                {{-- Lebar minimum: di layar sempit lencana + tombol turun ke baris berikutnya (DEF-ADV-019). --}}
+                                <div class="min-w-[14rem] flex-1">
                                     <p>
                                         <x-kode>{{ $course['code'] }}</x-kode>
                                         <span class="ml-1 font-semibold text-ink">{{ $course['name'] }}</span>
@@ -175,7 +176,7 @@
                                         <p class="mt-0.5 text-bad-fg">{{ $issue }}</p>
                                     @endforeach
                                 </div>
-                                <div class="flex shrink-0 items-center gap-2">
+                                <div class="flex shrink-0 flex-wrap items-center gap-2">
                                     @if ($course['in_plan'])
                                         <x-tag tone="info">Sudah di rencana</x-tag>
                                     @elseif ($course['valid'])

@@ -62,12 +62,12 @@ class Dashboard extends Component
                 : null,
             'isStudent' => $isStudent,
             'summary' => $isStudent ? $progress->forStudent((int) auth()->id()) : null,
-            // Kartu Portofolio (prototipe dasbor): 3 dokumen terbaru milik mahasiswa ini saja (DEF-ADV-015:
-            // kolom kanan 1/3 tetap seimbang; daftar lengkap di halaman Portofolio).
+            // Kartu Portofolio (prototipe dasbor): 5 dokumen terbaru milik mahasiswa ini saja; daftar
+            // lengkap di halaman Portofolio.
             'documents' => $isStudent
                 ? PortfolioDocument::query()
                     ->whereIn('profile_id', AcademicProfile::query()->where('student_id', auth()->id())->select('id'))
-                    ->latest()->limit(3)->get()
+                    ->latest()->limit(5)->get()
                 : collect(),
             'lowGpaThreshold' => GradeScale::POINTS['C'],
         ]);
