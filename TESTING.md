@@ -6,7 +6,7 @@ Dokumen terkait:
 
 | Dokumen | Isi |
 |---|---|
-| [docs/fac/rencana-phase2.md](docs/fac/rencana-phase2.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
+| [docs/fac/rencana-phase2-FAC.md](docs/fac/rencana-phase2-FAC.md) | Rencana iterasi FAC (I1–I6) dan strategi pengujian Langkah 2 |
 | [docs/fac/uji-antarmuka.md](docs/fac/uji-antarmuka.md) | 105 skenario uji antarmuka (UI-FAC-01 s.d. 105) dan 7 pemeriksaan database (DB-FAC-01 s.d. 07) beserta kolom hasil |
 | [docs/fac/kontrak-portal.md](docs/fac/kontrak-portal.md) | Kontrak tautan formulir Facility untuk helpdesk Portal (FAC-F-20) |
 | [docs/fac/defect-log.md](docs/fac/defect-log.md) | Defect aplikasi (DEF-xx) dengan severity, priority, dan status |

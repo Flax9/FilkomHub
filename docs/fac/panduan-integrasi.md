@@ -172,7 +172,7 @@ semua modul), T-10 (ARCHITECTURE.md), T-11 (`.scroll-x`). T-01 dan T-09 dikerjak
 
 | No | Keputusan | Pilihan |
 |---|---|---|
-| 1 | Tambahkan langkah *Integrasi sistem* ke `docs/fac/rencana-phase2.md` sebelum Langkah 2 | Setuju / tidak |
+| 1 | Tambahkan langkah *Integrasi sistem* ke `docs/fac/rencana-phase2-FAC.md` sebelum Langkah 2 | Setuju / tidak |
 | 2 | Cara merge | PR di GitHub (disarankan) / merge lokal lalu push |
 | 3 | Urutan POR dan ADV setelah FAC | POR dulu (sudah di-push dan paling banyak bersinggungan dengan FAC; disarankan) / ADV dulu / siapa yang siap lebih dulu |
 | 4 | `TESTING.md` | Satu berkas bersama per modul / berkas terpisah per modul |

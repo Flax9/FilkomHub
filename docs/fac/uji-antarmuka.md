@@ -100,7 +100,7 @@ Catatan I2:
 
 ### Skenario I3: persetujuan admin (SCR-17)
 
-Jalankan **berurutan** setelah `migrate:fresh --seed` pada hari uji (boleh langsung setelah skenario I2). Keputusan desain yang diuji: KD-01 (pengajuan boleh bersaing), KD-02 (prioritas akademik hanya penanda), KD-03 (yang bentrok otomatis ditolak), KD-04 (kedaluwarsa bertingkat Penting); lihat `docs/fac/rencana-phase2.md`. "Lusa" mengikuti data uji (tanggal pengajuan A2.5 milik Arif).
+Jalankan **berurutan** setelah `migrate:fresh --seed` pada hari uji (boleh langsung setelah skenario I2). Keputusan desain yang diuji: KD-01 (pengajuan boleh bersaing), KD-02 (prioritas akademik hanya penanda), KD-03 (yang bentrok otomatis ditolak), KD-04 (kedaluwarsa bertingkat Penting); lihat `docs/fac/rencana-phase2-FAC.md`. "Lusa" mengikuti data uji (tanggal pengajuan A2.5 milik Arif).
 
 | ID | Langkah ke- | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
 |---|---|---|---|---|---|---|---|
