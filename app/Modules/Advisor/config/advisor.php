@@ -62,4 +62,19 @@ return [
         'two_paths_min_top' => 0.50,
     ],
 
+    // Eskalasi (ADV-F-07). Kategori tujuan tiket helpdesk = nama kategori Portal (antarmuka tiket
+    // eskalasi SRS 2.4); hanya kategori yang relevan untuk pengecualian administratif akademik.
+    'escalation' => [
+        'helpdesk_categories' => [
+            'Akademik',
+            'Akademik / Registrasi Akademik (KRS)',
+            'Akademik / Semester Antara',
+            'Akademik / Skripsi/Tesis',
+            'Akademik / Transkrip / SKL',
+            'Kemahasiswaan / Satuan Kegiatan Mahasiswa (SKM)',
+            'Keuangan',
+            'Lainnya',
+        ],
+    ],
+
 ];

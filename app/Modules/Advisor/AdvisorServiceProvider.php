@@ -8,6 +8,7 @@ use App\Core\Services\NavigationRegistry;
 use App\Modules\Advisor\Adapters\AkademikRecordsDummyAdapter;
 use App\Modules\Advisor\Console\SyncAcademicDataCommand;
 use App\Modules\Advisor\Livewire\Dashboard;
+use App\Modules\Advisor\Livewire\EscalationPage;
 use App\Modules\Advisor\Livewire\PortfolioPage;
 use App\Modules\Advisor\Livewire\PortfolioUploadForm;
 use App\Modules\Advisor\Livewire\PortfolioVerificationQueue;
@@ -16,6 +17,7 @@ use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
 use App\Modules\Advisor\Livewire\SupervisionList;
+use App\Modules\Advisor\Livewire\SupervisionSkillGap;
 use App\Modules\Advisor\Services\Ai\AIAdapter;
 use App\Modules\Advisor\Services\Ai\FeatureSpec;
 use App\Modules\Advisor\Services\Ai\HttpAIAdapter;
@@ -26,7 +28,7 @@ use Livewire\Livewire;
 
 /**
  * Modul Advisor (ADV): dasbor studi, rencana studi, portofolio, eskalasi ke Dosen PA/Portal.
- * Pemilik schema `advisor`. Fitur AI belum termasuk fondasi ini.
+ * Pemilik schema `advisor`.
  */
 class AdvisorServiceProvider extends ServiceProvider
 {
@@ -80,12 +82,15 @@ class AdvisorServiceProvider extends ServiceProvider
         Livewire::component('advisor.portfolio-upload-form', PortfolioUploadForm::class);
         Livewire::component('advisor.portfolio-verification', PortfolioVerificationQueue::class);
         Livewire::component('advisor.recommendation', RecommendationPage::class);
+        Livewire::component('advisor.escalation', EscalationPage::class);
+        Livewire::component('advisor.supervision-skill-gap', SupervisionSkillGap::class);
 
         $nav = $this->app->make(NavigationRegistry::class);
         $nav->add('Akademik', 'Dasbor studi', 'advisor.dashboard', 'graduation-cap', AdvisorAccess::MAHASISWA, 'advisor.dashboard');
         $nav->add('Akademik', 'Rencana studi', 'advisor.plan', 'calendar-days', AdvisorAccess::MAHASISWA, 'advisor.plan');
         $nav->add('Akademik', 'Rekomendasi', 'advisor.recommendation', 'flask-conical', AdvisorAccess::MAHASISWA, 'advisor.recommendation');
         $nav->add('Akademik', 'Portofolio', 'advisor.portfolio', 'inbox', AdvisorAccess::MAHASISWA, 'advisor.portfolio');
+        $nav->add('Akademik', 'Eskalasi', 'advisor.escalation', 'user-check', AdvisorAccess::MAHASISWA, 'advisor.escalation');
         $nav->add('Akademik', 'Mahasiswa bimbingan', 'advisor.supervision', 'users', [Role::DOSEN], 'advisor.supervision*');
         $nav->add('Akademik', 'Parameter regulasi', 'advisor.regulation', 'info', [Role::STAF_AKADEMIK], 'advisor.regulation');
         $nav->add('Akademik', 'Verifikasi portofolio', 'advisor.portfolio.verification', 'circle-check', [Role::STAF_ULT], 'advisor.portfolio.verification');

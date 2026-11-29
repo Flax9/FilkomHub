@@ -10,7 +10,6 @@ use App\Modules\Advisor\Models\EarlyWarning;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Models\StudyRiskPrediction;
 use App\Modules\Advisor\Services\Domain\GradeScale;
-use App\Modules\Advisor\Services\EscalationService;
 use App\Modules\Advisor\Services\ProgressService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -26,20 +25,6 @@ use Livewire\Component;
 #[Title('Dasbor studi')]
 class Dashboard extends Component
 {
-    /** Sementara: uji kontrak ADV -> POR sampai fitur eskalasi (ADV-F-07) selesai. */
-    public function sendTestEscalation(EscalationService $escalations): void
-    {
-        abort_unless(AdvisorAccess::isStudent(auth()->user()), 403);
-
-        $escalations->escalateToHelpdesk(
-            (int) auth()->id(),
-            'Uji eskalasi fondasi',
-            'Tiket uji dari modul Advisor untuk memeriksa event EscalationTicketRequested.',
-        );
-
-        $this->dispatch('toast', message: 'Eskalasi uji dikirim ke Portal');
-    }
-
     /** Render ulang ringkasan dan kartu portofolio setelah unggah dari modal. */
     #[On('portfolio-uploaded')]
     public function refreshPortfolio(): void {}

@@ -198,7 +198,7 @@
         </div>
 
         <div class="mt-4 flex justify-end">
-            <x-button variant="ghost" size="sm" wire:click="sendTestEscalation" wire:loading.attr="disabled">Kirim eskalasi uji</x-button>
+            <x-button variant="ghost" size="sm" :href="route('advisor.escalation')">Butuh bantuan? Eskalasi ke Dosen PA atau helpdesk</x-button>
         </div>
     @endif
 </div>

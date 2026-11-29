@@ -3,7 +3,7 @@
 namespace Tests\Modules\Advisor;
 
 use App\Core\Models\Role;
-use App\Modules\Advisor\Livewire\Dashboard;
+use App\Modules\Advisor\Livewire\EscalationPage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,11 +35,19 @@ class AdvisorRouteTest extends TestCase
         $this->actingAs($this->userWithRole($role))->get('/advisor')->assertForbidden();
     }
 
-    public function test_eskalasi_uji_menjadi_tiket_dan_notifikasi_di_portal(): void
+    /** Kontrak ADV -> POR lewat alur eskalasi sungguhan (ADV-F-07), pengganti tombol uji fondasi. */
+    public function test_eskalasi_helpdesk_menjadi_tiket_dan_notifikasi_di_portal(): void
     {
         $student = $this->userWithRole(Role::MAHASISWA);
 
-        Livewire::actingAs($student)->test(Dashboard::class)->call('sendTestEscalation')->assertDispatched('toast');
+        Livewire::actingAs($student)->test(EscalationPage::class)
+            ->call('open', 'helpdesk')
+            ->set('category', 'Akademik')
+            ->set('topic', 'Uji kontrak eskalasi')
+            ->set('summary', 'Tiket uji dari modul Advisor untuk memeriksa EscalationTicketRequested.')
+            ->set('consent', true)
+            ->call('submit')
+            ->assertDispatched('toast');
 
         $this->assertDatabaseHas('portal.tickets', ['student_id' => $student->id, 'source_module' => 'advisor']);
         $this->assertDatabaseHas('portal.notifications', ['user_id' => $student->id, 'source_module' => 'advisor']);

@@ -78,6 +78,47 @@
         </x-card>
     </div>
 
+    {{-- Kasus eskalasi ke Dosen PA (ADV-AC-10.1, 10.4). --}}
+    <x-card title="Eskalasi" class="mt-4" data-testid="sv-escalations">
+        @if ($escalations->isEmpty())
+            <p class="text-sm text-ink-soft">Belum ada kasus eskalasi dari mahasiswa ini.</p>
+        @else
+            <ul class="-mx-4 -my-4 divide-y divide-line text-sm" aria-label="Kasus eskalasi mahasiswa">
+                @foreach ($escalations as $case)
+                    <li class="px-4 py-3" wire:key="sv-esc-{{ $case->id }}">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="min-w-0">
+                                <span class="font-semibold text-ink">{{ $case->topic }}</span>
+                                <span class="block text-xs text-ink-mute tabular-nums">{{ $case->reference() }} · {{ $case->created_at->translatedFormat('d M Y, H.i') }} · disetujui mahasiswa {{ $case->consented_at->translatedFormat('d M Y, H.i') }}</span>
+                            </span>
+                            <x-tag :tone="$case->statusTone()">{{ $case->status }}</x-tag>
+                        </div>
+                        <p class="mt-2 whitespace-pre-line text-ink">{{ $case->summary }}</p>
+                        @php($d = $case->data_snapshot)
+                        <p class="mt-1 text-xs text-ink-soft">Data saat dikirim: semester {{ $d['semester'] ?? '–' }} · IPK {{ isset($d['ipk']) ? number_format($d['ipk'], 2, ',', '.') : '–' }} · {{ $d['sks_lulus'] ?? '–' }}/{{ $d['sks_syarat'] ?? '–' }} SKS · early warning: {{ ($d['early_warning'] ?? []) ? implode('; ', $d['early_warning']) : 'tidak ada' }}</p>
+                        @if ($case->response)
+                            <p class="mt-2 rounded-ctl bg-ok-bg/60 px-3 py-2 ring-1 ring-ok-line"><span class="font-semibold">Jawaban Anda:</span> {{ $case->response }}</p>
+                        @else
+                            <div class="mt-3">
+                                <label for="answer-{{ $case->id }}" class="text-sm font-semibold text-ink">Jawaban untuk mahasiswa</label>
+                                <textarea id="answer-{{ $case->id }}" wire:model="answers.{{ $case->id }}" rows="3"
+                                          class="mt-1 w-full rounded-ctl border border-line bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/30"></textarea>
+                                @if ($answerErrors[$case->id] ?? null)
+                                    <p role="alert" class="mt-1 text-sm text-bad-fg">{{ $answerErrors[$case->id] }}</p>
+                                @endif
+                                <x-button size="sm" class="mt-2" wire:click="answer({{ $case->id }})" wire:loading.attr="disabled">Kirim jawaban</x-button>
+                            </div>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-card>
+
+    <div class="mt-4">
+        <livewire:advisor.supervision-skill-gap :student-id="$studentId" />
+    </div>
+
     <div class="mt-4">
         @include('advisor::partials.risk-card', ['risk' => $risk, 'audience' => 'dosen', 'lecturer' => null, 'nim' => $student->nim_nip, 'hasEarlyWarning' => $warnings->isNotEmpty()])
     </div>

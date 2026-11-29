@@ -4,8 +4,8 @@
     Parameter: $warnings (Collection<EarlyWarning> Aktif), $audience ('mahasiswa'|'dosen'),
     $lecturer (?User, Dosen PA), $nim (string).
 
-    KETERBATASAN SEMENTARA: "Hubungi Dosen PA" berupa mailto: ke email Dosen PA. Sprint D
-    menggantinya dengan eskalasi ke Dosen PA dengan persetujuan eksplisit (ADV-F-07).
+    "Eskalasi ke Dosen PA" membuka formulir eskalasi dengan persetujuan eksplisit (ADV-F-07);
+    "Hubungi Dosen PA" tetap tersedia sebagai kontak email langsung.
 --}}
 @if ($warnings->isNotEmpty())
     {{-- role="region", bukan "alert": banner tampil saat halaman dimuat, bukan pesan dinamis. --}}
@@ -40,6 +40,9 @@
                             </x-button>
                         @else
                             <span class="text-sm">Dosen PA belum ditetapkan, hubungi bagian akademik.</span>
+                        @endif
+                        @if ($lecturer)
+                            <x-button variant="secondary" size="sm" :href="route('advisor.escalation', ['tujuan' => 'dosen_pa'])">Eskalasi ke Dosen PA</x-button>
                         @endif
                         <x-button variant="secondary" size="sm" :href="route('advisor.plan')">Susun rencana studi</x-button>
                     </div>
