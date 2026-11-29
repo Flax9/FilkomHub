@@ -2,6 +2,13 @@
 
 Draf, 28 November 2026. Branch kerja: `FAC`.
 
+> **Status 29 Nov 2026.** Langkah 0 dan Langkah 1 FAC selesai; FAC, POR, dan ADV sudah di `main`
+> (PR #1 s.d. #5). Rencana lintas modul untuk Langkah 2 sampai 5 ada di
+> [`docs/rencana-phase2.md`](../rencana-phase2.md); dokumen ini tetap menjadi rincian FAC. Penyebutan
+> `develop` dan "branch kecil dari `FAC`" di bawah sudah tidak berlaku: semua pekerjaan di branch `FAC`
+> lalu PR ke `main`. Penomoran NFR di bagian Langkah 4 perlu disesuaikan dengan SRS (lihat rencana
+> lintas modul bagian 9).
+
 Sumber acuan: dokumen gabungan Tahap 1–4 (`RPL-B-Project Phase-1-FilkomHub`). Bagian yang dipakai: 3.2 FR, 4.3 NFR, 5.2 UC/US, Bagian C (51 AC FAC), 7.1 MoSCoW, 7.2 sprint, ERD 7.4 schema facility, sequence 4.2, state 6.1, dan layar SCR-12 sampai SCR-18.
 
 **Target Phase 2:** working software yang terintegrasi, teruji, kualitasnya terukur, dan siap dipresentasikan. Untuk FAC, artinya:
