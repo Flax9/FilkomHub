@@ -4,6 +4,7 @@ namespace App\Modules\Portal\Livewire;
 
 use App\Core\Models\User;
 use App\Modules\Portal\Domain\TicketStatePolicy;
+use App\Modules\Portal\Models\Faq;
 use App\Modules\Portal\Models\ServiceUnit;
 use App\Modules\Portal\Models\Ticket;
 use App\Modules\Portal\Services\TicketService;
@@ -12,6 +13,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * Detail tiket (SCR-07): percakapan dua arah, riwayat status, rating kepuasan,
@@ -21,9 +23,16 @@ use Livewire\Component;
 #[Title('Detail tiket')]
 class TicketDetail extends Component
 {
+    use WithFileUploads;
+
     public Ticket $ticket;
 
     public string $commentBody = '';
+
+    /** @var list<mixed> */
+    public array $commentAttachments = [];
+
+    public string $selectedFaqId = '';
 
     public int $ratingScore = 0;
 
@@ -49,13 +58,42 @@ class TicketDetail extends Component
     {
         $this->validate([
             'commentBody' => ['required', 'string', 'max:2000'],
+            'commentAttachments' => ['array', 'max:2'],
+            'commentAttachments.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], [
             'commentBody.required' => 'Tulis isi balasan terlebih dahulu.',
+            'commentAttachments.max' => 'Maksimal 2 berkas lampiran per komentar.',
+            'commentAttachments.*.mimes' => 'Lampiran komentar harus berformat PDF, JPG, atau PNG.',
+            'commentAttachments.*.max' => 'Ukuran setiap lampiran komentar maksimal 5 MB.',
         ]);
 
-        $tickets->addComment(auth()->user(), $this->ticket, $this->commentBody);
-        $this->commentBody = '';
+        $tickets->addComment(auth()->user(), $this->ticket, $this->commentBody, $this->commentAttachments);
+        $this->reset(['commentBody', 'commentAttachments']);
         $this->dispatch('toast', message: 'Komentar terkirim.');
+    }
+
+    public function insertFaqAnswer(TicketService $tickets): void
+    {
+        abort_unless($tickets->canHandle(auth()->user(), $this->ticket), 403);
+
+        if ($this->selectedFaqId === '' || ! is_numeric($this->selectedFaqId)) {
+            return;
+        }
+
+        $faq = Faq::query()
+            ->where('is_active', true)
+            ->find((int) $this->selectedFaqId);
+
+        if ($faq === null) {
+            return;
+        }
+
+        $trimmed = trim($this->commentBody);
+        $this->commentBody = $trimmed === ''
+            ? $faq->answer
+            : $trimmed."\n\n".$faq->answer;
+
+        $this->selectedFaqId = '';
     }
 
     public function startProcessing(TicketService $tickets): void
@@ -139,7 +177,14 @@ class TicketDetail extends Component
 
     public function render(TicketService $tickets, TicketStatePolicy $policy): View
     {
-        $ticket = $this->ticket->fresh(['category', 'serviceUnit', 'comments', 'histories', 'attachments', 'rating']);
+        $ticket = $this->ticket->fresh([
+            'category',
+            'serviceUnit',
+            'comments.attachments',
+            'histories',
+            'initialAttachments',
+            'rating',
+        ]);
         $this->ticket = $ticket;
 
         $user = auth()->user();
@@ -159,6 +204,17 @@ class TicketDetail extends Component
             ->orderBy('code')
             ->get();
 
+        $quickFaqs = $canHandle
+            ? Faq::query()
+                ->where('is_active', true)
+                ->orderByRaw('CASE WHEN category_id = ? THEN 0 WHEN service_unit_id = ? THEN 1 ELSE 2 END ASC', [
+                    $ticket->category_id ?? 0,
+                    $ticket->service_unit_id ?? 0,
+                ])
+                ->orderBy('sort_order')
+                ->get(['id', 'question'])
+            : collect();
+
         return view('portal::livewire.ticket-detail', [
             'ticket' => $ticket,
             'isOwner' => $isOwner,
@@ -167,6 +223,7 @@ class TicketDetail extends Component
             'canReopen' => $isOwner && $policy->canReopen($ticket->status, $ticket->resolved_at),
             'userNames' => $userNames,
             'otherUnits' => $otherUnits,
+            'quickFaqs' => $quickFaqs,
         ]);
     }
 }

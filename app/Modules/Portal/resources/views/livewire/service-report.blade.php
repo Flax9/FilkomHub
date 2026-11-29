@@ -14,6 +14,24 @@
         </p>
     </div>
 
+    @if ($openTriageCount !== null)
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-ctl border border-line bg-white px-4 py-3 text-sm ring-1 ring-line">
+            <div class="flex items-center gap-2.5">
+                <x-icon :name="$openTriageCount > 0 ? 'circle-alert' : 'circle-check'" class="h-4 w-4 shrink-0 {{ $openTriageCount > 0 ? 'text-warn-fg' : 'text-ok-fg' }}" />
+                <p class="text-ink">
+                    @if ($openTriageCount > 0)
+                        Terdapat <span class="tabular font-bold">{{ $openTriageCount }}</span> tiket terbuka yang menunggu triase admin.
+                    @else
+                        Tidak ada tiket terbuka yang menunggu triase admin (<span class="tabular font-semibold">0</span>).
+                    @endif
+                </p>
+            </div>
+            <x-button :href="route('portal.manage.triage')" variant="secondary" size="sm">
+                Buka triase
+            </x-button>
+        </div>
+    @endif
+
     <section class="mb-6 rounded-card bg-white p-4 ring-1 ring-line">
         <div class="grid gap-3 md:grid-cols-4">
             <div>
@@ -93,6 +111,83 @@
             <p class="mt-1 text-xs text-ink-soft">
                 Dari <span class="tabular font-medium text-ink">{{ $summary['rating_count'] }}</span> penilaian pelapor
             </p>
+        </x-card>
+    </section>
+
+    @php
+        $typeCounts = $summary['service_type_counts'] ?? [];
+        $totalTyped = array_sum(array_map('intval', $typeCounts));
+        $serviceTypeLabels = [
+            \App\Modules\Portal\Models\Ticket::SERVICE_TYPE_PERTANYAAN,
+            \App\Modules\Portal\Models\Ticket::SERVICE_TYPE_BANTUAN,
+            \App\Modules\Portal\Models\Ticket::SERVICE_TYPE_KELUHAN,
+        ];
+    @endphp
+
+    <section class="mb-6 grid gap-5 lg:grid-cols-2">
+        <x-card title="Distribusi jenis layanan">
+            <ul class="space-y-3 text-sm">
+                @foreach ($serviceTypeLabels as $typeLabel)
+                    @php
+                        $count = (int) ($typeCounts[$typeLabel] ?? 0);
+                        $pct = $totalTyped > 0 ? round(($count / $totalTyped) * 100, 1) : 0.0;
+                    @endphp
+                    <li>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <span class="font-medium text-ink">{{ $typeLabel }}</span>
+                            <span class="tabular text-xs text-ink-soft">
+                                <strong class="text-ink">{{ $count }}</strong> tiket ({{ number_format($pct, 1, ',', '.') }}%)
+                            </span>
+                        </div>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-ground">
+                            <div class="h-full rounded-full bg-brand-700" style="width: {{ min(100, $pct) }}%"></div>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </x-card>
+
+        <x-card title="Efektivitas Self-Service KB & Chatbot">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="rounded-ctl bg-ground/60 p-2.5">
+                    <p class="text-[11px] font-medium text-ink-soft">Total interaksi</p>
+                    <p class="tabular mt-0.5 text-lg font-bold text-ink">{{ $chatbotSummary['chatbot_total'] }}</p>
+                </div>
+                <div class="rounded-ctl bg-ground/60 p-2.5">
+                    <p class="text-[11px] font-medium text-ink-soft">Terbantu</p>
+                    <p class="tabular mt-0.5 text-lg font-bold text-ink">
+                        {{ $chatbotSummary['helpful_pct'] !== null ? number_format((float) $chatbotSummary['helpful_pct'], 1, ',', '.').'%' : '–' }}
+                    </p>
+                </div>
+                <div class="rounded-ctl bg-ground/60 p-2.5">
+                    <p class="text-[11px] font-medium text-ink-soft">Jadi tiket</p>
+                    <p class="tabular mt-0.5 text-lg font-bold text-ink">{{ $chatbotSummary['converted_count'] }}</p>
+                </div>
+                <div class="rounded-ctl bg-ground/60 p-2.5">
+                    <p class="text-[11px] font-medium text-ink-soft">Defleksi tiket</p>
+                    <p class="tabular mt-0.5 text-lg font-bold text-ink">
+                        {{ $chatbotSummary['deflection_pct'] !== null ? number_format((float) $chatbotSummary['deflection_pct'], 1, ',', '.').'%' : '–' }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <p class="mb-2 text-xs font-semibold text-ink-soft">5 FAQ teratas unit ini</p>
+                @if ($chatbotSummary['top_faqs'] !== [])
+                    <ul class="divide-y divide-line text-xs">
+                        @foreach ($chatbotSummary['top_faqs'] as $faq)
+                            <li class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                                <span class="min-w-0 truncate font-medium text-ink">{{ $faq['question'] }}</span>
+                                <span class="tabular shrink-0 text-ink-soft">
+                                    {{ $faq['view_count'] }} dilihat · {{ $faq['helpful_count'] }} terbantu
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="text-xs text-ink-soft">Belum ada data FAQ teratas untuk lingkup unit ini.</p>
+                @endif
+            </div>
         </x-card>
     </section>
 

@@ -48,9 +48,9 @@
             <x-card>
                 <p class="whitespace-pre-line text-[15px] text-ink">{{ $ticket->description }}</p>
 
-                @if ($ticket->attachments->isNotEmpty())
+                @if ($ticket->initialAttachments->isNotEmpty())
                     <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
-                        @foreach ($ticket->attachments as $att)
+                        @foreach ($ticket->initialAttachments as $att)
                             <a href="{{ route('portal.tickets.attachment', $att) }}"
                                class="inline-flex items-center gap-2 rounded-ctl bg-ground px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-line hover:bg-brand-50">
                                 <x-icon name="inbox" class="h-4 w-4" />
@@ -71,12 +71,23 @@
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold {{ $comment->is_staff ? 'bg-ok-bg text-ok-fg' : 'bg-brand-100 text-brand-800' }}">
                                 {{ mb_substr($authorName, 0, 1) }}
                             </span>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <p class="text-sm">
                                     <b class="text-ink">{{ $authorName }}</b>
                                     <span class="text-ink-mute">· {{ $comment->created_at?->translatedFormat('d M Y, H.i') }}</span>
                                 </p>
-                                <p class="mt-0.5 text-sm text-ink">{{ $comment->body }}</p>
+                                <p class="mt-0.5 whitespace-pre-line text-sm text-ink">{{ $comment->body }}</p>
+                                @if ($comment->attachments->isNotEmpty())
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        @foreach ($comment->attachments as $cAtt)
+                                            <a href="{{ route('portal.tickets.attachment', $cAtt) }}"
+                                               class="inline-flex items-center gap-1.5 rounded-ctl bg-ground px-2.5 py-1 text-xs font-medium text-brand-700 ring-1 ring-line hover:bg-brand-50">
+                                                <x-icon name="inbox" class="h-3.5 w-3.5" />
+                                                {{ $cAtt->original_name }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                         </li>
                     @empty
@@ -85,14 +96,45 @@
                 </ul>
 
                 @if ($ticket->status !== 'Selesai' || $canHandle)
-                    <form wire:submit.prevent="sendComment" class="mt-4 border-t border-line pt-3">
-                        <label for="tk-comment" class="mb-1 block text-sm font-semibold text-ink">Balas di percakapan</label>
-                        <div class="flex gap-2">
-                            <input id="tk-comment" type="text" wire:model="commentBody"
-                                   class="min-h-11 flex-1 rounded-ctl border border-line bg-white px-3 py-2 text-sm text-ink">
+                    <form wire:submit.prevent="sendComment" class="mt-4 space-y-3 border-t border-line pt-3">
+                        @if ($canHandle && $quickFaqs->isNotEmpty())
+                            <div class="rounded-ctl bg-ground p-3 ring-1 ring-line">
+                                <label for="tk-faq-picker" class="mb-1 block text-xs font-semibold text-ink-soft">Sisipkan jawaban FAQ</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <select id="tk-faq-picker" wire:model="selectedFaqId"
+                                            class="min-h-10 min-w-[14rem] flex-1 rounded-ctl border border-line bg-white px-3 py-1.5 text-sm text-ink">
+                                        <option value="">— Pilih artikel FAQ —</option>
+                                        @foreach ($quickFaqs as $qFaq)
+                                            <option value="{{ $qFaq->id }}">{{ $qFaq->question }}</option>
+                                        @endforeach
+                                    </select>
+                                    <x-button type="button" variant="secondary" size="sm" wire:click="insertFaqAnswer">
+                                        Sisipkan jawaban FAQ
+                                    </x-button>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div>
+                            <label for="tk-comment" class="mb-1 block text-sm font-semibold text-ink">Balas di percakapan</label>
+                            <textarea id="tk-comment" rows="3" wire:model="commentBody"
+                                      placeholder="Tulis balasan Anda..."
+                                      class="w-full rounded-ctl border border-line bg-white px-3 py-2 text-sm text-ink"></textarea>
+                            @error('commentBody') <p role="alert" class="mt-1 text-xs font-semibold text-bad-fg">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <label for="tk-comment-files" class="mb-1 block text-xs font-semibold text-ink-soft">
+                                    Lampiran balasan <span class="font-normal text-ink-mute">(opsional, maks 2 berkas PDF/JPG/PNG @ 5 MB)</span>
+                                </label>
+                                <input id="tk-comment-files" type="file" multiple wire:model="commentAttachments" accept=".pdf,.jpg,.jpeg,.png"
+                                       class="block w-full text-xs file:mr-3 file:rounded-ctl file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:font-semibold file:text-brand-700">
+                                @error('commentAttachments') <p role="alert" class="mt-1 text-xs font-semibold text-bad-fg">{{ $message }}</p> @enderror
+                                @error('commentAttachments.*') <p role="alert" class="mt-1 text-xs font-semibold text-bad-fg">{{ $message }}</p> @enderror
+                            </div>
                             <x-button type="submit" size="sm">Kirim</x-button>
                         </div>
-                        @error('commentBody') <p role="alert" class="mt-1 text-xs font-semibold text-bad-fg">{{ $message }}</p> @enderror
                     </form>
                 @endif
             </x-card>

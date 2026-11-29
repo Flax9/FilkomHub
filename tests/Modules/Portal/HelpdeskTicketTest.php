@@ -10,11 +10,13 @@ use App\Modules\Portal\Livewire\TicketCreate;
 use App\Modules\Portal\Livewire\TicketDetail;
 use App\Modules\Portal\Livewire\TicketQueue;
 use App\Modules\Portal\Livewire\TicketTriage;
+use App\Modules\Portal\Models\Faq;
 use App\Modules\Portal\Models\ServiceUnit;
 use App\Modules\Portal\Models\ServiceUnitMember;
 use App\Modules\Portal\Models\Ticket;
 use App\Modules\Portal\Models\TicketCategory;
 use App\Modules\Portal\Services\TicketService;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -371,5 +373,80 @@ class HelpdeskTicketTest extends TestCase
         ]);
         $this->assertNull($otherProdiTicket->service_unit_id);
         $this->assertSame('Lainnya', $otherProdiTicket->requester_prodi);
+    }
+
+    public function test_tautan_helpdesk_ke_formulir_facility_memakai_kontrak_dengan_ruang_dan_tanpa_tiket_ganda(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $mahasiswa = $this->userWithRole(Role::MAHASISWA);
+        $ruangCat = TicketCategory::query()->where('slug', 'ruang')->firstOrFail();
+        $kerusakanCat = TicketCategory::query()->where('slug', 'kerusakan')->firstOrFail();
+        $beforeCount = Ticket::query()->count();
+
+        Livewire::actingAs($mahasiswa)
+            ->test(TicketCreate::class)
+            ->set('categoryId', (string) $ruangCat->id)
+            ->assertSee('/facility/ruang?asal=helpdesk')
+            ->set('facilityRoomCode', 'F2.3')
+            ->assertSee('/facility/booking/baru?ruang=F2.3&asal=helpdesk')
+            ->set('topic', 'Pinjam F2.3')
+            ->set('description', 'Untuk diskusi kelompok.')
+            ->call('submit')
+            ->assertHasErrors(['categoryId']);
+
+        $this->assertSame($beforeCount, Ticket::query()->count());
+
+        Livewire::actingAs($mahasiswa)
+            ->test(TicketCreate::class)
+            ->set('categoryId', (string) $kerusakanCat->id)
+            ->assertSee('/facility/kerusakan?asal=helpdesk')
+            ->set('facilityRoomCode', 'F2.3')
+            ->assertSee('/facility/kerusakan?ruang=F2.3&asal=helpdesk')
+            ->set('topic', 'AC F2.3 mati')
+            ->set('description', 'Ruang panas sejak pagi.')
+            ->call('submit')
+            ->assertHasErrors(['categoryId']);
+
+        $this->assertSame($beforeCount, Ticket::query()->count());
+    }
+
+    public function test_filter_daftar_tiket_antrean_dan_sisipkan_jawaban_faq_oleh_petugas(): void
+    {
+        Mail::fake();
+        $this->seed(PortalSeeder::class);
+
+        $mahasiswa = $this->userWithRole(Role::MAHASISWA);
+        $petugas = $this->userWithRole(Role::DOSEN);
+        $lay01 = ServiceUnit::query()->where('code', 'LAY-01')->firstOrFail();
+
+        ServiceUnitMember::query()->create([
+            'service_unit_id' => $lay01->id,
+            'user_id' => $petugas->id,
+            'is_coordinator' => true,
+        ]);
+
+        $krsCat = TicketCategory::query()->where('slug', 'krs')->firstOrFail();
+        $tiket = app(TicketService::class)->createTicket($mahasiswa, [
+            'category_id' => $krsCat->id,
+            'service_type' => Ticket::SERVICE_TYPE_PERTANYAAN,
+            'topic' => 'Jadwal revisi KRS semester genap',
+            'description' => 'Kapan revisi KRS dibuka?',
+        ]);
+
+        $faq = Faq::query()->where('is_active', true)->firstOrFail();
+
+        // Petugas dapat menyisipkan jawaban FAQ ke kotak komentar pada TicketDetail
+        Livewire::actingAs($petugas)
+            ->test(TicketDetail::class, ['ticket' => $tiket])
+            ->set('selectedFaqId', (string) $faq->id)
+            ->call('insertFaqAnswer')
+            ->assertSet('commentBody', $faq->answer);
+
+        // Pencarian & filter jenis layanan pada TicketQueue berfungsi
+        Livewire::actingAs($petugas)
+            ->test(TicketQueue::class)
+            ->set('serviceTypeFilter', Ticket::SERVICE_TYPE_PERTANYAAN)
+            ->assertSee('Jadwal revisi KRS semester genap');
     }
 }

@@ -6,6 +6,7 @@ use App\Core\Contracts\Events\EscalationTicketRequested;
 use App\Core\Contracts\Events\NotificationRequested;
 use App\Core\Contracts\NotificationInbox;
 use App\Core\Models\Role;
+use App\Modules\Portal\Models\PortalEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -53,8 +54,35 @@ class NotificationRequestedTest extends TestCase
         $user = $this->userWithRole(Role::MAHASISWA);
 
         NotificationRequested::dispatch($user->id, 'advisor', 'Early warning', 'IPK semester ini turun.');
+        NotificationRequested::dispatch(
+            $user->id,
+            'facility',
+            'Jadwal perawatan ruang',
+            'Ruang F2.3 dirawat besok.',
+            '/facility',
+            NotificationRequested::LEVEL_PENTING,
+            'facility:maintenance:test-1',
+        );
 
-        $this->actingAs($user)->get('/portal')->assertOk()->assertSee('Early warning');
+        PortalEvent::query()->create([
+            'created_by' => $user->id,
+            'title' => 'Seminar Karir',
+            'category' => 'Seminar',
+            'location' => 'Ruang Seminar A2.5',
+            'starts_at' => now()->addDay()->setTime(13, 0),
+            'ends_at' => now()->addDay()->setTime(15, 0),
+            'is_all_day' => false,
+            'status' => PortalEvent::STATUS_AKTIF,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/portal')
+            ->assertOk()
+            ->assertSee('Early warning')
+            ->assertSee('Penting')
+            ->assertSee('13.00 WIB')
+            ->assertSee('Ruang Seminar A2.5')
+            ->assertDontSee('13.00 WIB · Ruang Seminar A2.5');
     }
 
     public function test_eskalasi_advisor_menjadi_tiket_portal(): void

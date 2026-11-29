@@ -45,7 +45,7 @@ class ChatbotFaqTest extends TestCase
 
         Livewire::actingAs($mahasiswa)
             ->test(HelpCenter::class)
-            ->set('questionInput', 'Apakah bisa cuti akademik semester 6?')
+            ->set('questionInput', 'Apakah ada parkir sepeda lipat di taman?')
             ->call('ask')
             ->assertSee('kandidat FAQ baru');
 
@@ -64,5 +64,22 @@ class ChatbotFaqTest extends TestCase
 
         $this->assertTrue($log->fresh()->is_resolved_as_faq);
         $this->assertNotNull(Faq::query()->where('question', $log->question)->first());
+    }
+
+    public function test_chatbot_memberikan_saran_kategori_dari_topic_recommender_saat_faq_tidak_cocok(): void
+    {
+        $this->seed(PortalSeeder::class);
+        $mahasiswa = $this->userWithRole(Role::MAHASISWA);
+
+        $component = Livewire::actingAs($mahasiswa)
+            ->test(HelpCenter::class)
+            ->set('questionInput', 'Bagaimana cara mengajukan keringanan tagihan ukt dan biaya kuliah?')
+            ->call('ask');
+
+        // Pertanyaan yang tidak cocok FAQ tetap menyarankan kategori 'ukt' dari TopicRecommender
+        $messages = $component->get('messages');
+        $lastMessage = end($messages);
+        $this->assertIsArray($lastMessage);
+        $this->assertSame('ukt', $lastMessage['category_slug'] ?? null);
     }
 }

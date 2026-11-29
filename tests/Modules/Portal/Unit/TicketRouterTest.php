@@ -78,4 +78,15 @@ class TicketRouterTest extends TestCase
         $this->assertTrue($router->isSlaBreached('Diproses', $due, CarbonImmutable::parse('2026-12-01 10:01:00')));
         $this->assertFalse($router->isSlaBreached('Selesai', $due, CarbonImmutable::parse('2026-12-05 10:01:00')));
     }
+
+    public function test_perhitungan_sla_melewati_tanggal_libur_multihari(): void
+    {
+        $router = new TicketRouter;
+
+        // Jumat 27 Nov 2026 + 2 hari kerja dengan libur Senin 30 Nov & Selasa 1 Des -> Kamis 3 Des 2026
+        $friday = CarbonImmutable::parse('2026-11-27 10:00:00');
+        $due = $router->calculateSlaDeadline($friday, 2, ['2026-11-30', '2026-12-01']);
+
+        $this->assertSame('2026-12-03 10:00:00', $due->format('Y-m-d H:i:s'));
+    }
 }

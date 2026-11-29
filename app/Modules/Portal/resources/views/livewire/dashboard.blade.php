@@ -131,11 +131,16 @@
 
                 @forelse ($notifications as $notification)
                     <article class="flex items-start gap-2.5 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
-                        <x-tag :tone="$notification->level === 'Penting' ? 'bad' : ($notification->source_module === 'facility' ? 'info' : 'idle')">
+                        <x-tag :tone="$notification->source_module === 'facility' ? 'info' : 'idle'">
                             {{ ucfirst($notification->source_module) }}
                         </x-tag>
                         <div class="min-w-0 flex-1">
-                            <h3 class="font-sans text-sm font-semibold text-ink">{{ $notification->title }}</h3>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h3 class="font-sans text-sm font-semibold text-ink">{{ $notification->title }}</h3>
+                                @if ($notification->level === 'Penting')
+                                    <x-tag tone="bad" icon="circle-alert">Penting</x-tag>
+                                @endif
+                            </div>
                             <p class="line-clamp-2 text-xs text-ink-soft">{{ $notification->message }}</p>
                             <p class="mt-1 text-xs text-ink-mute">{{ $notification->created_at?->diffForHumans() }}</p>
                         </div>
@@ -167,9 +172,18 @@
                         </div>
                         <div class="min-w-0 text-sm">
                             <p class="font-semibold text-ink">{{ $event->title }}</p>
-                            <p class="text-xs text-ink-soft">
-                                {{ $event->starts_at?->format('H.i') }} WIB{{ $event->location ? ' · '.$event->location : '' }}
-                            </p>
+                            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+                                <span class="inline-flex items-center gap-1">
+                                    <x-icon name="clock" class="h-3.5 w-3.5 shrink-0" />
+                                    {{ $event->starts_at?->format('H.i') }} WIB
+                                </span>
+                                @if ($event->location)
+                                    <span class="inline-flex items-center gap-1">
+                                        <x-icon name="building-2" class="h-3.5 w-3.5 shrink-0" />
+                                        {{ $event->location }}
+                                    </span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 @empty

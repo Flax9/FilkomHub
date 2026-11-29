@@ -8,7 +8,9 @@ use App\Modules\Portal\Livewire\AnnouncementDetail;
 use App\Modules\Portal\Livewire\AnnouncementManager;
 use App\Modules\Portal\Livewire\Calendar;
 use App\Modules\Portal\Livewire\Dashboard;
+use App\Modules\Portal\Livewire\FaqDetail;
 use App\Modules\Portal\Livewire\HelpCenter;
+use App\Modules\Portal\Livewire\KnowledgeBaseIndex;
 use App\Modules\Portal\Livewire\NotificationCenter;
 use App\Modules\Portal\Livewire\NotificationPreferences;
 use App\Modules\Portal\Livewire\RoutingAndFaqAdmin;
@@ -57,6 +59,18 @@ Route::get('/kalender/{event}/ics', CalendarIcsController::class)
 Route::get('/bantuan', HelpCenter::class)
     ->middleware('role:'.implode(',', Role::ALL))
     ->name('help');
+
+Route::get('/bantuan/basis-pengetahuan', KnowledgeBaseIndex::class)
+    ->middleware('role:'.implode(',', Role::ALL))
+    ->name('help.kb');
+
+Route::get('/bantuan/faq/{faq}', FaqDetail::class)
+    ->middleware('role:'.implode(',', Role::ALL))
+    ->name('help.faq');
+
+Route::get('/bantuan/faq/{faq}/lampiran', [AttachmentController::class, 'downloadFaqAttachment'])
+    ->middleware('role:'.implode(',', Role::ALL))
+    ->name('help.faq.attachment');
 
 Route::get('/tiket', TicketList::class)
     ->middleware('role:'.implode(',', Role::ALL))

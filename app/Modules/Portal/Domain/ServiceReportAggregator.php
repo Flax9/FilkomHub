@@ -98,6 +98,11 @@ final class ServiceReportAggregator
             'sla_compliant_count' => 0,
             'rating_sum' => 0.0,
             'rating_count' => 0,
+            'service_type_counts' => [
+                Ticket::SERVICE_TYPE_PERTANYAAN => 0,
+                Ticket::SERVICE_TYPE_BANTUAN => 0,
+                Ticket::SERVICE_TYPE_KELUHAN => 0,
+            ],
         ];
     }
 
@@ -108,6 +113,11 @@ final class ServiceReportAggregator
     private function accumulate(array &$bucket, array $ticket): void
     {
         $bucket['total_tickets']++;
+
+        $serviceType = $ticket['service_type'] ?? null;
+        if (is_string($serviceType) && $serviceType !== '') {
+            $bucket['service_type_counts'][$serviceType] = ($bucket['service_type_counts'][$serviceType] ?? 0) + 1;
+        }
 
         $isResolved = $ticket['status'] === Ticket::STATUS_SELESAI
             || $ticket['resolved_at'] !== null;
@@ -202,6 +212,7 @@ final class ServiceReportAggregator
                 ? round($bucket['rating_sum'] / $bucket['rating_count'], 2)
                 : null,
             'rating_count' => $bucket['rating_count'],
+            'service_type_counts' => $bucket['service_type_counts'],
         ];
     }
 
