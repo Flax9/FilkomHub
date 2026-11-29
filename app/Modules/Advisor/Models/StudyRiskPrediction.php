@@ -83,7 +83,7 @@ class StudyRiskPrediction extends Model
             $label = $step['label'] ?? $labels[$step['fitur']] ?? $step['fitur'];
             [$word, $threshold] = self::condition($op, (float) $step['ambang'], in_array($step['fitur'], $integers, true));
 
-            return sprintf('%s: %s (%s %s)', $label, self::num($step['nilai']), $word, self::num($threshold));
+            return sprintf('%s %s — %s %s', $label, self::num($step['nilai']), $word, self::num($threshold));
         }, array_slice($this->decision_path ?? [], 0, $max));
     }
 
@@ -105,7 +105,27 @@ class StudyRiskPrediction extends Model
             };
         }
 
-        return [['<=' => 'tidak lebih dari', '>' => 'di atas', '<' => 'di bawah', '>=' => 'minimal'][$op] ?? $op, $threshold];
+        return [['<=' => 'di bawah batas', '<' => 'di bawah batas', '>' => 'di atas batas', '>=' => 'mencapai batas'][$op] ?? $op, $threshold];
+    }
+
+    /**
+     * Probabilitas ketiga tingkat untuk batang (hanya mode ai), urutan Rendah, Sedang, Tinggi.
+     *
+     * @return list<array{kode: string, label: string, persen: int, terpilih: bool, tone: string}>
+     */
+    public function levelBars(): array
+    {
+        if (! $this->isAi() || ! is_array($this->probabilities)) {
+            return [];
+        }
+
+        return array_map(fn (string $code) => [
+            'kode' => $code,
+            'label' => self::LEVELS[$code],
+            'persen' => (int) round(((float) ($this->probabilities[$code] ?? 0)) * 100),
+            'terpilih' => $code === $this->level,
+            'tone' => self::TONES[$code],
+        ], array_keys(self::LEVELS));
     }
 
     /** Alasan penyesuaian untuk tampilan: "<=" ditulis "≤" (teks tersimpan tetap sama dengan Python). */

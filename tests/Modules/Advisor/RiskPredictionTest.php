@@ -57,27 +57,32 @@ class RiskPredictionTest extends TestCase
     {
         config(['advisor.ai.enabled' => true, 'advisor.ai.url' => self::URL]);
         $spec = app(FeatureSpec::class);
-        Http::fake([self::URL.'/predict/risiko' => function (Request $r) use ($spec, $onRequest) {
-            $onRequest && $onRequest($r);
+        Http::preventStrayRequests();
+        Http::fake([
+            // Dasbor juga meminta jalur (kartu Rekomendasi jalur); di tes ini cukup gagal -> aturan.
+            self::URL.'/predict/jalur' => Http::response(['detail' => 'tidak dipakai'], 503),
+            self::URL.'/predict/risiko' => function (Request $r) use ($spec, $onRequest) {
+                $onRequest && $onRequest($r);
 
-            return Http::response([
-                'model_version' => 'risk-a-v2',
-                'spec_sha256' => $spec->hash('risiko'),
-                'hasil' => array_map(fn ($it) => [
-                    'id' => $it['id'], 'tingkat' => 'sedang', 'label' => 'Sedang',
-                    'probabilitas' => ['rendah' => 0.0, 'sedang' => 0.7033, 'tinggi' => 0.2967],
-                    'penyesuaian' => $it['konteks']['semester_berjalan'] >= 9 ? [
-                        'aturan' => 'konsistensi_label', 'alasan' => 'Semester berjalan 9 dan SKS lulus 125 + SKS berjalan 6 = 131 < 144: lulus <= semester 9 tidak lagi mungkin.',
-                        'tingkat_sebelum' => 'rendah', 'probabilitas_sebelum' => ['rendah' => 0.8794, 'sedang' => 0.0848, 'tinggi' => 0.0358],
-                    ] : null,
-                    'jalur_keputusan' => [
-                        ['fitur' => 'ip_rata_3_terakhir', 'label' => 'Rata-rata IP 3 semester terakhir', 'ambang' => 2.4217, 'nilai' => 3.6633, 'arah' => '>'],
-                        ['fitur' => 'n_mk_tidak_lulus', 'label' => 'Jumlah pengambilan tidak lulus', 'ambang' => 4.5, 'nilai' => 1, 'arah' => '<='],
-                    ],
-                    'peringatan' => [['fitur' => 'semester_selesai', 'label' => 'Semester yang sudah ditempuh', 'nilai' => 12, 'p1' => 2.0, 'p99' => 11.0, 'arah' => 'di atas']],
-                ], $r['items']),
-            ]);
-        }]);
+                return Http::response([
+                    'model_version' => 'risk-a-v2',
+                    'spec_sha256' => $spec->hash('risiko'),
+                    'hasil' => array_map(fn ($it) => [
+                        'id' => $it['id'], 'tingkat' => 'sedang', 'label' => 'Sedang',
+                        'probabilitas' => ['rendah' => 0.0, 'sedang' => 0.7033, 'tinggi' => 0.2967],
+                        'penyesuaian' => $it['konteks']['semester_berjalan'] >= 9 ? [
+                            'aturan' => 'konsistensi_label', 'alasan' => 'Semester berjalan 9 dan SKS lulus 125 + SKS berjalan 6 = 131 < 144: lulus <= semester 9 tidak lagi mungkin.',
+                            'tingkat_sebelum' => 'rendah', 'probabilitas_sebelum' => ['rendah' => 0.8794, 'sedang' => 0.0848, 'tinggi' => 0.0358],
+                        ] : null,
+                        'jalur_keputusan' => [
+                            ['fitur' => 'ip_rata_3_terakhir', 'label' => 'Rata-rata IP 3 semester terakhir', 'ambang' => 2.4217, 'nilai' => 3.6633, 'arah' => '>'],
+                            ['fitur' => 'n_mk_tidak_lulus', 'label' => 'Jumlah pengambilan tidak lulus', 'ambang' => 4.5, 'nilai' => 1, 'arah' => '<='],
+                        ],
+                        'peringatan' => [['fitur' => 'semester_selesai', 'label' => 'Semester yang sudah ditempuh', 'nilai' => 12, 'p1' => 2.0, 'p99' => 11.0, 'arah' => 'di atas']],
+                    ], $r['items']),
+                ]);
+            },
+        ]);
     }
 
     // ---------- B.6: batch setelah sinkron ----------
@@ -183,8 +188,10 @@ class RiskPredictionTest extends TestCase
     {
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
             ->assertSee('Prediksi risiko studi')
-            ->assertSee('Tingkat risiko')
-            ->assertSee('Disesuaikan dengan aturan konsistensi: lulus &le; semester 9 tidak lagi mungkin.', false)
+            ->assertSee('Sumber: aturan')
+            ->assertSee('Disesuaikan dengan aturan konsistensi (sebelumnya Rendah).')
+            ->assertSee('Lulus &le; semester 9 tidak lagi mungkin, sehingga tingkat Rendah tidak dipakai.', false)
+            ->assertSee('Lihat penjelasan')
             ->assertSee('Perkiraan sebelum penyesuaian: Rendah.')
             ->assertSee('Model AI sedang dinonaktifkan; ditampilkan hasil berbasis aturan.')
             ->assertSee('Mode aturan cenderung memberi tingkat risiko lebih tinggi daripada model AI.')
@@ -200,12 +207,16 @@ class RiskPredictionTest extends TestCase
         $this->artisan('advisor:sync-akademik')->assertSuccessful();
 
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
-            ->assertSee('keyakinan')
+            ->assertSee('Sumber: AI')
+            ->assertSee('Keyakinan')
+            ->assertSee('Peluang tiap tingkat risiko')
+            ->assertSee('30%')
             ->assertSee('70%')
             ->assertSee('Faktor utama (jalur keputusan model)')
-            ->assertSee('Rata-rata IP 3 semester terakhir: 3,66 (di atas 2,42)')
-            ->assertSee('Jumlah pengambilan tidak lulus: 1 (tidak lebih dari 4)')
-            ->assertSee('Keyakinan rendah: sebagian data Anda berbeda dari data contoh model (Semester yang sudah ditempuh).')
+            ->assertSee('Rata-rata IP 3 semester terakhir 3,66 — di atas batas 2,42')
+            ->assertSee('Jumlah pengambilan tidak lulus 1 — tidak lebih dari 4')
+            ->assertSee('Keyakinan rendah: sebagian data Anda berbeda dari data contoh model.')
+            ->assertSee('Data yang berada di luar rentang data contoh model: Semester yang sudah ditempuh.')
             ->assertSee('Sumber: model AI (risk-a-v2) + aturan konsistensi label.')
             ->assertDontSee('Mode aturan cenderung');
     }
@@ -216,7 +227,7 @@ class RiskPredictionTest extends TestCase
             ->assertSee('Risiko tinggi (prediksi), sebaiknya diskusikan rencana studi dengan Dosen PA.')
             ->assertSee("Hubungi Dosen PA ({$this->lecturer->name})")
             ->assertSee('Aturan yang terpenuhi')
-            ->assertSee('IPK: 2,22 (di bawah 2,50)')
+            ->assertSee('IPK 2,22 — di bawah batas 2,50')
             ->getContent();
 
         $this->assertStringContainsString('mailto:'.e($this->lecturer->email).'?subject=Diskusi%20rencana%20studi%20-%20NIM%20205150200111002', $html);
@@ -315,9 +326,9 @@ class RiskPredictionTest extends TestCase
             ['fitur' => 'ip_rata_3_terakhir', 'ambang' => 2.4217, 'nilai' => 1.3333, 'arah' => '<='],
         ]]);
         $this->assertSame([
-            'Jumlah pengambilan tidak lulus: 1 (tidak lebih dari 4)',
-            'Jumlah MK diulang: 6 (minimal 5)',
-            'Rata-rata IP 3 semester terakhir: 1,33 (tidak lebih dari 2,42)',
+            'Jumlah pengambilan tidak lulus 1 — tidak lebih dari 4',
+            'Jumlah MK diulang 6 — minimal 5',
+            'Rata-rata IP 3 semester terakhir 1,33 — di bawah batas 2,42',
         ], $p->factorSentences($spec));
 
         // Operator aturan B.4 (< dan >=) pada fitur bulat.

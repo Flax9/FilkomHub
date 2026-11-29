@@ -9,6 +9,8 @@ use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\EarlyWarning;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Models\StudyRiskPrediction;
+use App\Modules\Advisor\Services\Ai\AIAdapter;
+use App\Modules\Advisor\Services\Ai\CareerFeatureExtractor;
 use App\Modules\Advisor\Services\Domain\GradeScale;
 use App\Modules\Advisor\Services\EscalationService;
 use App\Modules\Advisor\Services\ProgressService;
@@ -44,9 +46,10 @@ class Dashboard extends Component
     #[On('portfolio-uploaded')]
     public function refreshPortfolio(): void {}
 
-    public function render(ProgressService $progress): View
+    public function render(ProgressService $progress, AIAdapter $ai, CareerFeatureExtractor $career): View
     {
         $isStudent = auth()->user()->hasRole(Role::MAHASISWA);
+        $profile = $isStudent ? AcademicProfile::query()->where('student_id', auth()->id())->first() : null;
         $lecturerId = $isStudent ? AdvisorAssignment::query()->where('student_id', auth()->id())->value('lecturer_id') : null;
 
         return view('advisor::livewire.dashboard', [
@@ -59,13 +62,16 @@ class Dashboard extends Component
             'risk' => $isStudent
                 ? StudyRiskPrediction::query()->where('student_id', auth()->id())->orderByDesc('semester')->first()
                 : null,
+            // Kartu ringkas Rekomendasi jalur (DEF-ADV-015); fallback aturan bila AI mati/gagal.
+            'career' => $profile ? $ai->predictCareer($career->forProfile($profile)) : null,
             'isStudent' => $isStudent,
             'summary' => $isStudent ? $progress->forStudent((int) auth()->id()) : null,
-            // Kartu Portofolio (prototipe dasbor): dokumen terbaru milik mahasiswa ini saja.
+            // Kartu Portofolio (prototipe dasbor): 3 dokumen terbaru milik mahasiswa ini saja (DEF-ADV-015:
+            // kolom kanan 1/3 tetap seimbang; daftar lengkap di halaman Portofolio).
             'documents' => $isStudent
                 ? PortfolioDocument::query()
                     ->whereIn('profile_id', AcademicProfile::query()->where('student_id', auth()->id())->select('id'))
-                    ->latest()->limit(5)->get()
+                    ->latest()->limit(3)->get()
                 : collect(),
             'lowGpaThreshold' => GradeScale::POINTS['C'],
         ]);
