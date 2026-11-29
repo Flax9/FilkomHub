@@ -54,8 +54,9 @@ Cakupan kode (PCOV): logika bisnis 96,7%, seluruh PHP modul 96,5%.
 **Dokumen Phase 2 ADV** (`app/Modules/Advisor/docs/`):
 - `test-plan.md`, `test-cases.md` (210 TC), `testing-report.md`, `defect-log.md`;
 - `user-manual.md` (+ `gambar/`);
-- `evaluasi-model-a.md`, `evaluasi-model-b.md`;
-- `bukti-uji/aksesibilitas-adv.json`.
+- `evaluasi-model-a.md`, `evaluasi-model-b.md`.
+
+Bukti uji ADV (kinerja k6, cakupan kode, aksesibilitas) ada di `docs/adv/bukti-uji/`.
 
 ## 1. Konteks proyek
 

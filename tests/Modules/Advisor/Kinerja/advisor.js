@@ -6,7 +6,7 @@
 //   docker run --rm -i --network filkomhub_default -v "$PWD/tests/Modules/Advisor/Kinerja:/k6" grafana/k6 run \
 //     -e BASE=http://nginx -e USERS=1,3,10 -e VUS=50 -e TAHAN=1m /k6/advisor.js
 //   Server: k6 run -e BASE=https://<domain> -e USERS=<id mahasiswa> -e VUS=500 -e TAHAN=2m \
-//     --summary-export app/Modules/Advisor/docs/bukti-uji/kinerja-500.json tests/Modules/Advisor/Kinerja/advisor.js
+//     --summary-export docs/adv/bukti-uji/kinerja-500.json tests/Modules/Advisor/Kinerja/advisor.js
 //
 // USERS = id core.users mahasiswa demo (Rani, Arif, Andi) untuk masuk lewat SSO dummy, bergiliran per VU.
 

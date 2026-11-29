@@ -71,7 +71,7 @@ lain. Migrasi baru memakai rentang ADV (3xxxxx). View berubah, jadi `npm run bui
 | **Cakupan kode** (ADV-NF-09) | PCOV di salinan container (Dockerfile tidak diubah): logika bisnis 96,7%, seluruh PHP modul 96,5% |
 | Hasil tes | PHPUnit **572 passed** (Advisor 298), Pint bersih, pytest 92 passed 2 skipped, axe 0 pelanggaran |
 
-Bukti: `app/Modules/Advisor/docs/bukti-uji/` (`kinerja-*.json`, `cakupan-kode-adv.txt`, `aksesibilitas-adv.json`).
+Bukti: `docs/adv/bukti-uji/` (`kinerja-*.json`, `cakupan-kode-adv.txt`, `aksesibilitas-adv.json`).
 
 ## 6. Belum dikerjakan
 
