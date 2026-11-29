@@ -2,8 +2,8 @@
 
 namespace App\Modules\Advisor\Livewire;
 
-use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Modules\Advisor\AdvisorAccess;
 use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\EarlyWarning;
@@ -29,7 +29,7 @@ class Dashboard extends Component
     /** Sementara: uji kontrak ADV -> POR sampai fitur eskalasi (ADV-F-07) selesai. */
     public function sendTestEscalation(EscalationService $escalations): void
     {
-        abort_unless(auth()->user()->hasRole(Role::MAHASISWA), 403);
+        abort_unless(AdvisorAccess::isStudent(auth()->user()), 403);
 
         $escalations->escalateToHelpdesk(
             (int) auth()->id(),
@@ -47,7 +47,7 @@ class Dashboard extends Component
     /** Dasbor tidak memanggil Model B (DEF-ADV-016, ADV-NF-01): rekomendasi jalur hanya di halaman Rekomendasi. */
     public function render(ProgressService $progress): View
     {
-        $isStudent = auth()->user()->hasRole(Role::MAHASISWA);
+        $isStudent = AdvisorAccess::isStudent(auth()->user());
         $lecturerId = $isStudent ? AdvisorAssignment::query()->where('student_id', auth()->id())->value('lecturer_id') : null;
 
         return view('advisor::livewire.dashboard', [

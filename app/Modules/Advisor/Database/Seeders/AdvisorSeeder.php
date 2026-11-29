@@ -4,6 +4,7 @@ namespace App\Modules\Advisor\Database\Seeders;
 
 use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Modules\Advisor\AdvisorAccess;
 use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\Course;
@@ -92,7 +93,7 @@ class AdvisorSeeder extends Seeder
             return;
         }
 
-        User::query()->where('role', Role::MAHASISWA)->each(fn (User $student) => AdvisorAssignment::query()->updateOrCreate(
+        User::query()->whereIn('role', AdvisorAccess::MAHASISWA)->each(fn (User $student) => AdvisorAssignment::query()->updateOrCreate(
             ['student_id' => $student->id],
             ['lecturer_id' => $lecturer->id],
         ));

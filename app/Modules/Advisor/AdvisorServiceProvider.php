@@ -57,9 +57,10 @@ class AdvisorServiceProvider extends ServiceProvider
             $this->commands([SyncAcademicDataCommand::class]);
         }
 
-        // Sinkron data akademik minimal harian (ADV-NF-10).
+        // Sinkron data akademik minimal harian (ADV-NF-10). Kunci 60 menit, bukan bawaan 24 jam: bila
+        // penjadwal mati di tengah sinkron, kunci yang tertinggal lepas sendiri (A-1, pola DEF-05 FAC).
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
-            $schedule->command('advisor:sync-akademik')->dailyAt('02:00')->withoutOverlapping();
+            $schedule->command('advisor:sync-akademik')->dailyAt('02:00')->withoutOverlapping(60);
         });
 
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
@@ -81,10 +82,10 @@ class AdvisorServiceProvider extends ServiceProvider
         Livewire::component('advisor.recommendation', RecommendationPage::class);
 
         $nav = $this->app->make(NavigationRegistry::class);
-        $nav->add('Akademik', 'Dasbor studi', 'advisor.dashboard', 'graduation-cap', [Role::MAHASISWA], 'advisor.dashboard');
-        $nav->add('Akademik', 'Rencana studi', 'advisor.plan', 'calendar-days', [Role::MAHASISWA], 'advisor.plan');
-        $nav->add('Akademik', 'Rekomendasi', 'advisor.recommendation', 'flask-conical', [Role::MAHASISWA], 'advisor.recommendation');
-        $nav->add('Akademik', 'Portofolio', 'advisor.portfolio', 'inbox', [Role::MAHASISWA], 'advisor.portfolio');
+        $nav->add('Akademik', 'Dasbor studi', 'advisor.dashboard', 'graduation-cap', AdvisorAccess::MAHASISWA, 'advisor.dashboard');
+        $nav->add('Akademik', 'Rencana studi', 'advisor.plan', 'calendar-days', AdvisorAccess::MAHASISWA, 'advisor.plan');
+        $nav->add('Akademik', 'Rekomendasi', 'advisor.recommendation', 'flask-conical', AdvisorAccess::MAHASISWA, 'advisor.recommendation');
+        $nav->add('Akademik', 'Portofolio', 'advisor.portfolio', 'inbox', AdvisorAccess::MAHASISWA, 'advisor.portfolio');
         $nav->add('Akademik', 'Mahasiswa bimbingan', 'advisor.supervision', 'users', [Role::DOSEN], 'advisor.supervision*');
         $nav->add('Akademik', 'Parameter regulasi', 'advisor.regulation', 'info', [Role::STAF_AKADEMIK], 'advisor.regulation');
         $nav->add('Akademik', 'Verifikasi portofolio', 'advisor.portfolio.verification', 'circle-check', [Role::STAF_ULT], 'advisor.portfolio.verification');

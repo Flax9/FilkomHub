@@ -53,6 +53,8 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             Role::ADMIN_FASILITAS, Role::PETUGAS_KEAMANAN, Role::PETUGAS_PEMELIHARAAN => 'facility.dashboard',
+            Role::STAF_ULT => 'advisor.portfolio.verification',
+            Role::STAF_AKADEMIK => 'advisor.regulation',
             default => 'portal.dashboard',
         };
     }

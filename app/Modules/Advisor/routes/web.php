@@ -1,5 +1,7 @@
 <?php
 
+use App\Core\Models\Role;
+use App\Modules\Advisor\AdvisorAccess;
 use App\Modules\Advisor\Http\Controllers\PortfolioFileController;
 use App\Modules\Advisor\Livewire\Dashboard;
 use App\Modules\Advisor\Livewire\PortfolioPage;
@@ -12,13 +14,14 @@ use App\Modules\Advisor\Livewire\SupervisionList;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /advisor, nama route advisor.*, middleware web + auth (lihat AdvisorServiceProvider).
+// Peran mahasiswa = AdvisorAccess::MAHASISWA (mahasiswa + pengurus organisasi, A-2).
 
 Route::get('/', Dashboard::class)
-    ->middleware('role:mahasiswa,dosen')
+    ->middleware(AdvisorAccess::middleware([...AdvisorAccess::MAHASISWA, Role::DOSEN]))
     ->name('dashboard');
 
 Route::get('/rencana-studi', StudyPlanPage::class)
-    ->middleware('role:mahasiswa')
+    ->middleware(AdvisorAccess::middleware(AdvisorAccess::MAHASISWA))
     ->name('plan');
 
 // Dosen PA: hanya mahasiswa bimbingan (dicek di SupervisionService).
@@ -37,7 +40,7 @@ Route::get('/regulasi', RegulationPage::class)
 
 // Portofolio (ADV-F-08): mahasiswa mengunggah, Staf ULT memverifikasi.
 Route::get('/portofolio', PortfolioPage::class)
-    ->middleware('role:mahasiswa')
+    ->middleware(AdvisorAccess::middleware(AdvisorAccess::MAHASISWA))
     ->name('portfolio');
 
 Route::get('/verifikasi-portofolio', PortfolioVerificationQueue::class)
@@ -47,10 +50,10 @@ Route::get('/verifikasi-portofolio', PortfolioVerificationQueue::class)
 // Pemilik dokumen dan Dosen PA pembimbingnya dicek di controller (PLT-NF-05).
 Route::get('/portofolio/{document}/berkas', PortfolioFileController::class)
     ->whereNumber('document')
-    ->middleware('role:mahasiswa,dosen,staf_ult')
+    ->middleware(AdvisorAccess::middleware([...AdvisorAccess::MAHASISWA, Role::DOSEN, Role::STAF_ULT]))
     ->name('portfolio.file');
 
 // Rekomendasi jalur karier dan mata kuliah pilihan (C-3 T10, ADV-F-05): hanya data mahasiswa sendiri.
 Route::get('/rekomendasi', RecommendationPage::class)
-    ->middleware('role:mahasiswa')
+    ->middleware(AdvisorAccess::middleware(AdvisorAccess::MAHASISWA))
     ->name('recommendation');

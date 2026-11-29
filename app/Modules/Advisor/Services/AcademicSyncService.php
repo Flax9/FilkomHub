@@ -4,8 +4,8 @@ namespace App\Modules\Advisor\Services;
 
 use App\Core\Contracts\AcademicRecords;
 use App\Core\Contracts\Exceptions\AcademicSystemUnavailable;
-use App\Core\Models\Role;
 use App\Core\Models\User;
+use App\Modules\Advisor\AdvisorAccess;
 use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\Curriculum;
 use App\Modules\Advisor\Services\Domain\AcademicCalculator;
@@ -130,7 +130,7 @@ class AcademicSyncService
 
         $synced = [];
 
-        User::query()->where('role', Role::MAHASISWA)->each(function (User $student) use (&$summary, &$warnings, &$synced) {
+        User::query()->whereIn('role', AdvisorAccess::MAHASISWA)->each(function (User $student) use (&$summary, &$warnings, &$synced) {
             $summary[$this->syncCore($student)]++;
             foreach ($this->lastWarningOutcome as $key => $count) {
                 $warnings[$key] += $count;
