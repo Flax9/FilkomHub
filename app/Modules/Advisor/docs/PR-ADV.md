@@ -98,10 +98,24 @@ Dijalankan di Docker setelah `docker compose up -d` dan `php artisan migrate:fre
 Sebelum merge (di `feature/adv`, 8d11e65): uji peramban Playwright/Chromium dasbor dan halaman
 Rekomendasi pada 360/768/1024/1280/1440/1920 px untuk Rani dan Andi, mode AI dan mode cadangan:
 tanpa scroll horizontal, tanpa error konsol, kartu sebaris sama tinggi, judul kartu satu baris.
-Uji peramban menyeluruh lintas modul setelah merge **belum** dijalankan.
+Uji peramban lintas modul setelah integrasi: lihat bagian 5a (A-4).
 
 Dokumen uji modul: `app/Modules/Advisor/docs/test-cases.md`, `defect-log.md`,
 `evaluasi-model-a.md`, `evaluasi-model-b.md`.
+
+## 5a. Revisi setelah integrasi ke `main` (instruksi ketua dev `docs/fac/instruksi-adv.md`)
+
+`feature/adv` disinkronkan dengan `main` (`a361911`, fast-forward); baseline sebelum revisi **517 passed**.
+
+| Butir | Perubahan | Berkas |
+|---|---|---|
+| A-1 kunci penjadwal | `advisor:sync-akademik` memakai `withoutOverlapping(60)`; tes masa kunci dan kunci tertinggal lepas sendiri | `AdvisorServiceProvider.php`, `tests/Modules/Advisor/SchedulerLockTest.php` |
+| A-2 pengurus organisasi = mahasiswa | Daftar peran `AdvisorAccess::MAHASISWA` (mahasiswa + pengurus organisasi) dipakai route mahasiswa (dasbor, rencana studi, portofolio, berkas portofolio, rekomendasi), menu, `Dashboard`, sinkron/early warning/prediksi risiko (`AcademicSyncService::syncAll`), dan penugasan Dosen PA di seeder; data akademik dummy Arif (NIM `225150700111014`) | `AdvisorAccess.php`, `routes/web.php`, `Livewire/Dashboard.php`, `Services/AcademicSyncService.php`, `Database/Seeders/AdvisorSeeder.php`, `Database/data/akademik_dummy.php`, `tests/Modules/Advisor/PengurusOrganisasiTest.php` |
+| A-3 halaman awal staf | **Berkas bersama:** `app/Core/Models/User.php` `homeRoute()` ditambah dua baris (Staf ULT → `/advisor/verifikasi-portofolio`, Staf Akademik → `/advisor/regulasi`); baris lain tidak diubah | `app/Core/Models/User.php`, `tests/Modules/Advisor/StaffHomeTest.php` |
+| A-4 uji peramban lintas modul | Playwright/Chromium, 6 akun (Rani, Andi, Arif, Budi, Dewi, Hendra) × 360 dan 1280 px: halaman ADV tiap peran + `/portal` + `/facility`, **12/12 Pass** | `docs/test-cases.md` bagian 16 |
+
+Hasil setelah revisi: Pint PASS (318 berkas), PHPUnit **531 passed** (517 + 14 tes baru), pytest 92 passed,
+2 skipped. Tidak ada view yang berubah, jadi `npm run build` tidak diperlukan.
 
 ## 6. Belum dikerjakan / diketahui
 
@@ -110,4 +124,4 @@ Dokumen uji modul: `app/Modules/Advisor/docs/test-cases.md`, `defect-log.md`,
 - **ADV-AC-05.1** skill gap di detail mahasiswa untuk Dosen PA (**DEF-ADV-025**, Open).
 - **DEF-ADV-007** dan **DEF-ADV-009** (lingkungan Docker), masih Open dengan workaround (lihat defect-log).
 - Uji pembaca layar (TC-ADV-DASH-15, TC-ADV-REC-18, TC-ADV-REC-23): Not Run.
-- Pengujian menyeluruh lintas modul dilakukan setelah integrasi ke `main`.
+- Uji antarmuka FAC dijalankan ulang oleh ketua dev sebelum merge.

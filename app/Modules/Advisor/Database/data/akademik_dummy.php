@@ -89,4 +89,39 @@ return [
             ['CIF61751', 13, null], // mengulang lagi Pemrosesan Bahasa Alami
         ],
     ],
+
+    // Arif Nugroho: pengurus organisasi (diperlakukan sebagai mahasiswa, A-2), angkatan 2022,
+    // minat Sistem Informasi dan UI/UX. Studi lancar: 134 SKS lulus sampai semester 8 (target 144,
+    // tertinggal 10 < 12), IP semester tidak di bawah 2,00, sehingga tidak memicu early warning.
+    '225150700111014' => [
+        'prodi' => 'Teknik Informatika',
+        'angkatan' => 2022,
+        'curriculum' => 'TIF-2020',
+        'current_semester' => 9,
+        'history' => [
+            ['CIF61101', 1, 'A'], ['CIF61102', 1, 'A'], ['CIF61103', 1, 'B+'], ['CIF61104', 1, 'B'],
+            ['CIF61105', 1, 'B'], ['CIF61106', 1, 'B+'], ['CIF61107', 1, 'A'],
+
+            ['CIF61201', 2, 'A'], ['CIF61202', 2, 'C+'], ['CIF61203', 2, 'B'], ['CIF61204', 2, 'B'],
+            ['CIF61205', 2, 'B+'], ['CIF61206', 2, 'B'],
+
+            ['CIF61301', 3, 'B'], ['CIF61302', 3, 'C+'], ['CIF61303', 3, 'B'], ['CIF61304', 3, 'A'],
+            ['CIF61305', 3, 'B'], ['CIF61306', 3, 'A'],
+
+            ['CIF61401', 4, 'B'], ['CIF61402', 4, 'B'], ['CIF61403', 4, 'A'], ['CIF61404', 4, 'A'],
+            ['CIF61405', 4, 'C+'], ['CIF61406', 4, 'A'],
+
+            ['CIF61501', 5, 'B'], ['CIF61502', 5, 'B'], ['CIF61503', 5, 'A'], ['CIF61504', 5, 'A'],
+            ['CIF61552', 5, 'A'], ['CIF61555', 5, 'A'],
+
+            ['CIF61601', 6, 'B+'], ['CIF61602', 6, 'A'], ['CIF61603', 6, 'A'],
+            ['CIF61655', 6, 'A'], ['CIF61656', 6, 'A'], ['CIF61652', 6, 'B'],
+
+            ['CIF61701', 7, 'A'], ['CIF61754', 7, 'A'], ['CIF61755', 7, 'B+'], ['CIF61753', 7, 'B'],
+
+            ['CIF61551', 8, 'B'], ['CIF61554', 8, 'B+'], ['CIF61657', 8, 'B'], ['CIF61654', 8, 'B'],
+
+            ['CIF61801', 9, null], // Skripsi sedang berjalan
+        ],
+    ],
 ];
