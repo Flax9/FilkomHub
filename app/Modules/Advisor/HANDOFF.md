@@ -465,9 +465,25 @@ Belum: dokumen (T11).
   - `addToPlan()`: MK harus di kurikulum, rencana harus Draf/Perlu revisi, bukan duplikat, lolos validasi
     ulang; lalu `StudyPlanService::saveDraft`. Gagal → `DomainException` berpesan ramah.
   - Tes: `RecommendationServiceTest` 8 (TC-ADV-REC-01..08), pytest faktor `z` (REC-09).
+- **T10: halaman Rekomendasi** (`Livewire/RecommendationPage.php`, `livewire/recommendation.blade.php`):
+  - Route `/advisor/rekomendasi` (`advisor.recommendation`, peran mahasiswa), menu "Rekomendasi" (ikon
+    `flask-conical` yang sudah ada); tombol "Lihat rekomendasi" di kartu ringkas dasbor.
+  - Kartu: (a) jalur paling sesuai: nama besar, lencana sumber, "Keyakinan N% · berdasarkan model pada
+    data contoh · career-b-v2", batang peluang semua jalur, dua jalur bila berdekatan, faktor maks. 3;
+    (b) skill gap: batang nilai + garis target, warna warn di bawah target, "Gap terbesar: …", tabel
+    angka dalam `<details>` (dengan caption); (c) MK pilihan: kode, nama, SKS, alasan, lencana validasi,
+    "Tambah ke rencana" (nonaktif bila belum lolos atau rencana sudah diajukan).
+  - Fallback: banner `FallbackReason::message($code, 'Rekomendasi AI')` ("Rekomendasi AI sementara tidak
+    tersedia; ditampilkan hasil berbasis aturan."), tanpa detail teknis.
+  - `add()` hanya menerima kode dalam daftar saran (`#[Locked] $suggested`), lalu `addToPlan()`.
+  - Waktu tampil saat AI macet 4,88 dtk di tes (timeout 4 dtk + render). Margin tipis: bila halaman
+    bertambah berat, pertimbangkan timeout jalur 3,5 dtk.
+  - Tes: `RecommendationPageTest` 6 (TC-ADV-REC-11..16); peramban 1280/768/360 px tanpa scroll
+    horizontal (REC-17); pembaca layar Not Run (REC-18).
 - Tes: pytest **92 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
-  **265 passed** (Advisor 235; `FeatureParityTest` 18, `AIAdapterTest` 28, `RuleOnlyParityTest` 68,
-  `AiServiceIntegrationTest` 1, `RiskPredictionTest` 14).
+  **285 passed** (Advisor 255; `FeatureParityTest` 18, `AIAdapterTest` 28, `RuleOnlyParityTest` 68,
+  `AiServiceIntegrationTest` 1 (skip bila ai-service tidak tersedia), `RiskPredictionTest` 15, `DashboardLayoutTest` 5,
+  `RecommendationServiceTest` 8, `RecommendationPageTest` 6).
 
 ### Akun demo (SSO dummy)
 | Akun | Peran | Catatan |

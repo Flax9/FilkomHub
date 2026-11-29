@@ -4,6 +4,7 @@ use App\Modules\Advisor\Http\Controllers\PortfolioFileController;
 use App\Modules\Advisor\Livewire\Dashboard;
 use App\Modules\Advisor\Livewire\PortfolioPage;
 use App\Modules\Advisor\Livewire\PortfolioVerificationQueue;
+use App\Modules\Advisor\Livewire\RecommendationPage;
 use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
@@ -48,3 +49,8 @@ Route::get('/portofolio/{document}/berkas', PortfolioFileController::class)
     ->whereNumber('document')
     ->middleware('role:mahasiswa,dosen,staf_ult')
     ->name('portfolio.file');
+
+// Rekomendasi jalur karier dan mata kuliah pilihan (C-3 T10, ADV-F-05): hanya data mahasiswa sendiri.
+Route::get('/rekomendasi', RecommendationPage::class)
+    ->middleware('role:mahasiswa')
+    ->name('recommendation');

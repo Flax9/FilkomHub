@@ -21,9 +21,7 @@
                     @endif
                 </p>
             </div>
-            @if (\Illuminate\Support\Facades\Route::has('advisor.recommendation'))
-                <x-button size="sm" :href="route('advisor.recommendation')">Lihat rekomendasi</x-button>
-            @endif
+            <x-button size="sm" :href="route('advisor.recommendation')">Lihat rekomendasi</x-button>
         </div>
     @endif
 </x-card>

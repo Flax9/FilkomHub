@@ -11,6 +11,7 @@ use App\Modules\Advisor\Livewire\Dashboard;
 use App\Modules\Advisor\Livewire\PortfolioPage;
 use App\Modules\Advisor\Livewire\PortfolioUploadForm;
 use App\Modules\Advisor\Livewire\PortfolioVerificationQueue;
+use App\Modules\Advisor\Livewire\RecommendationPage;
 use App\Modules\Advisor\Livewire\RegulationPage;
 use App\Modules\Advisor\Livewire\StudyPlanPage;
 use App\Modules\Advisor\Livewire\SupervisionDetail;
@@ -77,10 +78,12 @@ class AdvisorServiceProvider extends ServiceProvider
         Livewire::component('advisor.portfolio', PortfolioPage::class);
         Livewire::component('advisor.portfolio-upload-form', PortfolioUploadForm::class);
         Livewire::component('advisor.portfolio-verification', PortfolioVerificationQueue::class);
+        Livewire::component('advisor.recommendation', RecommendationPage::class);
 
         $nav = $this->app->make(NavigationRegistry::class);
         $nav->add('Akademik', 'Dasbor studi', 'advisor.dashboard', 'graduation-cap', [Role::MAHASISWA], 'advisor.dashboard');
         $nav->add('Akademik', 'Rencana studi', 'advisor.plan', 'calendar-days', [Role::MAHASISWA], 'advisor.plan');
+        $nav->add('Akademik', 'Rekomendasi', 'advisor.recommendation', 'flask-conical', [Role::MAHASISWA], 'advisor.recommendation');
         $nav->add('Akademik', 'Portofolio', 'advisor.portfolio', 'inbox', [Role::MAHASISWA], 'advisor.portfolio');
         $nav->add('Akademik', 'Mahasiswa bimbingan', 'advisor.supervision', 'users', [Role::DOSEN], 'advisor.supervision*');
         $nav->add('Akademik', 'Parameter regulasi', 'advisor.regulation', 'info', [Role::STAF_AKADEMIK], 'advisor.regulation');

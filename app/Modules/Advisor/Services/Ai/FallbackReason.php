@@ -30,13 +30,13 @@ final class FallbackReason
         return trim(explode(':', $reason, 2)[1]) ?: null;
     }
 
-    /** Kalimat ramah untuk pengguna; tidak memuat detail teknis. */
-    public static function message(?string $code): string
+    /** Kalimat ramah untuk pengguna; tidak memuat detail teknis. $subject mis. "Rekomendasi AI" (T10). */
+    public static function message(?string $code, string $subject = 'Model AI'): string
     {
         return match (true) {
             $code === null => 'Hasil dari model AI.',
-            $code === 'ai_dimatikan' => 'Model AI sedang dinonaktifkan; ditampilkan hasil berbasis aturan.',
-            default => 'Model AI sementara tidak tersedia; ditampilkan hasil berbasis aturan.',
+            $code === 'ai_dimatikan' => "{$subject} sedang dinonaktifkan; ditampilkan hasil berbasis aturan.",
+            default => "{$subject} sementara tidak tersedia; ditampilkan hasil berbasis aturan.",
         };
     }
 }
