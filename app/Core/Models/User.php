@@ -12,6 +12,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * autentikasi selalu lewat SSO (App\Core\Contracts\SsoProvider).
  *
  * Modul lain merujuk pengguna dengan user_id biasa (tanpa foreign key lintas schema).
+ *
+ * @property int $id
+ * @property string $nim_nip
+ * @property string $name
+ * @property string $email
+ * @property string $role
+ * @property string|null $unit
  */
 class User extends Authenticatable
 {
@@ -19,7 +26,7 @@ class User extends Authenticatable
 
     protected $table = 'core.users';
 
-    protected $fillable = ['nim_nip', 'name', 'email', 'role'];
+    protected $fillable = ['nim_nip', 'name', 'email', 'role', 'unit'];
 
     /** Tabel tidak punya kolom remember_token. */
     protected $rememberTokenName = '';
@@ -27,6 +34,12 @@ class User extends Authenticatable
     public function hasRole(string ...$roles): bool
     {
         return in_array($this->role, $roles, true);
+    }
+
+    /** Nama unit kerja, atau null bila pengguna tidak terikat unit. */
+    public function unitLabel(): ?string
+    {
+        return $this->unit ? config("filkomhub.units.{$this->unit}", $this->unit) : null;
     }
 
     /** Nama peran yang mudah dibaca, untuk header. */
@@ -39,7 +52,7 @@ class User extends Authenticatable
     public function homeRoute(): string
     {
         return match ($this->role) {
-            Role::ADMIN_FASILITAS => 'facility.dashboard',
+            Role::ADMIN_FASILITAS, Role::PETUGAS_KEAMANAN, Role::PETUGAS_PEMELIHARAAN => 'facility.dashboard',
             default => 'portal.dashboard',
         };
     }

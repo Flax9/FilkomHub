@@ -1,0 +1,933 @@
+{
+  "dijalankan": "2026-11-28T19:35:40.067Z",
+  "hasil": [
+    {
+      "id": "UI-FAC-01",
+      "title": "Pemilih akun SSO dummy",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-01.jpg"
+    },
+    {
+      "id": "UI-FAC-02",
+      "title": "Menu Ruang membuka Cari ruang",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-02.jpg"
+    },
+    {
+      "id": "UI-FAC-03",
+      "title": "C1.2 nonaktif dengan alasan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-03.jpg"
+    },
+    {
+      "id": "UI-FAC-04",
+      "title": "Jadwal kuliah memblokir F2.3 Senin 10–12",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-04.jpg"
+    },
+    {
+      "id": "UI-FAC-05",
+      "title": "Perawatan F4.8 hari ini",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-05.jpg"
+    },
+    {
+      "id": "UI-FAC-06",
+      "title": "F2.3 besok terpakai",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-06.jpg"
+    },
+    {
+      "id": "UI-FAC-07",
+      "title": "A2.5 lusa menunggu persetujuan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-07.jpg"
+    },
+    {
+      "id": "UI-FAC-08",
+      "title": "Di luar jam operasional E3.2 dan G1.4",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-08.jpg"
+    },
+    {
+      "id": "UI-FAC-09",
+      "title": "Filter kapasitas 40 dan Sound system",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-09.jpg"
+    },
+    {
+      "id": "UI-FAC-10",
+      "title": "Filter tanpa hasil dan reset",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-10.jpg"
+    },
+    {
+      "id": "UI-FAC-11",
+      "title": "Jam selesai sebelum mulai",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-11.jpg"
+    },
+    {
+      "id": "UI-FAC-12",
+      "title": "URL filter bisa dibagikan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-12.jpg"
+    },
+    {
+      "id": "UI-FAC-13",
+      "title": "Garis waktu dan legenda",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-13.jpg"
+    },
+    {
+      "id": "UI-FAC-14",
+      "title": "Detail G1.4",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-14.jpg"
+    },
+    {
+      "id": "UI-FAC-15",
+      "title": "Grid per jam G1.4 hari Senin",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-15.jpg"
+    },
+    {
+      "id": "UI-FAC-16",
+      "title": "Tautan kembali ke Cari ruang",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-16.jpg"
+    },
+    {
+      "id": "UI-FAC-17",
+      "title": "Tombol booking muncul (I2)",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-17.jpg"
+    },
+    {
+      "id": "UI-FAC-18",
+      "title": "Admin portal ditolak dari Facility",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-18.jpg"
+    },
+    {
+      "id": "UI-FAC-19",
+      "title": "Petugas keamanan masuk",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-19.jpg"
+    },
+    {
+      "id": "UI-FAC-20",
+      "title": "Unit admin di menu profil",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-20.jpg"
+    },
+    {
+      "id": "UI-FAC-21",
+      "title": "Cari ruang di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-21.jpg"
+    },
+    {
+      "id": "UI-FAC-22",
+      "title": "Regresi beranda Portal",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-22.jpg"
+    },
+    {
+      "id": "UI-FAC-23",
+      "title": "Halaman masuk sesuai prototipe",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-23.jpg"
+    },
+    {
+      "id": "UI-FAC-24",
+      "title": "Simulasi SSO down",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-24.jpg"
+    },
+    {
+      "id": "UI-FAC-25",
+      "title": "Pulihkan SSO",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-25.jpg"
+    },
+    {
+      "id": "UI-FAC-26",
+      "title": "Panel Hari ini di FILKOM",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Dijalankan pukul 02:19 WIB di luar jam operasional, sehingga kotak ruang menampilkan \"Belum ada ruang kosong saat ini\" (perilaku benar). Kasus \"Kosong sekarang sampai …\" teruji di tes otomatis RoomSearchTest."
+      ],
+      "info": [],
+      "shot": "UI-FAC-26.jpg"
+    },
+    {
+      "id": "UI-FAC-27",
+      "title": "Halaman masuk saat database mati",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-27.jpg"
+    },
+    {
+      "id": "UI-FAC-28",
+      "title": "Pilih ruang ini membuka formulir",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-28.jpg"
+    },
+    {
+      "id": "UI-FAC-29",
+      "title": "Kolom wajib kosong",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-29.jpg"
+    },
+    {
+      "id": "UI-FAC-30",
+      "title": "Bentrok jadwal kuliah",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-30.jpg"
+    },
+    {
+      "id": "UI-FAC-31",
+      "title": "Batas pengajuan H-2",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-31.jpg"
+    },
+    {
+      "id": "UI-FAC-32",
+      "title": "Di luar jam operasional E3.2",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-32.jpg"
+    },
+    {
+      "id": "UI-FAC-33",
+      "title": "Melebihi kapasitas F4.8",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-33.jpg"
+    },
+    {
+      "id": "UI-FAC-34",
+      "title": "Booking berhasil dalam tiga layar",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-34.jpg"
+    },
+    {
+      "id": "UI-FAC-37",
+      "title": "Notifikasi Penting di Portal",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-37.jpg"
+    },
+    {
+      "id": "UI-FAC-35",
+      "title": "Ruang perlu persetujuan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-35.jpg"
+    },
+    {
+      "id": "UI-FAC-36",
+      "title": "Booking organisasi selalu lewat persetujuan",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Hari uji Minggu: memakai 18.00–19.30 sesuai catatan buku uji, karena 15.30–17.00 bentrok dengan booking contoh F2.3 hari Senin."
+      ],
+      "info": [],
+      "shot": "UI-FAC-36.jpg"
+    },
+    {
+      "id": "UI-FAC-38",
+      "title": "Ubah waktu ke jam bentrok",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-38.jpg"
+    },
+    {
+      "id": "UI-FAC-39",
+      "title": "Ubah waktu berhasil",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Hari uji Minggu: memakai 19.30–21.00, karena 17.00–19.00 bentrok dengan pengajuan Arif 18.00–19.30 dari UI-FAC-36."
+      ],
+      "info": [],
+      "shot": "UI-FAC-39.jpg"
+    },
+    {
+      "id": "UI-FAC-40",
+      "title": "Batalkan booking",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-40.jpg"
+    },
+    {
+      "id": "UI-FAC-41",
+      "title": "Tautan notifikasi menyorot booking",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-41.jpg"
+    },
+    {
+      "id": "UI-FAC-42",
+      "title": "Petugas keamanan tidak bisa membooking",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-42.jpg"
+    },
+    {
+      "id": "UI-FAC-43",
+      "title": "Formulir dan Booking saya di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-43.jpg"
+    },
+    {
+      "id": "UI-FAC-44",
+      "title": "Hendra masuk ke antrean",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-44.jpg"
+    },
+    {
+      "id": "UI-FAC-45",
+      "title": "Penanda bentrok dan prioritas akademik",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-45.jpg"
+    },
+    {
+      "id": "UI-FAC-46",
+      "title": "Antrean Sari hanya unit Sarpras",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Antrean berisi 3 pengajuan, bukan hanya A2.5 milik Arif: pengajuan dari skenario I2 (UI-FAC-35 dan 36) ikut tampil karena dijalankan berurutan. Pengajuan unit Lab (G1.4) tetap tidak tampil, sesuai AC-04.2."
+      ],
+      "info": [],
+      "shot": "UI-FAC-46.jpg"
+    },
+    {
+      "id": "UI-FAC-47",
+      "title": "Pemesan bersaing pada pengajuan menunggu",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-47.jpg"
+    },
+    {
+      "id": "UI-FAC-48",
+      "title": "Prioritas akademik di antrean Sari",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-48.jpg"
+    },
+    {
+      "id": "UI-FAC-49",
+      "title": "Ruang langsung disetujui tidak bisa bersaing",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Hari uji Minggu: pengajuan Arif F2.3 Senin 18.00–19.30 sudah dibuat di UI-FAC-36, jadi dipakai ulang (tidak dibuat ganda)."
+      ],
+      "info": [],
+      "shot": "UI-FAC-49.jpg"
+    },
+    {
+      "id": "UI-FAC-50",
+      "title": "Tolak wajib beralasan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-50.jpg"
+    },
+    {
+      "id": "UI-FAC-51",
+      "title": "Setujui tanpa penolakan otomatis",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Antrean tersisa 2 pengajuan (dari UI-FAC-35 dan 36), bukan 0: data skenario I2 ikut tampil karena dijalankan berurutan."
+      ],
+      "info": [],
+      "shot": "UI-FAC-51.jpg"
+    },
+    {
+      "id": "UI-FAC-52",
+      "title": "Setujui dengan penolakan otomatis",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-52.jpg"
+    },
+    {
+      "id": "UI-FAC-53",
+      "title": "Pengajuan kedaluwarsa",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-53.jpg"
+    },
+    {
+      "id": "UI-FAC-54",
+      "title": "Notifikasi keputusan ke pemesan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-54.jpg"
+    },
+    {
+      "id": "UI-FAC-55",
+      "title": "Akses antrean dan tampilan 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-55.jpg"
+    },
+    {
+      "id": "DB-FAC-01",
+      "title": "Audit keputusan I3",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Hasil: booking.reject|Sari Wulandari; booking.approve|Sari Wulandari; booking.approve|Hendra Kurniawan; booking.auto_reject|Hendra Kurniawan; booking.expire|sistem"
+      ],
+      "shot": null
+    },
+    {
+      "id": "UI-FAC-56",
+      "title": "Kelola ruang unit Sarpras",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-56.jpg"
+    },
+    {
+      "id": "UI-FAC-57",
+      "title": "Validasi tambah ruang",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-57.jpg"
+    },
+    {
+      "id": "UI-FAC-58",
+      "title": "Tambah ruang F3.7",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-58.jpg"
+    },
+    {
+      "id": "UI-FAC-59",
+      "title": "Ubah aturan F4.8",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-59.jpg"
+    },
+    {
+      "id": "UI-FAC-60",
+      "title": "Nonaktifkan F2.3",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-60.jpg"
+    },
+    {
+      "id": "UI-FAC-61",
+      "title": "Pemesan terdampak penonaktifan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-61.jpg"
+    },
+    {
+      "id": "UI-FAC-62",
+      "title": "Aktifkan kembali F2.3",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-62.jpg"
+    },
+    {
+      "id": "UI-FAC-63",
+      "title": "Kelola ruang unit Lab",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-63.jpg"
+    },
+    {
+      "id": "UI-FAC-64",
+      "title": "Akses kelola dan persetujuan ditolak",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-64.jpg"
+    },
+    {
+      "id": "UI-FAC-65",
+      "title": "Kelola ruang di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-65.jpg"
+    },
+    {
+      "id": "DB-FAC-02",
+      "title": "Audit kelola ruang dan akses",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Jumlah baris: 12"
+      ],
+      "shot": null
+    },
+    {
+      "id": "UI-FAC-66",
+      "title": "Pengingat 1 jam sebelum mulai",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-66.jpg"
+    },
+    {
+      "id": "UI-FAC-67",
+      "title": "Pengingat tidak dikirim dua kali",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-67.jpg"
+    },
+    {
+      "id": "DB-FAC-03",
+      "title": "Penanda pengingat direset saat waktu diubah",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Hasil: 2026-11-30 10:00|kosong"
+      ],
+      "shot": "DB-FAC-03.jpg"
+    },
+    {
+      "id": "UI-FAC-68",
+      "title": "Keamanan masuk ke verifikasi",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-68.jpg"
+    },
+    {
+      "id": "UI-FAC-69",
+      "title": "Booking sah E3.2 dengan data minimum",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-69.jpg"
+    },
+    {
+      "id": "UI-FAC-70",
+      "title": "Pengajuan menunggu bukan booking sah",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-70.jpg"
+    },
+    {
+      "id": "UI-FAC-71",
+      "title": "Ruang nonaktif tanpa booking sah",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-71.jpg"
+    },
+    {
+      "id": "UI-FAC-72",
+      "title": "Verifikasi hanya untuk keamanan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-72.jpg"
+    },
+    {
+      "id": "UI-FAC-73",
+      "title": "Verifikasi di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-73.jpg"
+    },
+    {
+      "id": "DB-FAC-04",
+      "title": "Audit pemeriksaan keamanan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Pemeriksaan: E3.2|1|Joko Susilo; A2.5|0|Joko Susilo; A2.5|0|Joko Susilo; C1.2|0|Joko Susilo; E3.2|1|Joko Susilo"
+      ],
+      "shot": null
+    },
+    {
+      "id": "UI-FAC-74",
+      "title": "Lapor kerusakan dari detail ruang",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-74.jpg"
+    },
+    {
+      "id": "UI-FAC-75",
+      "title": "Validasi laporan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-75.jpg"
+    },
+    {
+      "id": "UI-FAC-76",
+      "title": "Validasi berkas foto",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-76.jpg"
+    },
+    {
+      "id": "UI-FAC-77",
+      "title": "Laporan dengan foto terkirim",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-77.jpg"
+    },
+    {
+      "id": "UI-FAC-78",
+      "title": "Antrean perbaikan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-78.jpg"
+    },
+    {
+      "id": "UI-FAC-79",
+      "title": "Proses laporan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-79.jpg"
+    },
+    {
+      "id": "UI-FAC-80",
+      "title": "Selesai dan tutup laporan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-80.jpg"
+    },
+    {
+      "id": "UI-FAC-81",
+      "title": "Akses laporan dan antrean",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-81.jpg"
+    },
+    {
+      "id": "UI-FAC-82",
+      "title": "Laporan dan antrean di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-82.jpg"
+    },
+    {
+      "id": "DB-FAC-05",
+      "title": "Riwayat laporan kerusakan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Hasil: Selesai|t|t|Baru|Rani Putri Lestari; Selesai|t|t|Diproses|Agus Setiawan; Selesai|t|t|Selesai|Agus Setiawan"
+      ],
+      "shot": null
+    },
+    {
+      "id": "UI-FAC-83",
+      "title": "Tamu dari helpdesk kembali ke formulir",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-83.jpg"
+    },
+    {
+      "id": "UI-FAC-84",
+      "title": "Kode ruang huruf kecil dari tautan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-84.jpg"
+    },
+    {
+      "id": "UI-FAC-85",
+      "title": "Asal helpdesk diteruskan dari pencarian",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-85.jpg"
+    },
+    {
+      "id": "UI-FAC-86",
+      "title": "Tanpa asal tidak ada banner",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-86.jpg"
+    },
+    {
+      "id": "UI-FAC-87",
+      "title": "Pimpinan bukan pelapor",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-87.jpg"
+    },
+    {
+      "id": "UI-FAC-88",
+      "title": "Laporan utilisasi pimpinan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-88.jpg"
+    },
+    {
+      "id": "UI-FAC-89",
+      "title": "Filter unit Laboratorium",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-89.jpg"
+    },
+    {
+      "id": "UI-FAC-90",
+      "title": "Periode tidak valid",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-90.jpg"
+    },
+    {
+      "id": "UI-FAC-91",
+      "title": "Angka utilisasi satu minggu",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Periode 2026-12-07 s.d. 2026-12-13; baris F2.3: F2.3 Ruang Kelas 48 98,0 12,5 0,0 12,5 0 12,8%"
+      ],
+      "shot": "UI-FAC-91.jpg"
+    },
+    {
+      "id": "UI-FAC-92",
+      "title": "Unduh CSV",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Isi berkas diperiksa secara program (BOM, 11 kolom, titik koma, desimal koma, baris sama dengan layar); pembukaan langsung di Excel perlu dicek manual. Berkas disimpan sebagai UI-FAC-92.csv."
+      ],
+      "info": [],
+      "shot": "UI-FAC-92.jpg"
+    },
+    {
+      "id": "UI-FAC-93",
+      "title": "Unduh XLSX",
+      "status": "Lulus dengan catatan",
+      "notes": [
+        "Arsip ZIP utuh, 5 bagian SpreadsheetML, XML valid, angka tersimpan sebagai angka; pembukaan langsung di Excel perlu dicek manual. Berkas disimpan sebagai UI-FAC-93.xlsx."
+      ],
+      "info": [],
+      "shot": "UI-FAC-93.jpg"
+    },
+    {
+      "id": "UI-FAC-94",
+      "title": "Laporan admin hanya unitnya",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-94.jpg"
+    },
+    {
+      "id": "UI-FAC-95",
+      "title": "Akses laporan ditolak",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-95.jpg"
+    },
+    {
+      "id": "UI-FAC-96",
+      "title": "Laporan di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-96.jpg"
+    },
+    {
+      "id": "DB-FAC-06",
+      "title": "Audit unduhan laporan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Hasil: csv|Prof. Wahyu Hidayat; xlsx|Prof. Wahyu Hidayat"
+      ],
+      "shot": null
+    },
+    {
+      "id": "UI-FAC-97",
+      "title": "Halaman jadwal perawatan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-97.jpg"
+    },
+    {
+      "id": "UI-FAC-98",
+      "title": "Jadwalkan perawatan F4.8",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-98.jpg"
+    },
+    {
+      "id": "UI-FAC-99",
+      "title": "Validasi jadwal perawatan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-99.jpg"
+    },
+    {
+      "id": "UI-FAC-100",
+      "title": "Bentrok dengan booking dikonfirmasi",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-100.jpg"
+    },
+    {
+      "id": "UI-FAC-101",
+      "title": "Pemesan terdampak perawatan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-101.jpg"
+    },
+    {
+      "id": "UI-FAC-102",
+      "title": "Perawatan mingguan dan pembatalan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-102.jpg"
+    },
+    {
+      "id": "UI-FAC-103",
+      "title": "Akhiri perawatan sekarang",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-103.jpg"
+    },
+    {
+      "id": "UI-FAC-104",
+      "title": "Petugas pemeliharaan bukan admin perawatan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-104.jpg"
+    },
+    {
+      "id": "UI-FAC-105",
+      "title": "Formulir perawatan di 360 px",
+      "status": "Lulus",
+      "notes": [],
+      "info": [],
+      "shot": "UI-FAC-105.jpg"
+    },
+    {
+      "id": "DB-FAC-07",
+      "title": "Audit jadwal perawatan",
+      "status": "Lulus",
+      "notes": [],
+      "info": [
+        "Jumlah baris: 11"
+      ],
+      "shot": null
+    }
+  ]
+}

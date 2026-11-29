@@ -23,8 +23,8 @@ class UserFactory extends Factory
         ];
     }
 
-    public function role(string $role): static
+    public function role(string $role, ?string $unit = null): static
     {
-        return $this->state(fn () => ['role' => $role]);
+        return $this->state(fn () => ['role' => $role, 'unit' => $unit]);
     }
 }

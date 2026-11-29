@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Models\Role;
 use App\Modules\Portal\Http\Controllers\AttachmentController;
 use App\Modules\Portal\Http\Controllers\CalendarIcsController;
 use App\Modules\Portal\Http\Controllers\ServiceReportCsvController;
@@ -22,59 +23,59 @@ use Illuminate\Support\Facades\Route;
 // Prefix /portal, nama route portal.*, middleware web + auth (lihat PortalServiceProvider).
 
 Route::get('/', Dashboard::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('dashboard');
 
 Route::get('/pengumuman/{announcement}', AnnouncementDetail::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('announcements.show');
 
 Route::get('/pengumuman/{announcement}/lampiran', [AttachmentController::class, 'downloadAnnouncement'])
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('announcements.attachment');
 
 Route::get('/notifikasi', NotificationCenter::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('notifications');
 
 Route::get('/preferensi-notifikasi', NotificationPreferences::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('preferences');
 
 Route::get('/kelola/pengumuman', AnnouncementManager::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('manage.announcements');
 
 Route::get('/kalender', Calendar::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('calendar');
 
 Route::get('/kalender/{event}/ics', CalendarIcsController::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('calendar.ics');
 
 Route::get('/bantuan', HelpCenter::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('help');
 
 Route::get('/tiket', TicketList::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('tickets.index');
 
 Route::get('/tiket/baru', TicketCreate::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('tickets.create');
 
 Route::get('/tiket/lampiran/{attachment}', [AttachmentController::class, 'downloadTicketAttachment'])
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('tickets.attachment');
 
 Route::get('/tiket/{ticket}', TicketDetail::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('tickets.show');
 
 Route::get('/kelola/antrean', TicketQueue::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('manage.queue');
 
 Route::get('/kelola/triase', TicketTriage::class)
@@ -86,9 +87,9 @@ Route::get('/kelola/routing', RoutingAndFaqAdmin::class)
     ->name('manage.routing');
 
 Route::get('/kelola/laporan', ServiceReport::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('manage.reports');
 
 Route::get('/kelola/laporan/csv', ServiceReportCsvController::class)
-    ->middleware('role:mahasiswa,dosen,admin_fasilitas,admin_portal')
+    ->middleware('role:'.implode(',', Role::ALL))
     ->name('manage.reports.csv');

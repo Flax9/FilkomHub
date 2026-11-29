@@ -14,7 +14,11 @@ use Illuminate\Http\Request;
  */
 interface SsoProvider
 {
-    /** URL tujuan saat pengguna menekan "Masuk dengan SSO UB". */
+    /**
+     * URL tujuan saat pengguna menekan "Masuk dengan SSO UB".
+     *
+     * @throws SsoUnavailable bila layanan SSO tidak dapat dihubungi
+     */
     public function redirectUrl(): string;
 
     /**

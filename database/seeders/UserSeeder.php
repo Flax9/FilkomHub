@@ -13,17 +13,23 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // [NIM/NIP, nama, email, peran, unit]
         $users = [
-            ['225150200111001', 'Rani Putri Lestari', 'rani.putri@student.ub.ac.id', Role::MAHASISWA],
-            ['198203152008121001', 'Budi Santoso', 'budi.santoso@ub.ac.id', Role::DOSEN],
-            ['198907222015042002', 'Sari Wulandari', 'sari.wulandari@ub.ac.id', Role::ADMIN_FASILITAS],
-            ['199105102019031003', 'Yoga Pratama', 'yoga.pratama@ub.ac.id', Role::ADMIN_PORTAL],
+            ['225150200111001', 'Rani Putri Lestari', 'rani.putri@student.ub.ac.id', Role::MAHASISWA, null],
+            ['198203152008121001', 'Budi Santoso', 'budi.santoso@ub.ac.id', Role::DOSEN, null],
+            ['225150700111014', 'Arif Nugroho', 'arif.nugroho@student.ub.ac.id', Role::PENGURUS_ORGANISASI, null],
+            ['198907222015042002', 'Sari Wulandari', 'sari.wulandari@ub.ac.id', Role::ADMIN_FASILITAS, 'sarpras'],
+            ['199002142016031004', 'Hendra Kurniawan', 'hendra.kurniawan@ub.ac.id', Role::ADMIN_FASILITAS, 'lab'],
+            ['199105102019031003', 'Yoga Pratama', 'yoga.pratama@ub.ac.id', Role::ADMIN_PORTAL, null],
+            ['198512032010011005', 'Joko Susilo', 'joko.susilo@ub.ac.id', Role::PETUGAS_KEAMANAN, null],
+            ['198808172012121006', 'Agus Setiawan', 'agus.setiawan@ub.ac.id', Role::PETUGAS_PEMELIHARAAN, null],
+            ['197506201999031001', 'Prof. Wahyu Hidayat', 'wahyu.hidayat@ub.ac.id', Role::PIMPINAN, null],
         ];
 
-        foreach ($users as [$nimNip, $name, $email, $role]) {
+        foreach ($users as [$nimNip, $name, $email, $role, $unit]) {
             User::query()->updateOrCreate(
                 ['nim_nip' => $nimNip],
-                ['name' => $name, 'email' => $email, 'role' => $role],
+                ['name' => $name, 'email' => $email, 'role' => $role, 'unit' => $unit],
             );
         }
     }
