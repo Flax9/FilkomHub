@@ -1,0 +1,230 @@
+# Panduan deployment FilkomHub (runbook)
+
+Disusun 29 November 2026. Ditulis agar bisa dijalankan langkah demi langkah oleh orang maupun agent
+(misalnya Claude Code) dari laptop pengembang lewat SSH. Setiap langkah punya **perintah**, **cek**, dan
+**hasil yang diharapkan**. Jangan lanjut ke langkah berikutnya bila cek gagal.
+
+## 0. Gambaran
+
+```
+Browser ──HTTPS 443──> Caddy (di VM, sertifikat Let's Encrypt otomatis)
+                         └─ HTTP ──> 127.0.0.1:8080 nginx (container) ──> app PHP-FPM (container)
+                                                                         ├─ postgres, redis
+                                                                         ├─ queue, scheduler
+                                                                         └─ ai-service (FastAPI)
+```
+
+| Komponen | Isi |
+|---|---|
+| Server | Azure VM `filkomhub`, resource group `filkomhub-rg`, region Indonesia Central, ukuran B2s_v2 (2 vCPU, 8 GiB), Ubuntu 24.04 LTS, langganan Azure for Students |
+| Alamat | IP publik `70.153.86.126`, nama DNS `filkomhub.indonesiacentral.cloudapp.azure.com` |
+| Akses SSH | Pengguna `filkom`, kunci privat di laptop `~/.ssh/filkomhub_deploy` (tidak pernah dibagikan) |
+| Port terbuka (NSG `filkomhub-nsg`) | 22 (SSH), 80 (HTTP, untuk verifikasi sertifikat), 443 (HTTPS) |
+| Kode | Repo privat `Flax9/FilkomHub`, branch `main`, di server pada `/srv/filkomhub` |
+| Container | Docker Compose yang sama dengan development (`docker-compose.yml`), konfigurasi produksi lewat `.env` |
+| TLS | Caddy di host, port 80/443; nginx container hanya mendengarkan `127.0.0.1:8080` |
+
+Variabel yang dipakai di perintah:
+
+```bash
+VM=filkom@70.153.86.126
+KEY=~/.ssh/filkomhub_deploy
+DOMAIN=filkomhub.indonesiacentral.cloudapp.azure.com
+SSH="ssh -i $KEY -o BatchMode=yes $VM"
+```
+
+## 1. Aturan untuk agent
+
+| Aturan | Alasan |
+|---|---|
+| Jangan menampilkan isi `.env` server, kata sandi, atau kunci privat ke chat atau log | Rahasia produksi |
+| Minta konfirmasi pengguna sebelum: `migrate:fresh`, `docker compose down -v`, menghapus volume, mengubah NSG, menghentikan atau menghapus VM | Tidak bisa dibatalkan |
+| Semua perintah non-interaktif (`-y`, `--force`, `BatchMode=yes`) | Agent tidak bisa menjawab prompt |
+| Jalankan cek setiap langkah dan laporkan hasilnya | Kegagalan terlihat lebih awal |
+| Kode hanya diambil dari `main` yang sudah lulus verifikasi (`docs/fac/panduan-integrasi.md`) | Server selalu berisi versi yang teruji |
+
+## 2. Prasyarat di repo
+
+| ID | Prasyarat | Status | Cara |
+|---|---|---|---|
+| P1 | Laravel mempercayai header `X-Forwarded-*` dari proxy, agar URL dan aset dibuat dengan `https://` | **Belum** | Di `bootstrap/app.php`, dalam `withMiddleware`: `$middleware->trustProxies(at: '*');` (aman karena nginx dan app hanya bisa dijangkau lewat Caddy di host yang sama). Berkas bersama: masuk lewat PR ke `main` |
+| P2 | Kunci SSH deploy di laptop | Sudah | `~/.ssh/filkomhub_deploy` |
+| P3 | VM dan nama DNS | Sudah | Bagian 0 |
+
+## 3. Deployment pertama
+
+### Langkah 1: tes koneksi
+
+```bash
+$SSH 'hostname; lsb_release -ds; free -h | sed -n 2p; df -h / | tail -1'
+```
+
+Diharapkan: `filkomhub`, `Ubuntu 24.04.x LTS`, RAM ±7,7 GiB, disk ±29 GB.
+
+### Langkah 2: pasang Docker, Git, Caddy
+
+```bash
+$SSH 'sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2 git caddy && sudo usermod -aG docker filkom'
+$SSH 'docker --version; docker compose version; caddy version'
+```
+
+Diharapkan: tiga versi tampil. Setelah `usermod`, sesi SSH berikutnya bisa memakai `docker` tanpa `sudo`.
+
+### Langkah 3: deploy key (akses baca ke repo privat)
+
+Deploy key adalah kunci SSH khusus **satu repo** dengan akses **hanya baca**. Server memakainya untuk
+`git clone` dan `git pull` tanpa akun atau kata sandi siapa pun. Ini bukan CI/CD.
+
+```bash
+$SSH 'test -f ~/.ssh/github_deploy || ssh-keygen -t ed25519 -C "filkomhub-azure-deploy" -f ~/.ssh/github_deploy -N "" -q
+printf "Host github.com\n  IdentityFile ~/.ssh/github_deploy\n  IdentitiesOnly yes\n" > ~/.ssh/config; chmod 600 ~/.ssh/config
+cat ~/.ssh/github_deploy.pub'
+```
+
+**Tindakan pengguna (pemilik repo):** GitHub → repo `Flax9/FilkomHub` → **Settings → Deploy keys → Add
+deploy key** → Title `azure-filkomhub` → tempel kunci publik di atas → **biarkan "Allow write access"
+tidak dicentang** → Add key.
+
+```bash
+$SSH 'ssh -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 | head -1'
+```
+
+Diharapkan: `Hi Flax9/FilkomHub! You've successfully authenticated, but GitHub does not provide shell access.`
+
+### Langkah 4: ambil kode
+
+```bash
+$SSH 'sudo mkdir -p /srv/filkomhub && sudo chown filkom:filkom /srv/filkomhub && git clone -b main git@github.com:Flax9/FilkomHub.git /srv/filkomhub && git -C /srv/filkomhub log --oneline -1'
+```
+
+Diharapkan: commit terakhir `main` sama dengan `git log --oneline -1 origin/main` di laptop.
+
+### Langkah 5: `.env` produksi
+
+Dibuat di server dari `.env.example`. Kata sandi database dibuat acak dan tidak ditampilkan.
+
+```bash
+$SSH 'cd /srv/filkomhub && cp .env.example .env && chmod 600 .env && PW=$(openssl rand -hex 24) && sed -i \
+ -e "s|^APP_ENV=.*|APP_ENV=production|" \
+ -e "s|^APP_DEBUG=.*|APP_DEBUG=false|" \
+ -e "s|^APP_URL=.*|APP_URL=https://'"$DOMAIN"'|" \
+ -e "s|^APP_PORT=.*|APP_PORT=127.0.0.1:8080|" \
+ -e "s|^LOG_LEVEL=.*|LOG_LEVEL=info|" \
+ -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$PW|" \
+ -e "s|^SSO_DRIVER=.*|SSO_DRIVER=dummy|" \
+ -e "s|^MAIL_MAILER=.*|MAIL_MAILER=log|" .env && \
+ printf "\nFORWARD_DB_PORT=127.0.0.1:5432\nFORWARD_REDIS_PORT=127.0.0.1:6379\nSESSION_SECURE_COOKIE=true\n" >> .env && \
+ grep -cE "^(APP_ENV=production|APP_DEBUG=false|APP_PORT=127.0.0.1:8080|FORWARD_DB_PORT=127)" .env'
+```
+
+Diharapkan: `4`. Catatan:
+
+| Pengaturan | Alasan |
+|---|---|
+| `APP_PORT=127.0.0.1:8080`, `FORWARD_DB_PORT=127.0.0.1:5432`, `FORWARD_REDIS_PORT=127.0.0.1:6379` | nginx, PostgreSQL, dan Redis hanya terbuka di dalam VM; dari internet hanya lewat Caddy |
+| `SSO_DRIVER=dummy` | Belum ada SSO UB sungguhan; akun demo dipilih di halaman pemilih akun (keterbatasan, lihat bagian 6) |
+| `MAIL_MAILER=log` | Email notifikasi tercatat di `storage/logs`, belum dikirim lewat SMTP |
+| `APP_KEY` | Dibuat otomatis oleh `docker/php/entrypoint.sh` saat container `app` pertama kali menyala |
+
+### Langkah 6: jalankan container
+
+Pertama kali sekitar 5–10 menit: build image PHP dan `ai-service`, `composer install`, `npm ci` dan
+`npm run build`, migrasi dan seeder data demo (semuanya di `entrypoint.sh`).
+
+```bash
+$SSH 'cd /srv/filkomhub && docker compose up -d --build 2>&1 | tail -5'
+$SSH 'cd /srv/filkomhub && for i in $(seq 1 60); do docker compose exec -T app test -f storage/framework/.ready && break; sleep 10; done; docker compose ps --format "{{.Service}} {{.State}} {{.Health}}"'
+```
+
+Diharapkan: tujuh service `running`; `postgres` dan `ai-service` `healthy`.
+
+```bash
+$SSH 'curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/login; cd /srv/filkomhub && docker compose exec -T app curl -s http://ai-service:8000/health | head -c 120'
+```
+
+Diharapkan: `200` dan JSON berisi `"status":"ok"`.
+
+### Langkah 7: HTTPS dengan Caddy
+
+```bash
+$SSH 'printf "%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:8080\n}\n" '"$DOMAIN"' | sudo tee /etc/caddy/Caddyfile >/dev/null && sudo systemctl reload caddy && sleep 20 && sudo journalctl -u caddy --since "2 min ago" --no-pager | grep -E "certificate obtained|error" | tail -3'
+```
+
+Diharapkan: `certificate obtained successfully`. Bila diputuskan memakai gerbang akses (bagian 6, B1),
+tambahkan blok `basic_auth` dengan kata sandi dari `caddy hash-password`.
+
+### Langkah 8: verifikasi dari laptop
+
+```bash
+curl -s -o /dev/null -w "login %{http_code}\n" https://$DOMAIN/login
+curl -s -o /dev/null -w "http->https %{http_code} %{redirect_url}\n" http://$DOMAIN/login
+curl -s https://$DOMAIN/login | grep -c 'src="http://'          # harus 0 (tanpa mixed content)
+openssl s_client -connect $DOMAIN:443 -tls1_2 </dev/null 2>/dev/null | grep -E "Protocol|Cipher" | head -2
+openssl s_client -connect $DOMAIN:443 -tls1_1 </dev/null 2>&1 | grep -ciE "alert|error"   # >0: TLS 1.1 ditolak
+```
+
+Diharapkan: login `200`; HTTP dialihkan ke HTTPS; `0` aset `http://`; TLS 1.2 atau 1.3 diterima, TLS 1.1
+ditolak (bukti PLT-NF-05 dan FAC-NF-01 untuk sisi transport).
+
+Lalu uji asap di browser: buka `https://DOMAIN`, masuk sebagai Rani, buka Ruang, booking F2.3, cek notifikasi
+di Portal, buka Dasbor studi Advisor.
+
+### Langkah 9: uji kinerja (FAC-NF-02/03, PLT-NF-01)
+
+Dari laptop (k6 terpasang), terhadap server:
+
+```bash
+USERS=$($SSH 'cd /srv/filkomhub && docker compose exec -T postgres psql -U filkomhub -d filkomhub -tA -c "select string_agg(id::text, '"','"') from core.users where role in ('"'mahasiswa','dosen'"')"' | tr -d '\r')
+k6 run -e BASE=https://$DOMAIN -e USERS=$USERS -e VUS=300 -e TAHAN=2m --summary-export docs/fac/bukti-uji/kinerja-300.json tests/Modules/Facility/Kinerja/ketersediaan.js
+```
+
+Diharapkan: ambang `p(95)<2000` untuk halaman cari, detail, dan formulir lulus, `http_req_failed < 1%`.
+Catat hasilnya di `docs/fac/testing-report.md` bagian 6.2 dan evaluasi kualitas.
+
+## 4. Pembaruan setelah PR di-merge ke `main`
+
+```bash
+$SSH 'cd /srv/filkomhub && git pull --ff-only && git log --oneline -1'
+# Bila Dockerfile, docker-compose.yml, atau ai-service/requirements.txt berubah:
+$SSH 'cd /srv/filkomhub && docker compose up -d --build'
+# Selalu:
+$SSH 'cd /srv/filkomhub && docker compose exec -T app sh -c "composer install --no-interaction --prefer-dist -q && npm ci --no-audit --no-fund --silent && npm run build >/dev/null && php artisan migrate --force && php artisan optimize:clear" && docker compose restart queue scheduler'
+$SSH 'curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/login'
+```
+
+Diharapkan: `200`. Bila rekan menambah seeder data demo baru, jalankan seeder itu dengan
+`php artisan db:seed --class=... --force`, bukan `migrate:fresh`.
+
+## 5. Operasi lain
+
+| Operasi | Perintah | Catatan |
+|---|---|---|
+| Lihat log aplikasi | `$SSH 'cd /srv/filkomhub && docker compose logs --tail 100 app'` | |
+| Lihat email yang "terkirim" | `$SSH 'cd /srv/filkomhub && docker compose exec -T app grep -a "Subject:" storage/logs/laravel.log \| tail'` | `MAIL_MAILER=log` |
+| Reset data demo | `$SSH 'cd /srv/filkomhub && docker compose exec -T app php artisan migrate:fresh --seed --force'` | **Menghapus semua data; minta konfirmasi** |
+| Kembali ke commit sebelumnya | `$SSH 'cd /srv/filkomhub && git checkout <commit>'` lalu langkah pembaruan | Hanya bila versi baru rusak |
+| Hentikan VM setelah presentasi | Portal Azure → VM `filkomhub` → **Stop** (status *Stopped (deallocated)*) | Menghentikan biaya komputasi; disk tetap |
+| Nyalakan lagi | Portal Azure → **Start**; container menyala sendiri (`restart: unless-stopped`) | IP dan nama DNS tetap |
+
+## 6. Keputusan dan keterbatasan
+
+| ID | Hal | Status |
+|---|---|---|
+| B | SSO dummy di server publik: siapa pun yang tahu alamatnya bisa masuk sebagai akun demo. Pilihan: B1 gerbang `basic_auth` di Caddy (tanpa ubah kode), B2 kode demo di pemilih akun, B3 login kata sandi per akun (menyimpang dari SRS: FilkomHub tidak menyimpan kata sandi) | Menunggu keputusan ketua dev |
+| C | Email notifikasi lewat SMTP sungguhan | Ditunda; saat ini `MAIL_MAILER=log` |
+| – | Ketersediaan 99,5% (PLT-NF-02) | Tidak bisa diklaim tanpa pemantauan bulanan; laporkan sebagai keterbatasan |
+| – | Enkripsi data pribadi saat disimpan (PLT-NF-05) | Disk Azure terenkripsi oleh platform; kolom pribadi belum memakai cast `encrypted` |
+| – | CI/CD | Belum; pembaruan manual (bagian 4). Bisa ditambah GitHub Actions yang menjalankan langkah pembaruan lewat SSH |
+
+## 7. Pemecahan masalah
+
+| Gejala | Kemungkinan penyebab | Tindakan |
+|---|---|---|
+| SSH `Permission denied (publickey)` | Kunci salah atau pengguna salah | Pakai `-i ~/.ssh/filkomhub_deploy` dan pengguna `filkom` |
+| SSH timeout | VM mati atau NSG tidak membuka 22 | Portal Azure: status VM dan aturan masuk `filkomhub-nsg` |
+| `git clone` ditolak | Deploy key belum ditambahkan | Langkah 3 |
+| Container `app` tidak pernah siap | Galat di `entrypoint.sh` (composer, npm, migrasi) | `docker compose logs app` |
+| `app` menunggu terus | `ai-service` belum *healthy* | `docker compose logs ai-service` |
+| Halaman `https` tanpa gaya atau tombol tidak bereaksi | Mixed content: prasyarat P1 belum ada | Pasang P1, langkah 4 |
+| Caddy gagal mendapat sertifikat | Port 80 tertutup atau DNS belum mengarah ke IP | Cek NSG dan `nslookup $DOMAIN` |
+| 419 *Page Expired* setelah masuk | Cookie sesi atau `APP_URL` tidak cocok dengan domain | Pastikan `APP_URL=https://$DOMAIN`, `SESSION_SECURE_COOKIE=true`, lalu `php artisan optimize:clear` |
