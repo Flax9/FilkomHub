@@ -88,5 +88,5 @@ berkas (inventaris di `TESTING.md`). Semua kelas ada di `tests/Modules/Facility/
 |---|---|---|
 | 01.1 | Uji beban P95 ≤ 2 detik (k6) | Langkah 2 |
 | 02.4 | Uji konkurensi dua koneksi database sungguhan | Langkah 2 |
-| 02.7 | Portal memakai `FacilityLinks::bookingForm()` dan `damageReport()` dengan `SOURCE_HELPDESK` (T-09) | Integrasi POR |
+| 02.7 | Portal memakai `FacilityLinks::bookingForm()` dan `damageReportForm()` dengan `SOURCE_HELPDESK` (T-09) | Integrasi POR |
 | 11.5 | Ukur TLS dan enkripsi data pribadi | Langkah 4 |
