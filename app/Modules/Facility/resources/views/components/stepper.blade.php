@@ -1,4 +1,4 @@
-{{-- Langkah booking (FAC-NF-10: pengajuan selesai dalam 3 layar). --}}
+{{-- Langkah booking (FAC-NF-09: pengajuan selesai dalam 3 layar). --}}
 @props(['current' => 1])
 
 <ol class="mb-5 flex items-center gap-2 text-sm" aria-label="Langkah booking">

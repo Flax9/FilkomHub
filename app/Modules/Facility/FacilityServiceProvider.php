@@ -78,7 +78,7 @@ class FacilityServiceProvider extends ServiceProvider
             $this->commands([SyncClassSchedules::class, ExpireBookings::class, SendBookingReminders::class]);
         }
 
-        // Penjadwal (service `scheduler`): jadwal kuliah tersinkron paling lambat tiap jam (FAC-NF-11).
+        // Penjadwal (service `scheduler`): jadwal kuliah tersinkron paling lambat tiap jam (FAC-NF-10).
         // Masa kunci `withoutOverlapping` dibatasi (bawaan 24 jam): bila proses penjadwal mati di tengah
         // perintah, kunci yang tertinggal lepas sendiri dan perintah jalan lagi (DEF-05).
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {

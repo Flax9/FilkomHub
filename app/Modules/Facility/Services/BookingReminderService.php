@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Booking yang disetujui kurang dari 1 jam sebelum mulai langsung diingatkan pada putaran berikutnya.
  * Kunci idempotensi memuat waktu mulai, sehingga perubahan waktu menghasilkan pengingat baru dan
- * pengiriman ulang untuk waktu yang sama tidak menghasilkan notifikasi ganda (FAC-NF-11).
+ * pengiriman ulang untuk waktu yang sama tidak menghasilkan notifikasi ganda (FAC-NF-10).
  */
 class BookingReminderService
 {

@@ -52,20 +52,20 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Core/ModuleBoundaryTest.php` | 6 | Tidak | Modul tidak saling `use`; model memakai schema modulnya sendiri | PLT-CON-01, FAC-NF-12 |
 | `tests/Core/SsoLoginTest.php` | 7 | Ya | Tamu diarahkan ke login, SSO dummy, akun tak dikenal ditolak, logout, simulasi SSO down | FAC-AC-11.1, 11.2, 11.4 |
 | `tests/Modules/Portal/PortalRouteTest.php` | 8 | Ya | Beranda Portal terbuka untuk 8 peran | FAC-AC-11.2 |
-| `tests/Modules/Portal/NotificationRequestedTest.php` | 4 | Ya | Event notifikasi tersimpan, idempoten, tampil di beranda; eskalasi ADV jadi tiket | FAC-AC-03.1, 03.3; FAC-NF-11 |
+| `tests/Modules/Portal/NotificationRequestedTest.php` | 4 | Ya | Event notifikasi tersimpan, idempoten, tampil di beranda; eskalasi ADV jadi tiket | FAC-AC-03.1, 03.3; FAC-NF-10 |
 | `tests/Modules/Advisor/AdvisorRouteTest.php` | 5 | Ya | Akses dasbor Advisor per peran, eskalasi uji | – |
 | `tests/Modules/Facility/FacilityRouteTest.php` | 13 | Ya | Tamu dialihkan ke halaman masuk SSO dan tidak ada kolom kata sandi, akses halaman Ruang untuk 9 peran Facility (termasuk Staf ULT dan Staf Akademik, KD-12), staf bisa booking dan lapor tetapi 403 di halaman admin, 403 untuk admin portal, adapter akademik | FAC-AC-11.1, 11.3 |
 | `tests/Modules/Facility/RoomAvailabilityServiceTest.php` | 14 | Tidak | Status Tersedia/Terpakai/Tidak tersedia beserta penyebab, garis waktu, grid per jam, "kosong sampai" | FAC-AC-01.1, 01.4 |
 | `tests/Modules/Facility/RoomSearchTest.php` | 10 | Ya | Pencarian dan filter, saran saat kosong, detail ruang, sinkron jadwal kuliah, panel halaman masuk, exclusion constraint | FAC-AC-01.1–01.5, FAC-F-05, FAC-NF-07 |
 | `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
 | `tests/Modules/Facility/BookingServiceTest.php` | 20 | Ya | Status awal (termasuk Staf ULT dan Staf Akademik seperti dosen, KD-12), bentrok (kuliah, booking, perawatan, nonaktif), pengajuan bersaing di ruang perlu persetujuan (KD-01), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
-| `tests/Modules/Facility/BookingFlowTest.php` | 14 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal (termasuk kode ruang huruf kecil), Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
+| `tests/Modules/Facility/BookingFlowTest.php` | 14 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal (termasuk kode ruang huruf kecil), Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-09 |
 | `tests/Modules/Facility/BookingApprovalServiceTest.php` | 12 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa (termasuk dijalankan dua kali tanpa data ganda) | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
 | `tests/Modules/Facility/RoomManagementServiceTest.php` | 10 | Ya | Daftar per unit, tambah (kode unik, lantai dari kode), ubah aturan tercatat nilai lama dan baru, aturan baru hanya untuk booking baru, unit lain dan bukan admin ditolak, nonaktifkan membatalkan booking mendatang, aktifkan | FAC-AC-05.1–05.4; KD-05, KD-06 |
 | `tests/Modules/Facility/RoomManagementTest.php` | 8 | Ya | Layar Kelola ruang: tabel per unit, tambah dan validasi, ubah aturan, nonaktifkan dengan booking terdampak, unit lain 403 dan tercatat, akses halaman di luar peran 403 dan tercatat | FAC-AC-05.1–05.3, 11.3; KD-07 |
 | `tests/Modules/Facility/NotificationDeliveryFailureTest.php` | 2 | Ya (juga Redis) | Notifikasi ke Portal lewat antrean sehingga booking tidak menunggu Portal; Portal tidak terjangkau: gagal dilaporkan ke log, dicoba ulang 3 kali lalu masuk `core.failed_jobs`, status booking tetap | FAC-AC-03.4 |
-| `tests/Modules/Facility/SchedulerLockTest.php` | 4 | Tidak | Masa kunci `withoutOverlapping` perintah terjadwal (5, 5, 30 menit) dan kunci yang tertinggal lepas sendiri setelah 5 menit (DEF-05) | FAC-AC-04.4, FAC-F-19, FAC-NF-11 |
-| `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-11 |
+| `tests/Modules/Facility/SchedulerLockTest.php` | 4 | Tidak | Masa kunci `withoutOverlapping` perintah terjadwal (5, 5, 30 menit) dan kunci yang tertinggal lepas sendiri setelah 5 menit (DEF-05) | FAC-AC-04.4, FAC-F-19, FAC-NF-10 |
+| `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-10 |
 | `tests/Modules/Facility/SecurityVerificationTest.php` | 7 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), kode ruang huruf kecil dinormalkan, booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
 | `tests/Modules/Facility/DamageReportTest.php` | 12 | Ya | Laporan dengan foto tercatat Baru dan pelapor diberi tahu, kode ruang huruf kecil tetap terpilih, deskripsi minimum, alur status dan notifikasi, status tidak mundur, tutup hanya untuk Selesai, hanya petugas pemeliharaan, urutan terbaru, formulir dari tautan ruang, validasi foto 5 MB, antrean sampai ditutup, akses | FAC-AC-08.1–08.4, FAC-F-20, 11.3 |
 | `tests/Modules/Facility/FacilityLinksTest.php` | 6 | Ya | Kontrak tautan dengan ruang terisi, ruang kosong atau tak dikenal, tamu ke login lalu kembali ke formulir, banner helpdesk, tanpa banner bila bukan dari helpdesk, asal diteruskan dari pencarian | FAC-F-20, FAC-AC-02.7 |
@@ -397,7 +397,7 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
 | Cakupan kode | ≥ 70% logika bisnis (FAC-NF-12) | `php artisan test --coverage` (perlu Xdebug atau PCOV di container) |
-| UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-10) | Langkah 2 |
+| UAT | 10 peserta, SUS ≥ 70, 9/10 berhasil booking ≤ 3 menit (FAC-NF-09) | Langkah 2 |
 
 ## Templat entri baru
 
