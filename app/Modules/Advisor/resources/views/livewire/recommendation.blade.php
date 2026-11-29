@@ -72,8 +72,9 @@
                             <ul class="mt-2 space-y-2" aria-label="Peluang tiap jalur karier">
                                 @foreach ($rec->paths as $i => $path)
                                     @php($top = $i === 0 || ($second && $i === 1))
-                                    <li class="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.75rem] items-center gap-2 text-sm">
-                                        <span class="truncate {{ $top ? 'font-semibold text-ink' : 'text-ink-soft' }}">{{ $path['label'] }}</span>
+                                    <li class="grid grid-cols-[minmax(6rem,10rem)_minmax(0,1fr)_2.75rem] items-center gap-2 text-sm">
+                                        {{-- Label jalur boleh membungkus, tidak dipotong (DEF-ADV-018). --}}
+                                        <span class="break-words {{ $top ? 'font-semibold text-ink' : 'text-ink-soft' }}">{{ $path['label'] }}</span>
                                         <span class="{{ $i === 0 ? 'h-3' : 'h-2' }} overflow-hidden rounded-full bg-idle-bg" aria-hidden="true">
                                             <span class="block h-full rounded-full {{ $top ? 'bg-brand-700' : 'bg-ink-mute/45' }}" style="width: {{ $path['persen'] }}%"></span>
                                         </span>
