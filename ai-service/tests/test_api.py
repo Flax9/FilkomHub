@@ -64,6 +64,11 @@ def test_kontribusi_sama_dengan_hitungan_manual(client):
     manual = lr.coef_[c] * z
     for f in b["faktor"]:
         assert f["kontribusi"] == pytest.approx(manual[names.index(f["fitur"])], abs=1e-4)
+        # T9: z dan rata-rata latih untuk kalimat arah; tanda z = arah nilai terhadap rata-rata.
+        j = names.index(f["fitur"])
+        assert f["z"] == pytest.approx(z[j], abs=1e-4)
+        assert f["rata_rata_latih"] == pytest.approx(scaler.mean_[j], abs=1e-4)
+        assert (f["z"] > 0) == (f["nilai"] > f["rata_rata_latih"])
     assert b["faktor"][0]["fitur"] == names[int(np.argmax(manual))]
 
 

@@ -128,9 +128,12 @@ def predict_career(m: LoadedModel, features: dict[str, float]) -> dict:
     contrib = lr.coef_ * z  # [kelas, fitur]
 
     def factors(values: np.ndarray) -> list[dict]:
+        # z dan rata_rata_latih (T9): arah fitur terhadap rata-rata data latih, untuk kalimat
+        # "di atas/di bawah rata-rata data contoh" di Laravel. Tambahan, kontrak lama tetap.
         idx = np.argsort(-values, kind="stable")[:TOP_FACTORS]
         return [{"fitur": m.names[j], "label": m.feature_labels[m.names[j]], "nilai": row[j],
-                 "kontribusi": round(float(values[j]), 4)} for j in idx]
+                 "kontribusi": round(float(values[j]), 4), "z": round(float(z[j]), 4),
+                 "rata_rata_latih": round(float(scaler.mean_[j]), 4)} for j in idx]
 
     return {
         "model_version": m.version,

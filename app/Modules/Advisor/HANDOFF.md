@@ -2,7 +2,7 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T8: prediksi risiko di dasbor dan Dosen PA, adapter AI, spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T10: rekomendasi jalur dan MK, tata letak dasbor; prediksi risiko di dasbor dan Dosen PA, adapter AI, spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
 sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
 
 ## 1. Konteks proyek
@@ -223,8 +223,8 @@ direview: artefak dilatih ulang independen identik byte demi byte), **T5–T6** 
 (DEF-ADV-012, uji perilaku, kalibrasi, penjaga distribusi, uji kewajaran; direview) dan
 **aturan konsistensi label Model A** (DEF-ADV-012 **Verified** oleh Claude 29-11-2026; Model A dan B
 dinyatakan siap diintegrasikan), **T7** (adapter AI + feature flag + fallback; direview, DEF-ADV-013
-timeout 4 dtk Fixed) dan **T8** (prediksi risiko di dasbor dan Dosen PA; menunggu review).
-Belum: rekomendasi + halaman (T9–T10), dokumen (T11).
+timeout 4 dtk Verified), **T8** (prediksi risiko di dasbor dan Dosen PA; disetujui) dan **T9–T10** (mesin + halaman rekomendasi; menunggu review).
+Belum: dokumen (T11).
 
 - `ai-service/` = **wilayah ADV** (keputusan pemilik ADV); baris kepemilikannya ditambahkan ke
   CONTRIBUTING.md di commit `chore(core)` T6. Lihat `ai-service/README.md` untuk cara menjalankan.
@@ -438,6 +438,33 @@ Belum: rekomendasi + halaman (T9–T10), dokumen (T11).
     `risk-a-v2` Sedang; Andi dengan keyakinan rendah (`semester_selesai`); kolom di daftar Budi.
   - Tes: `RiskPredictionTest` 14 (TC-ADV-RISK-01..14); `AIAdapterTest` 28 (+ uji service macet
     < 5 dtk, DEF-ADV-013).
+- **Review T8 (29-11-2026)**: disetujui; DEF-ADV-013 Verified (retest 4,03 dtk). DEF-ADV-014 (teks kartu:
+  kaki mode aturan, ambang bulat untuk fitur cacah lewat `FeatureSpec::integerFeatures()`, "≤") dan
+  DEF-ADV-015 (tata letak dasbor: strip 4 angka, grid lg 2/3 + 1/3, `display: contents` + `order-*`
+  untuk urutan baca mobile; kartu risiko baru dengan batang peluang dan `<details>`) Fixed, menunggu
+  retest. Catatan aksesibilitas: di bawah lg urutan **visual** syarat → risiko → rekomendasi → IP →
+  portofolio, sedangkan urutan DOM/pembaca layar mengikuti kolom desktop (syarat, IP, rekomendasi,
+  risiko, portofolio); TC-ADV-DASH-15 (pembaca layar) Not Run.
+- **T9: mesin rekomendasi** (`Services/RecommendationService.php`, DTO `Recommendation`):
+  - Jalur dari `AIAdapter::predictCareer` (fallback aturan), semua jalur urut peluang menurun; dua jalur
+    teratas ditampilkan bila selisih < 0,10 atau peluang teratas < 0,50 (`advisor.recommendation`).
+  - Faktor (maks. 3): ai = faktor LR (coef × z) dengan arah z: "… 3,94 — di atas rata-rata data contoh
+    (2,93)". ai-service kini menambahkan `z` dan `rata_rata_latih` (mean StandardScaler) ke setiap
+    faktor jalur (tambahan; kontrak lama tetap; pytest memeriksa terhadap hitungan manual).
+    rule_only = "… — rumpun dengan nilai tertinggi Anda".
+  - Skill gap per rumpun kompetensi: `nilai_rumpun_*` (skala 4) vs target jalur, gap = max(0, target − nilai).
+    **ASUMSI DATA SINTETIS**: target = `mu[jalur][rumpun]` dari `ai-service/config/generator_b.yaml`, yang
+    sudah berskala bobot 0–4, sehingga konversi = clip(mu, 0, 4) = nilai yang sama; disimpan di
+    `advisor.recommendation.targets` dan dijaga tes paritas dengan YAML. Ganti dengan profil kompetensi
+    jalur dari prodi bila tersedia.
+  - MK pilihan (maks. 5): belum lulus ≥ C, tidak sedang diambil, rumpun dengan gap > 0 (atau rumpun utama
+    jalur untuk memperdalam); urut gap terbesar, lolos validasi, semester anjuran, kode. Setiap MK
+    divalidasi dengan `StudyPlanValidator` terhadap draf semester berikutnya + MK itu (prasyarat, sudah
+    lulus, batas SKS); MK yang sudah di draf ditandai `in_plan`. Halaman tidak membuat draf; draf dibuat
+    saat "Tambah ke rencana".
+  - `addToPlan()`: MK harus di kurikulum, rencana harus Draf/Perlu revisi, bukan duplikat, lolos validasi
+    ulang; lalu `StudyPlanService::saveDraft`. Gagal → `DomainException` berpesan ramah.
+  - Tes: `RecommendationServiceTest` 8 (TC-ADV-REC-01..08), pytest faktor `z` (REC-09).
 - Tes: pytest **92 passed, 2 skipped** (skip = tes khusus LR untuk parameter risiko); PHPUnit
   **265 passed** (Advisor 235; `FeatureParityTest` 18, `AIAdapterTest` 28, `RuleOnlyParityTest` 68,
   `AiServiceIntegrationTest` 1, `RiskPredictionTest` 14).

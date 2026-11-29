@@ -41,4 +41,24 @@ return [
         ],
     ],
 
+    // Mesin rekomendasi (C-3 T9).
+    'recommendation' => [
+        // ASUMSI DATA SINTETIS: target nilai rumpun per jalur = mu[jalur][rumpun] dari
+        // ai-service/config/generator_b.yaml. mu sudah berskala bobot nilai 0-4 (generator: nilai MK =
+        // huruf terdekat dari clip(mu + g + eps + noise, 0, 4)), jadi konversi ke skala 4 = clip(mu, 0, 4)
+        // = nilai yang sama. Dijaga RecommendationTest (paritas dengan YAML). Ganti dengan profil
+        // kompetensi jalur dari prodi bila tersedia.
+        'targets' => [
+            'software_engineering' => ['pemrograman' => 3.5, 'data_ai' => 2.9, 'jaringan_keamanan' => 2.7, 'sistem_informasi' => 2.9, 'uiux' => 2.9],
+            'data_ai' => ['pemrograman' => 3.0, 'data_ai' => 3.5, 'jaringan_keamanan' => 2.6, 'sistem_informasi' => 2.8, 'uiux' => 2.6],
+            'jaringan_keamanan' => ['pemrograman' => 2.9, 'data_ai' => 2.6, 'jaringan_keamanan' => 3.5, 'sistem_informasi' => 2.7, 'uiux' => 2.5],
+            'sistem_informasi' => ['pemrograman' => 2.8, 'data_ai' => 2.8, 'jaringan_keamanan' => 2.6, 'sistem_informasi' => 3.5, 'uiux' => 2.9],
+            'uiux' => ['pemrograman' => 2.9, 'data_ai' => 2.6, 'jaringan_keamanan' => 2.5, 'sistem_informasi' => 2.9, 'uiux' => 3.5],
+        ],
+        'max_courses' => 5,
+        // Tampilkan dua jalur teratas bila selisih peluang < 0,10 atau peluang teratas < 0,50.
+        'two_paths_max_gap' => 0.10,
+        'two_paths_min_top' => 0.50,
+    ],
+
 ];
