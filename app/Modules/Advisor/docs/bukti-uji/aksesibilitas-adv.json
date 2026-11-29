@@ -1,0 +1,277 @@
+{
+ "axe_core": "4.10.2",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa"
+ ],
+ "audit": [
+  {
+   "halaman": "Dasbor studi",
+   "url": "/advisor",
+   "akun": "Rani Putri Lestari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 28,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Dasbor studi",
+   "url": "/advisor",
+   "akun": "Rani Putri Lestari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 28,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Dasbor studi (early warning)",
+   "url": "/advisor",
+   "akun": "Andi Saputra",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 27,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Dasbor studi (early warning)",
+   "url": "/advisor",
+   "akun": "Andi Saputra",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 27,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Rencana studi",
+   "url": "/advisor/rencana-studi",
+   "akun": "Rani Putri Lestari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 23,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Rencana studi",
+   "url": "/advisor/rencana-studi",
+   "akun": "Rani Putri Lestari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 23,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Portofolio",
+   "url": "/advisor/portofolio",
+   "akun": "Rani Putri Lestari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 20,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Portofolio",
+   "url": "/advisor/portofolio",
+   "akun": "Rani Putri Lestari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 20,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Rekomendasi",
+   "url": "/advisor/rekomendasi",
+   "akun": "Rani Putri Lestari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 23,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Rekomendasi",
+   "url": "/advisor/rekomendasi",
+   "akun": "Rani Putri Lestari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 23,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Eskalasi (formulir)",
+   "url": "/advisor/eskalasi?tujuan=dosen_pa",
+   "akun": "Rani Putri Lestari",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Eskalasi (formulir)",
+   "url": "/advisor/eskalasi?tujuan=dosen_pa",
+   "akun": "Rani Putri Lestari",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Mahasiswa bimbingan",
+   "url": "/advisor/bimbingan",
+   "akun": "Budi Santoso",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 19,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Mahasiswa bimbingan",
+   "url": "/advisor/bimbingan",
+   "akun": "Budi Santoso",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 20,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Detail mahasiswa bimbingan",
+   "url": "/advisor/bimbingan/1",
+   "akun": "Budi Santoso",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 24,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Detail mahasiswa bimbingan",
+   "url": "/advisor/bimbingan/1",
+   "akun": "Budi Santoso",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 24,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Verifikasi portofolio",
+   "url": "/advisor/verifikasi-portofolio",
+   "akun": "Dewi Anggraini",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Verifikasi portofolio",
+   "url": "/advisor/verifikasi-portofolio",
+   "akun": "Dewi Anggraini",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Parameter regulasi",
+   "url": "/advisor/regulasi",
+   "akun": "Hendra Wijaya",
+   "lebar": 1280,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  },
+  {
+   "halaman": "Parameter regulasi",
+   "url": "/advisor/regulasi",
+   "akun": "Hendra Wijaya",
+   "lebar": 360,
+   "gulir_mendatar_px": 0,
+   "lulus_aturan": 22,
+   "pelanggaran": []
+  }
+ ],
+ "pohon_aksesibilitas": {
+  "TC-ADV-DASH-15": {
+   "urutan_judul_kartu": [
+    "Sisa syarat kelulusan",
+    "Prediksi risiko studi",
+    "IP per semester",
+    "Portofolio"
+   ],
+   "lulus_urutan": true,
+   "progressbar_bernama_dan_bernilai": [
+    {
+     "nama": "SKS lulus",
+     "now": "87"
+    },
+    {
+     "nama": "Poin SKM terverifikasi",
+     "now": "60"
+    }
+   ],
+   "ip_teks": true
+  },
+  "TC-ADV-RISK-16": {
+   "judul": true,
+   "persen_teks": true,
+   "keyakinan": true,
+   "details_dapat_dibuka": true,
+   "cuplikan": "- heading \"Prediksi risiko studi\" [level=2]\n- paragraph: Sedang (tingkat risiko studi, prediksi)\n- paragraph: Keyakinan 70%\n- text: \"Sumber: AI\"\n- list \"Peluang tiap tingkat risiko\":\n  - listitem: Rendah 0%\n  - listitem: Sedang (tingkat terprediksi) 70%\n  - listitem: Tinggi 30%\n- heading \"Faktor utama\" [level=3]\n- paragraph: Rata-rata IP 3 semester terakhir 3,66 — di atas batas 2,42\n- group: Lihat"
+  },
+  "TC-ADV-UAT-03": {
+   "dialog_modal": true,
+   "judul_dialog": "Unggah dokumen portofolio",
+   "fokus_awal": "pf-title",
+   "alert_galat": [
+    "The nama kegiatan field is required.",
+    "The poin SKM field is required.",
+    "The berkas field is required."
+   ],
+   "lulus": true
+  },
+  "TC-ADV-EW-26": {
+   "region_ditemukan": true,
+   "bukan_alert": true,
+   "isi": "- region \"Early warning akademik\":\n  - heading \"Early warning akademik\" [level=2]\n  - list:\n    - listitem: \"IP semester rendah. IP semester ke-12: 1,00 (ambang < 2,00).\"\n    - listitem: \"Sisa masa studi hampir habis. Sisa masa studi: 1 semester (ambang ≤ 2 semester); semester ke-13 dari maksimal 14, SKS lulus 140 dari 144.\"\n  - paragraph: \"Data dasar: sinkron sistem akademik 29 November 2026, 19.38 · terdeteksi 29 November 2026 · ambang menurut parameter regulasi yang berlaku.\"\n  - link \"Hubung",
+   "tautan_eskalasi": true
+  },
+  "TC-ADV-REC-18": {
+   "persen_teks": 6,
+   "caption_tabel": [
+    "Nilai rumpun, target jalur Data/AI, dan gap (skala 0–4)"
+   ],
+   "nama_tombol_tambah": [
+    "Tambah ke rencana\nArsitektur Perangkat Lunak",
+    "Tambah ke rencana\nSistem Informasi Enterprise",
+    "Tambah ke rencana\nTata Kelola Teknologi Informasi",
+    "Tambah ke rencana\nKomputasi Awan",
+    "Tambah ke rencana\nForensik Digital"
+   ],
+   "tombol_memuat_nama_mk": true
+  },
+  "TC-ADV-REC-23": {
+   "grup_ditemukan": true,
+   "sebelum": [
+    [
+     "Membantu",
+     "true"
+    ],
+    [
+     "Tidak membantu",
+     "false"
+    ]
+   ],
+   "sesudah": [
+    [
+     "Membantu",
+     "true"
+    ],
+    [
+     "Tidak membantu",
+     "false"
+    ]
+   ],
+   "status_diumumkan": [
+    "Penilaian Anda: Membantu. Anda dapat mengubahnya."
+   ]
+  }
+ }
+}
