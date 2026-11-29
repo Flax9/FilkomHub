@@ -163,7 +163,8 @@ if __name__ == '__main__':
     out = os.path.join(root, 'docs', 'uat-sintesis')
     os.makedirs(out, exist_ok=True)
     h = jalankan()
-    json.dump(h, open(os.path.join(out, 'hasil.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(h, open(os.path.join(out, 'hasil.json'), 'w', encoding='utf-8', newline='
+'), ensure_ascii=False, indent=1)
     tulis_md(h, os.path.join(out, 'hasil.md'))
     for kode, t in h['tugas'].items():
         r = t['ringkasan']
