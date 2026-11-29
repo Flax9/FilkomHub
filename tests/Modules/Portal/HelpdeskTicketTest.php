@@ -10,6 +10,7 @@ use App\Modules\Portal\Livewire\TicketCreate;
 use App\Modules\Portal\Livewire\TicketDetail;
 use App\Modules\Portal\Livewire\TicketQueue;
 use App\Modules\Portal\Livewire\TicketTriage;
+use App\Modules\Portal\Models\Faq;
 use App\Modules\Portal\Models\ServiceUnit;
 use App\Modules\Portal\Models\ServiceUnitMember;
 use App\Modules\Portal\Models\Ticket;
@@ -408,5 +409,44 @@ class HelpdeskTicketTest extends TestCase
             ->assertHasErrors(['categoryId']);
 
         $this->assertSame($beforeCount, Ticket::query()->count());
+    }
+
+    public function test_filter_daftar_tiket_antrean_dan_sisipkan_jawaban_faq_oleh_petugas(): void
+    {
+        Mail::fake();
+        $this->seed(PortalSeeder::class);
+
+        $mahasiswa = $this->userWithRole(Role::MAHASISWA);
+        $petugas = $this->userWithRole(Role::DOSEN);
+        $lay01 = ServiceUnit::query()->where('code', 'LAY-01')->firstOrFail();
+
+        ServiceUnitMember::query()->create([
+            'service_unit_id' => $lay01->id,
+            'user_id' => $petugas->id,
+            'is_coordinator' => true,
+        ]);
+
+        $krsCat = TicketCategory::query()->where('slug', 'krs')->firstOrFail();
+        $tiket = app(TicketService::class)->createTicket($mahasiswa, [
+            'category_id' => $krsCat->id,
+            'service_type' => Ticket::SERVICE_TYPE_PERTANYAAN,
+            'topic' => 'Jadwal revisi KRS semester genap',
+            'description' => 'Kapan revisi KRS dibuka?',
+        ]);
+
+        $faq = Faq::query()->where('is_active', true)->firstOrFail();
+
+        // Petugas dapat menyisipkan jawaban FAQ ke kotak komentar pada TicketDetail
+        Livewire::actingAs($petugas)
+            ->test(TicketDetail::class, ['ticket' => $tiket])
+            ->set('selectedFaqId', (string) $faq->id)
+            ->call('insertFaqAnswer')
+            ->assertSet('commentBody', $faq->answer);
+
+        // Pencarian & filter jenis layanan pada TicketQueue berfungsi
+        Livewire::actingAs($petugas)
+            ->test(TicketQueue::class)
+            ->set('serviceTypeFilter', Ticket::SERVICE_TYPE_PERTANYAAN)
+            ->assertSee('Jadwal revisi KRS semester genap');
     }
 }

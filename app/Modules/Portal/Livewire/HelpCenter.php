@@ -4,6 +4,7 @@ namespace App\Modules\Portal\Livewire;
 
 use App\Core\Contracts\FacilityLinks;
 use App\Modules\Portal\Services\ChatbotService;
+use App\Modules\Portal\Services\KnowledgeBaseService;
 use App\Modules\Portal\Services\TicketService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
@@ -21,7 +22,33 @@ class HelpCenter extends Component
 {
     public string $questionInput = '';
 
-    /** @var list<array{from: string, text: string, log_id?: int, answers?: list<array{id: int, question: string, answer: string}>, feedback_done?: bool, offer_ticket?: bool, question_text?: string, category_slug?: ?string}> */
+    public string $lookupNumber = '';
+
+    public bool $lookupSearched = false;
+
+    /** @var ?array{id: int, ticket_number: string, status: string, topic: string, unit_name: ?string, sla_due_at: ?string} */
+    public ?array $lookupResult = null;
+
+    /** @var list<array{
+     *     from: string,
+     *     text: string,
+     *     log_id?: ?int,
+     *     answers?: list<array{
+     *         id: int,
+     *         question: string,
+     *         answer: string,
+     *         category_slug: ?string,
+     *         redirect_url: ?string,
+     *         redirect_label: ?string,
+     *         reference_links: list<array{label: string, url: string}>,
+     *         has_attachment: bool,
+     *         attachment_name: ?string
+     *     }>,
+     *     feedback_done?: bool,
+     *     offer_ticket?: bool,
+     *     question_text?: string,
+     *     category_slug?: ?string
+     * }> */
     public array $messages = [];
 
     public function mount(): void
@@ -65,6 +92,12 @@ class HelpCenter extends Component
                     'id' => $faq->id,
                     'question' => $faq->question,
                     'answer' => $faq->answer,
+                    'category_slug' => $faq->category?->slug,
+                    'redirect_url' => $faq->category?->redirect_url,
+                    'redirect_label' => $faq->category?->redirect_label,
+                    'reference_links' => $faq->safeReferenceLinks(),
+                    'has_attachment' => $faq->hasAttachment(),
+                    'attachment_name' => $faq->attachment_name,
                 ])->all(),
                 'feedback_done' => false,
                 'offer_ticket' => false,
@@ -81,7 +114,7 @@ class HelpCenter extends Component
             'log_id' => $result['log']->id,
             'offer_ticket' => true,
             'question_text' => $trimmed,
-            'category_slug' => 'lainnya',
+            'category_slug' => $result['suggested_category_slug'] ?? 'lainnya',
         ];
     }
 
@@ -107,6 +140,7 @@ class HelpCenter extends Component
             $this->messages[] = [
                 'from' => 'bot',
                 'text' => 'Maaf jawabannya belum tepat. Saya bisa membuatkan tiket dengan judul dan deskripsi dari percakapan ini.',
+                'log_id' => $msg['log_id'] ?? null,
                 'offer_ticket' => true,
                 'question_text' => $msg['question_text'] ?? '',
                 'category_slug' => $msg['category_slug'] ?? null,
@@ -129,6 +163,10 @@ class HelpCenter extends Component
             'dari_chatbot' => 1,
         ];
 
+        if (! empty($msg['log_id'])) {
+            $params['chatbot_log'] = (int) $msg['log_id'];
+        }
+
         $slug = $msg['category_slug'] ?? null;
         if ($slug && ! in_array($slug, ['ruang', 'kerusakan'], true)) {
             $params['kategori'] = $slug;
@@ -137,22 +175,58 @@ class HelpCenter extends Component
         return $this->redirect(route('portal.tickets.create', $params), navigate: true);
     }
 
-    public function render(TicketService $tickets, FacilityLinks $facilityLinks): View
+    public function lookupTicket(KnowledgeBaseService $kb, TicketService $tickets): void
     {
-        $userId = (int) auth()->id();
+        $this->lookupSearched = true;
+        $ticket = $kb->quickLookupTicket(auth()->user(), $this->lookupNumber, $tickets);
+
+        if ($ticket === null) {
+            $this->lookupResult = null;
+
+            return;
+        }
+
+        $this->lookupResult = [
+            'id' => $ticket->id,
+            'ticket_number' => $ticket->ticket_number ?? '#'.$ticket->id,
+            'status' => $ticket->status,
+            'topic' => $ticket->topic,
+            'unit_name' => $ticket->serviceUnit?->name,
+            'sla_due_at' => $ticket->sla_due_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i'),
+        ];
+    }
+
+    public function render(
+        TicketService $tickets,
+        FacilityLinks $facilityLinks,
+        KnowledgeBaseService $kb,
+    ): View {
+        $user = auth()->user();
+        $userId = (int) $user->id;
         $recentTickets = $tickets->listForRequester($userId, 'aktif')->take(3);
+
+        $featuredFaqs = $kb->featuredFaqs(4);
+        $quickQuestions = $featuredFaqs->isNotEmpty()
+            ? $featuredFaqs->map(fn ($faq) => [
+                $faq->question,
+                $faq->serviceUnit?->name ?? $faq->category?->name ?? 'Unit Layanan FILKOM',
+            ])->all()
+            : [
+                ['Cara mencetak KHS', 'Layanan Akademik'],
+                ['Lupa kata sandi SSO', 'PSIK (Teknologi Informasi)'],
+                ['Kelas penuh saat KRS', 'Layanan Akademik'],
+                ['Surat keterangan aktif kuliah', 'Unit Layanan Terpadu (ULT)'],
+            ];
 
         return view('portal::livewire.help-center', [
             'recentTickets' => $recentTickets,
             'activeCount' => $tickets->activeCountFor($userId),
             'facilityBookingUrl' => $facilityLinks->bookingForm(null, FacilityLinks::SOURCE_HELPDESK),
             'facilityDamageUrl' => $facilityLinks->damageReportForm(null, FacilityLinks::SOURCE_HELPDESK),
-            'quickQuestions' => [
-                ['Cara mencetak KHS', 'Layanan Akademik'],
-                ['Lupa kata sandi SSO', 'PSIK (Teknologi Informasi)'],
-                ['Kelas penuh saat KRS', 'Layanan Akademik'],
-                ['Surat keterangan aktif kuliah', 'Unit Layanan Terpadu (ULT)'],
-            ],
+            'serviceAlerts' => $kb->activeServiceAlerts($user),
+            'featuredFaqs' => $featuredFaqs,
+            'kbGroups' => $kb->browse(),
+            'quickQuestions' => $quickQuestions,
         ]);
     }
 }

@@ -9,7 +9,9 @@ use App\Core\Models\User;
 use App\Modules\Portal\Domain\AudienceResolver;
 use App\Modules\Portal\Domain\TicketRouter;
 use App\Modules\Portal\Domain\TicketStatePolicy;
+use App\Modules\Portal\Models\ChatbotLog;
 use App\Modules\Portal\Models\Notification;
+use App\Modules\Portal\Models\PortalEvent;
 use App\Modules\Portal\Models\Rating;
 use App\Modules\Portal\Models\ServiceUnit;
 use App\Modules\Portal\Models\ServiceUnitMember;
@@ -18,7 +20,9 @@ use App\Modules\Portal\Models\TicketAttachment;
 use App\Modules\Portal\Models\TicketCategory;
 use App\Modules\Portal\Models\TicketComment;
 use App\Modules\Portal\Models\TicketHistory;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +35,10 @@ use InvalidArgumentException;
  */
 class TicketService
 {
+    private const MAX_COMMENT_ATTACHMENTS = 2;
+
+    private const MAX_COMMENT_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
     public function __construct(
         private readonly TicketRouter $router,
         private readonly TicketStatePolicy $statePolicy,
@@ -52,13 +60,64 @@ class TicketService
     }
 
     /**
+     * Mengambil daftar tanggal libur (Y-m-d) dari agenda portal kategori 'Libur' berstatus 'Aktif'
+     * yang beririsan dengan rentang [$from, $from + $horizonDays].
+     *
+     * @return list<string>
+     */
+    public function upcomingHolidayDates(?CarbonInterface $from = null, int $horizonDays = 60): array
+    {
+        $start = ($from ?? now())->toImmutable()->startOfDay();
+        $end = $start->addDays(max(1, $horizonDays))->endOfDay();
+
+        $events = PortalEvent::query()
+            ->where('category', 'Libur')
+            ->where('status', PortalEvent::STATUS_AKTIF)
+            ->where('starts_at', '<=', $end)
+            ->where(function ($query) use ($start): void {
+                $query->where('ends_at', '>=', $start)
+                    ->orWhere(function ($q) use ($start): void {
+                        $q->whereNull('ends_at')->where('starts_at', '>=', $start);
+                    });
+            })
+            ->get(['starts_at', 'ends_at']);
+
+        $dates = [];
+        foreach ($events as $event) {
+            $cursor = $event->starts_at->toImmutable()->startOfDay();
+            $eventEnd = ($event->ends_at ?? $event->starts_at)->toImmutable()->startOfDay();
+
+            if ($cursor->lessThan($start)) {
+                $cursor = $start;
+            }
+            if ($eventEnd->greaterThan($end->startOfDay())) {
+                $eventEnd = $end->startOfDay();
+            }
+
+            while ($cursor->lessThanOrEqualTo($eventEnd)) {
+                $dates[$cursor->format('Y-m-d')] = true;
+                $cursor = $cursor->addDay();
+            }
+        }
+
+        $result = array_keys($dates);
+        sort($result);
+
+        return $result;
+    }
+
+    /**
      * @return array{
      *     redirect_url: ?string,
      *     redirect_label: ?string,
      *     service_unit_id: ?int,
      *     service_unit_name: ?string,
+     *     service_unit_code: ?string,
+     *     service_unit_location: ?string,
+     *     service_unit_hours: ?string,
      *     sla_business_days: int,
      *     sla_hours: int,
+     *     estimated_sla_due_at: ?CarbonImmutable,
      *     needs_triage: bool
      * }
      */
@@ -69,13 +128,19 @@ class TicketService
             ->find($categoryId);
 
         if ($category === null) {
+            $now = now();
+
             return [
                 'redirect_url' => null,
                 'redirect_label' => null,
                 'service_unit_id' => null,
                 'service_unit_name' => null,
+                'service_unit_code' => null,
+                'service_unit_location' => null,
+                'service_unit_hours' => null,
                 'sla_business_days' => 3,
                 'sla_hours' => 72,
+                'estimated_sla_due_at' => $this->router->calculateSlaDeadline($now, 3, $this->upcomingHolidayDates($now)),
                 'needs_triage' => true,
             ];
         }
@@ -103,15 +168,83 @@ class TicketService
             $resolved['redirect_url'] = $this->facilityLinks->damageReportForm($roomCode, FacilityLinks::SOURCE_HELPDESK);
         }
 
-        $unitName = $resolved['service_unit_id'] !== null
-            ? ServiceUnit::query()->where('id', $resolved['service_unit_id'])->value('name')
+        $unit = $resolved['service_unit_id'] !== null
+            ? ServiceUnit::query()->find($resolved['service_unit_id'])
             : null;
 
-        return [...$resolved, 'service_unit_name' => $unitName];
+        $estimatedSlaDueAt = null;
+        if ($resolved['redirect_url'] === null) {
+            $now = now();
+            $estimatedSlaDueAt = $this->router->calculateSlaDeadline(
+                $now,
+                max(1, $resolved['sla_business_days']),
+                $this->upcomingHolidayDates($now),
+            );
+        }
+
+        return [
+            ...$resolved,
+            'service_unit_name' => $unit?->name,
+            'service_unit_code' => $unit?->code,
+            'service_unit_location' => is_string($unit?->getAttribute('location')) ? $unit->getAttribute('location') : null,
+            'service_unit_hours' => is_string($unit?->getAttribute('operational_hours')) ? $unit->getAttribute('operational_hours') : null,
+            'estimated_sla_due_at' => $estimatedSlaDueAt,
+        ];
     }
 
     /**
-     * @param  array{category_id: int, topic: string, description: string, service_type?: ?string, requester_prodi?: ?string}  $data
+     * Mengembalikan daftar ID penerima notifikasi untuk suatu unit layanan:
+     * koordinator unit -> seluruh anggota unit -> fallback Admin Portal.
+     *
+     * @return list<int>
+     */
+    public function resolveUnitRecipientIds(?int $serviceUnitId): array
+    {
+        $recipientIds = [];
+
+        if ($serviceUnitId !== null) {
+            $recipientIds = ServiceUnitMember::query()
+                ->where('service_unit_id', $serviceUnitId)
+                ->where('is_coordinator', true)
+                ->pluck('user_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            if ($recipientIds === []) {
+                $recipientIds = ServiceUnitMember::query()
+                    ->where('service_unit_id', $serviceUnitId)
+                    ->pluck('user_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+            }
+        }
+
+        if ($recipientIds === []) {
+            $recipientIds = User::query()
+                ->where('role', Role::ADMIN_PORTAL)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+        }
+
+        return array_values(array_unique($recipientIds));
+    }
+
+    /** @return Collection<int, Ticket> */
+    public function findActiveDuplicates(int $userId, int $categoryId): Collection
+    {
+        return Ticket::query()
+            ->with(['category', 'serviceUnit'])
+            ->where('student_id', $userId)
+            ->where('category_id', $categoryId)
+            ->where('status', '!=', Ticket::STATUS_SELESAI)
+            ->where('created_at', '>=', now()->subDays(14))
+            ->latest('created_at')
+            ->get();
+    }
+
+    /**
+     * @param  array{category_id: int, topic: string, description: string, service_type?: ?string, requester_prodi?: ?string, chatbot_log_id?: ?int}  $data
      * @param  list<UploadedFile>  $attachments
      */
     public function createTicket(User $requester, array $data, array $attachments = []): Ticket
@@ -144,9 +277,16 @@ class TicketService
 
         $ticketNumber = $this->generateTicketNumber();
         $now = now();
-        $slaDueAt = $this->router->calculateSlaDeadline($now, max(1, $routing['sla_business_days']));
+        $slaDueAt = $this->router->calculateSlaDeadline(
+            $now,
+            max(1, $routing['sla_business_days']),
+            $this->upcomingHolidayDates($now),
+        );
+        $chatbotLogId = isset($data['chatbot_log_id']) && $data['chatbot_log_id'] !== ''
+            ? (int) $data['chatbot_log_id']
+            : null;
 
-        $ticket = DB::transaction(function () use ($requester, $category, $data, $routing, $ticketNumber, $now, $slaDueAt, $attachments, $serviceType, $requesterProdi): Ticket {
+        $ticket = DB::transaction(function () use ($requester, $category, $data, $routing, $ticketNumber, $now, $slaDueAt, $attachments, $serviceType, $requesterProdi, $chatbotLogId): Ticket {
             $ticket = Ticket::query()->create([
                 'ticket_number' => $ticketNumber,
                 'student_id' => $requester->id,
@@ -160,6 +300,14 @@ class TicketService
                 'status' => Ticket::STATUS_DIAJUKAN,
                 'sla_due_at' => $slaDueAt,
             ]);
+
+            if ($chatbotLogId !== null) {
+                ChatbotLog::query()
+                    ->where('id', $chatbotLogId)
+                    ->where('user_id', $requester->id)
+                    ->whereNull('converted_to_ticket_id')
+                    ->update(['converted_to_ticket_id' => $ticket->id]);
+            }
 
             foreach ($attachments as $file) {
                 $path = $file->store("portal/tickets/{$ticket->id}", 'local');
@@ -219,6 +367,23 @@ class TicketService
             idempotencyKey: "portal:ticket-created:{$ticket->id}",
         );
 
+        foreach ($this->resolveUnitRecipientIds($routing['service_unit_id']) as $recipientId) {
+            if ($recipientId === $requester->id) {
+                continue;
+            }
+
+            $this->notifications->create(
+                userId: $recipientId,
+                sourceModule: 'portal',
+                title: "Tiket baru {$ticketNumber}",
+                message: "{$ticket->topic} ({$unitLabel}).",
+                url: route('portal.tickets.show', $ticket),
+                level: Notification::LEVEL_INFO,
+                category: 'Tiket helpdesk',
+                idempotencyKey: "portal:ticket-created:{$ticket->id}:unit:{$recipientId}",
+            );
+        }
+
         return $ticket->load(['category', 'serviceUnit', 'attachments']);
     }
 
@@ -226,6 +391,18 @@ class TicketService
     {
         $lainnyaId = TicketCategory::query()->where('slug', 'lainnya')->value('id');
         $ticketNumber = $this->generateTicketNumber();
+        $now = now();
+
+        $student = User::query()->find($event->student_id);
+        $requesterProdi = 'Lainnya';
+        if ($student !== null) {
+            $profile = $this->audience->extractUserProfile(
+                $student->role,
+                $student->nim_nip,
+                is_string($student->getAttribute('prodi')) ? $student->getAttribute('prodi') : null,
+            );
+            $requesterProdi = $profile['prodi'] ?? 'Lainnya';
+        }
 
         $ticket = Ticket::query()->create([
             'ticket_number' => $ticketNumber,
@@ -233,10 +410,12 @@ class TicketService
             'source_module' => 'advisor',
             'category_id' => $lainnyaId,
             'service_unit_id' => null,
+            'service_type' => Ticket::SERVICE_TYPE_BANTUAN,
+            'requester_prodi' => $requesterProdi,
             'topic' => $event->topic,
             'description' => $event->description,
             'status' => Ticket::STATUS_DIAJUKAN,
-            'sla_due_at' => $this->router->calculateSlaDeadline(now(), 3),
+            'sla_due_at' => $this->router->calculateSlaDeadline($now, 3, $this->upcomingHolidayDates($now)),
         ]);
 
         TicketHistory::query()->create([
@@ -245,8 +424,25 @@ class TicketService
             'action' => 'created',
             'status' => Ticket::STATUS_DIAJUKAN,
             'reason' => 'Eskalasi dari modul Advisor, masuk antrean triase admin',
-            'occurred_at' => now(),
+            'occurred_at' => $now,
         ]);
+
+        foreach ($this->resolveUnitRecipientIds(null) as $recipientId) {
+            if ($recipientId === (int) $event->student_id) {
+                continue;
+            }
+
+            $this->notifications->create(
+                userId: $recipientId,
+                sourceModule: 'portal',
+                title: "Eskalasi tiket {$ticketNumber}",
+                message: "{$ticket->topic}. Masuk antrean triase admin.",
+                url: route('portal.tickets.show', $ticket),
+                level: Notification::LEVEL_INFO,
+                category: 'Tiket helpdesk',
+                idempotencyKey: "portal:ticket-escalated:{$ticket->id}:unit:{$recipientId}",
+            );
+        }
 
         return $ticket;
     }
@@ -285,11 +481,33 @@ class TicketService
             && in_array($ticket->service_unit_id, $this->staffUnitIds($user), true);
     }
 
-    public function addComment(User $actor, Ticket $ticket, string $body): TicketComment
+    /**
+     * @param  list<UploadedFile>  $attachments
+     */
+    public function addComment(User $actor, Ticket $ticket, string $body, array $attachments = []): TicketComment
     {
         $trimmed = trim($body);
         if ($trimmed === '') {
             throw new InvalidArgumentException('Komentar tidak boleh kosong.');
+        }
+
+        if (count($attachments) > self::MAX_COMMENT_ATTACHMENTS) {
+            throw new InvalidArgumentException('Maksimal 2 berkas lampiran per komentar.');
+        }
+
+        foreach ($attachments as $file) {
+            $ext = strtolower($file->getClientOriginalExtension());
+            $mime = strtolower((string) $file->getClientMimeType());
+            $validExt = in_array($ext, ['pdf', 'jpg', 'jpeg', 'png'], true);
+            $validMime = in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true);
+
+            if (! $validExt && ! $validMime) {
+                throw new InvalidArgumentException('Lampiran komentar harus berformat PDF, JPG, atau PNG.');
+            }
+
+            if ((int) ($file->getSize() ?? 0) > self::MAX_COMMENT_ATTACHMENT_BYTES) {
+                throw new InvalidArgumentException('Ukuran setiap lampiran komentar maksimal 5 MB.');
+            }
         }
 
         if (! $this->canView($actor, $ticket)) {
@@ -298,28 +516,46 @@ class TicketService
 
         $isStaff = $actor->id !== $ticket->student_id && $this->canHandle($actor, $ticket);
 
-        $comment = DB::transaction(function () use ($actor, $ticket, $trimmed, $isStaff): TicketComment {
+        $comment = DB::transaction(function () use ($actor, $ticket, $trimmed, $isStaff, $attachments): TicketComment {
             if ($isStaff && $ticket->first_responded_at === null) {
                 $ticket->update(['first_responded_at' => now()]);
             }
 
-            return TicketComment::query()->create([
+            $comment = TicketComment::query()->create([
                 'ticket_id' => $ticket->id,
                 'user_id' => $actor->id,
                 'body' => $trimmed,
                 'is_staff' => $isStaff,
             ]);
+
+            foreach ($attachments as $file) {
+                $path = $file->store("portal/tickets/{$ticket->id}/comments", 'local');
+                TicketAttachment::query()->create([
+                    'ticket_id' => $ticket->id,
+                    'comment_id' => $comment->id,
+                    'uploaded_by' => $actor->id,
+                    'disk' => 'local',
+                    'path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $file->getClientMimeType() ?: 'application/octet-stream',
+                    'size_bytes' => (int) ($file->getSize() ?? 0),
+                ]);
+            }
+
+            return $comment;
         });
 
-        $recipientId = $isStaff ? $ticket->student_id : null;
-        if ($recipientId === null && $ticket->service_unit_id !== null) {
-            $recipientId = ServiceUnitMember::query()
-                ->where('service_unit_id', $ticket->service_unit_id)
-                ->value('user_id');
-        }
+        $recipientIds = $isStaff
+            ? [$ticket->student_id]
+            : $this->resolveUnitRecipientIds($ticket->service_unit_id);
 
-        if ($recipientId !== null && (int) $recipientId !== $actor->id) {
-            $code = $ticket->ticket_number ?? "#{$ticket->id}";
+        $code = $ticket->ticket_number ?? "#{$ticket->id}";
+
+        foreach ($recipientIds as $recipientId) {
+            if ((int) $recipientId === $actor->id) {
+                continue;
+            }
+
             $this->notifications->create(
                 userId: (int) $recipientId,
                 sourceModule: 'portal',
@@ -328,7 +564,7 @@ class TicketService
                 url: route('portal.tickets.show', $ticket),
                 level: Notification::LEVEL_INFO,
                 category: 'Tiket helpdesk',
-                idempotencyKey: "portal:ticket-comment:{$comment->id}",
+                idempotencyKey: "portal:ticket-comment:{$comment->id}:user:{$recipientId}",
             );
         }
 
@@ -414,8 +650,9 @@ class TicketService
         $targetUnit = ServiceUnit::query()->findOrFail($targetUnitId);
         $oldUnitId = $ticket->service_unit_id;
         $oldUnitName = $oldUnitId ? (ServiceUnit::query()->where('id', $oldUnitId)->value('name') ?? 'Unit lama') : 'Triase admin';
+        $now = now();
 
-        DB::transaction(function () use ($staff, $ticket, $targetUnit, $oldUnitId, $oldUnitName, $trimmedReason): void {
+        DB::transaction(function () use ($staff, $ticket, $targetUnit, $oldUnitId, $oldUnitName, $trimmedReason, $now): void {
             $ticket->update(['service_unit_id' => $targetUnit->id]);
 
             TicketHistory::query()->create([
@@ -426,7 +663,7 @@ class TicketService
                 'from_unit_id' => $oldUnitId,
                 'to_unit_id' => $targetUnit->id,
                 'reason' => "Dipindahkan dari {$oldUnitName} ke {$targetUnit->name}: {$trimmedReason}",
-                'occurred_at' => now(),
+                'occurred_at' => $now,
             ]);
 
             $this->audit->record(
@@ -448,22 +685,46 @@ class TicketService
             url: route('portal.tickets.show', $ticket),
             level: Notification::LEVEL_INFO,
             category: 'Tiket helpdesk',
-            idempotencyKey: "portal:ticket-moved:{$ticket->id}:to:{$targetUnit->id}:".now()->timestamp,
+            idempotencyKey: "portal:ticket-moved:{$ticket->id}:to:{$targetUnit->id}:{$now->timestamp}",
         );
+
+        foreach ($this->resolveUnitRecipientIds($targetUnit->id) as $recipientId) {
+            if ($recipientId === $staff->id || $recipientId === $ticket->student_id) {
+                continue;
+            }
+
+            $this->notifications->create(
+                userId: $recipientId,
+                sourceModule: 'portal',
+                title: "Tiket {$code} dipindahkan ke {$targetUnit->name}",
+                message: "{$ticket->topic}. Alasan: {$trimmedReason}",
+                url: route('portal.tickets.show', $ticket),
+                level: Notification::LEVEL_INFO,
+                category: 'Tiket helpdesk',
+                idempotencyKey: "portal:ticket-moved:{$ticket->id}:to:{$targetUnit->id}:{$now->timestamp}:unit:{$recipientId}",
+            );
+        }
 
         return $ticket->fresh();
     }
 
-    public function assignFromTriage(User $admin, Ticket $ticket, int $targetUnitId): Ticket
+    public function assignFromTriage(User $admin, Ticket $ticket, int $targetUnitId, ?int $categoryId = null): Ticket
     {
         if (! $admin->hasRole(Role::ADMIN_PORTAL)) {
             throw new InvalidArgumentException('Hanya Admin Portal yang dapat melakukan triase tiket.');
         }
 
         $targetUnit = ServiceUnit::query()->findOrFail($targetUnitId);
+        $targetCategory = $categoryId !== null ? TicketCategory::query()->findOrFail($categoryId) : null;
+        $oldCategoryId = $ticket->category_id;
 
-        DB::transaction(function () use ($admin, $ticket, $targetUnit): void {
-            $ticket->update(['service_unit_id' => $targetUnit->id]);
+        DB::transaction(function () use ($admin, $ticket, $targetUnit, $targetCategory, $oldCategoryId): void {
+            $updates = ['service_unit_id' => $targetUnit->id];
+            if ($targetCategory !== null) {
+                $updates['category_id'] = $targetCategory->id;
+            }
+
+            $ticket->update($updates);
 
             TicketHistory::query()->create([
                 'ticket_id' => $ticket->id,
@@ -480,8 +741,8 @@ class TicketService
                 'ticket.triaged',
                 'ticket',
                 $ticket->id,
-                ['service_unit_id' => null],
-                ['service_unit_id' => $targetUnit->id],
+                ['service_unit_id' => null, 'category_id' => $oldCategoryId],
+                ['service_unit_id' => $targetUnit->id, 'category_id' => $targetCategory?->id ?? $oldCategoryId],
             );
         });
 
@@ -496,6 +757,23 @@ class TicketService
             category: 'Tiket helpdesk',
             idempotencyKey: "portal:ticket-triaged:{$ticket->id}:{$targetUnit->id}",
         );
+
+        foreach ($this->resolveUnitRecipientIds($targetUnit->id) as $recipientId) {
+            if ($recipientId === $admin->id || $recipientId === $ticket->student_id) {
+                continue;
+            }
+
+            $this->notifications->create(
+                userId: $recipientId,
+                sourceModule: 'portal',
+                title: "Tiket triase masuk: {$code}",
+                message: "{$ticket->topic} diteruskan oleh admin ke {$targetUnit->name}.",
+                url: route('portal.tickets.show', $ticket),
+                level: Notification::LEVEL_INFO,
+                category: 'Tiket helpdesk',
+                idempotencyKey: "portal:ticket-triaged:{$ticket->id}:{$targetUnit->id}:unit:{$recipientId}",
+            );
+        }
 
         return $ticket->fresh();
     }
@@ -516,12 +794,16 @@ class TicketService
         }
 
         $now = now();
+        $slaDays = $this->resolveSlaDaysForTicket($ticket);
+        $newSlaDueAt = $this->router->calculateSlaDeadline($now, $slaDays, $this->upcomingHolidayDates($now));
 
-        DB::transaction(function () use ($requester, $ticket, $trimmedReason, $now): void {
+        DB::transaction(function () use ($requester, $ticket, $trimmedReason, $now, $newSlaDueAt): void {
             $ticket->update([
                 'status' => Ticket::STATUS_DIPROSES,
                 'resolved_at' => null,
                 'reopened_until' => null,
+                'sla_due_at' => $newSlaDueAt,
+                'sla_breached_at' => null,
             ]);
 
             TicketComment::query()->create([
@@ -549,6 +831,24 @@ class TicketService
                 ['status' => Ticket::STATUS_DIPROSES, 'reason' => $trimmedReason],
             );
         });
+
+        $code = $ticket->ticket_number ?? "#{$ticket->id}";
+        foreach ($this->resolveUnitRecipientIds($ticket->service_unit_id) as $recipientId) {
+            if ($recipientId === $requester->id) {
+                continue;
+            }
+
+            $this->notifications->create(
+                userId: $recipientId,
+                sourceModule: 'portal',
+                title: "Tiket {$code} dibuka kembali",
+                message: "{$requester->name}: \"".mb_strimwidth($trimmedReason, 0, 80, '...').'"',
+                url: route('portal.tickets.show', $ticket),
+                level: Notification::LEVEL_INFO,
+                category: 'Tiket helpdesk',
+                idempotencyKey: "portal:ticket-reopened:{$ticket->id}:{$now->timestamp}:unit:{$recipientId}",
+            );
+        }
 
         return $ticket->fresh();
     }
@@ -615,32 +915,13 @@ class TicketService
                 'occurred_at' => $ref,
             ]);
 
-            $recipientIds = [];
-            if ($ticket->service_unit_id !== null) {
-                $recipientIds = ServiceUnitMember::query()
-                    ->where('service_unit_id', $ticket->service_unit_id)
-                    ->where('is_coordinator', true)
-                    ->pluck('user_id')
-                    ->all();
-
-                if ($recipientIds === []) {
-                    $recipientIds = ServiceUnitMember::query()
-                        ->where('service_unit_id', $ticket->service_unit_id)
-                        ->pluck('user_id')
-                        ->all();
-                }
-            }
-
-            if ($recipientIds === []) {
-                $recipientIds = User::query()->where('role', Role::ADMIN_PORTAL)->pluck('id')->all();
-            }
-
+            $recipientIds = $this->resolveUnitRecipientIds($ticket->service_unit_id);
             $code = $ticket->ticket_number ?? "#{$ticket->id}";
             $unitName = $ticket->serviceUnit?->name ?? 'Triase admin';
 
             foreach ($recipientIds as $recipientId) {
                 $this->notifications->create(
-                    userId: (int) $recipientId,
+                    userId: $recipientId,
                     sourceModule: 'portal',
                     title: "Tiket lewat SLA: {$code}",
                     message: "{$ticket->topic} ({$unitName}) melewati target waktu penyelesaian.",
@@ -670,8 +951,11 @@ class TicketService
             ->count();
     }
 
-    /** @return Collection<int, Ticket> */
-    public function listForRequester(int $userId, string $tab = 'aktif'): Collection
+    /**
+     * @param  array{search?: ?string, category_id?: ?int, status?: ?string, service_type?: ?string}  $filters
+     * @return Collection<int, Ticket>
+     */
+    public function listForRequester(int $userId, string $tab = 'aktif', array $filters = []): Collection
     {
         $query = Ticket::query()
             ->with(['category', 'serviceUnit', 'rating'])
@@ -679,21 +963,31 @@ class TicketService
 
         if ($tab === 'selesai') {
             $query->where('status', Ticket::STATUS_SELESAI);
-        } else {
+        } elseif ($tab !== 'semua') {
             $query->where('status', '!=', Ticket::STATUS_SELESAI);
         }
+
+        $this->applyTicketFilters($query, $filters);
 
         return $query->latest('updated_at')->latest('id')->get();
     }
 
-    /** @return Collection<int, Ticket> */
-    public function listQueueForStaff(User $staff): Collection
+    /**
+     * @param  array{search?: ?string, category_id?: ?int, status?: ?string, service_unit_id?: ?int, service_type?: ?string, sla_breached?: ?bool, include_resolved?: ?bool}  $filters
+     * @return Collection<int, Ticket>
+     */
+    public function listQueueForStaff(User $staff, array $filters = []): Collection
     {
         $query = Ticket::query()
             ->with(['category', 'serviceUnit'])
-            ->where('status', '!=', Ticket::STATUS_SELESAI)
             ->orderByRaw('CASE WHEN sla_breached_at IS NOT NULL THEN 0 ELSE 1 END ASC')
             ->orderBy('created_at');
+
+        $statusFilter = $filters['status'] ?? null;
+        $includeResolved = (bool) ($filters['include_resolved'] ?? false);
+        if ($statusFilter === null && ! $includeResolved) {
+            $query->where('status', '!=', Ticket::STATUS_SELESAI);
+        }
 
         if (! $staff->hasRole(Role::ADMIN_PORTAL)) {
             $unitIds = $this->staffUnitIds($staff);
@@ -705,7 +999,20 @@ class TicketService
             $query->whereNotNull('service_unit_id');
         }
 
+        $this->applyTicketFilters($query, $filters);
+
         return $query->get();
+    }
+
+    /**
+     * Alias dari listQueueForStaff dengan dukungan filter opsional.
+     *
+     * @param  array{search?: ?string, category_id?: ?int, status?: ?string, service_unit_id?: ?int, service_type?: ?string, sla_breached?: ?bool, include_resolved?: ?bool}  $filters
+     * @return Collection<int, Ticket>
+     */
+    public function listForStaff(User $staff, array $filters = []): Collection
+    {
+        return $this->listQueueForStaff($staff, $filters);
     }
 
     /** @return Collection<int, Ticket> */
@@ -717,5 +1024,60 @@ class TicketService
             ->where('status', '!=', Ticket::STATUS_SELESAI)
             ->orderBy('created_at')
             ->get();
+    }
+
+    private function resolveSlaDaysForTicket(Ticket $ticket): int
+    {
+        $category = TicketCategory::query()
+            ->with(['routingRules' => fn ($q) => $q->where('is_active', true)])
+            ->find($ticket->category_id);
+
+        if ($category === null) {
+            return 3;
+        }
+
+        $resolved = $this->router->resolve(
+            $category->only(['redirect_url', 'redirect_label', 'route_by_prodi']),
+            $category->routingRules->map(fn ($r) => $r->only(['service_unit_id', 'prodi', 'sla_business_days', 'sla_hours', 'is_active']))->all(),
+            $ticket->requester_prodi,
+        );
+
+        return max(1, (int) $resolved['sla_business_days']);
+    }
+
+    /**
+     * @param  Builder<Ticket>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyTicketFilters($query, array $filters): void
+    {
+        $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+        if ($search !== '') {
+            $needle = '%'.mb_strtolower($search).'%';
+            $query->where(function ($q) use ($needle): void {
+                $q->whereRaw('LOWER(COALESCE(ticket_number, \'\')) LIKE ?', [$needle])
+                    ->orWhereRaw('LOWER(topic) LIKE ?', [$needle]);
+            });
+        }
+
+        if (! empty($filters['category_id'])) {
+            $query->where('category_id', (int) $filters['category_id']);
+        }
+
+        if (! empty($filters['status'])) {
+            $query->where('status', (string) $filters['status']);
+        }
+
+        if (! empty($filters['service_unit_id'])) {
+            $query->where('service_unit_id', (int) $filters['service_unit_id']);
+        }
+
+        if (! empty($filters['service_type'])) {
+            $query->where('service_type', (string) $filters['service_type']);
+        }
+
+        if (! empty($filters['sla_breached'])) {
+            $query->whereNotNull('sla_breached_at');
+        }
     }
 }

@@ -4,6 +4,7 @@ namespace App\Modules\Portal\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TicketComment extends Model
 {
@@ -20,5 +21,11 @@ class TicketComment extends Model
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class, 'ticket_id');
+    }
+
+    /** @return HasMany<TicketAttachment, $this> */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(TicketAttachment::class, 'comment_id');
     }
 }

@@ -5,6 +5,8 @@ namespace App\Modules\Portal\Services;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Modules\Portal\Domain\ServiceReportAggregator;
+use App\Modules\Portal\Models\ChatbotLog;
+use App\Modules\Portal\Models\Faq;
 use App\Modules\Portal\Models\ServiceUnit;
 use App\Modules\Portal\Models\Ticket;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -12,7 +14,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Layanan laporan kinerja layanan per unit tanpa data pribadi pelapor (POR-F-35, POR-AC-15.1, POR-NF-15).
+ * Layanan laporan kinerja layanan per unit dan ringkasan self-service KB/Chatbot
+ * tanpa data pribadi pelapor (POR-F-35, POR-AC-15.1, POR-NF-15).
  */
 class ServiceReportService
 {
@@ -51,29 +54,16 @@ class ServiceReportService
 
     /**
      * @return array{
-     *     rows: list<array{
-     *         unit_id: int,
-     *         unit_code: string,
-     *         unit_name: string,
-     *         total_tickets: int,
-     *         resolved_tickets: int,
-     *         avg_first_response_hours: float|null,
-     *         avg_resolution_hours: float|null,
-     *         sla_compliant_count: int,
-     *         sla_compliance_pct: float|null,
-     *         avg_rating: float|null,
-     *         rating_count: int
-     *     }>,
-     *     summary: array{
-     *         total_tickets: int,
-     *         resolved_tickets: int,
-     *         avg_first_response_hours: float|null,
-     *         avg_resolution_hours: float|null,
-     *         sla_compliant_count: int,
-     *         sla_compliance_pct: float|null,
-     *         avg_rating: float|null,
-     *         rating_count: int
-     *     }
+     *     rows: list<array<string, mixed>>,
+     *     summary: array<string, mixed>,
+     *     chatbot_summary: array{
+     *         chatbot_total: int,
+     *         helpful_pct: float|null,
+     *         converted_count: int,
+     *         deflection_pct: float|null,
+     *         top_faqs: list<array{id: int, question: string, service_unit_id: ?int, view_count: int, helpful_count: int, not_helpful_count: int}>
+     *     },
+     *     open_triage_count: int|null
      * }
      *
      * @throws AuthorizationException
@@ -101,6 +91,7 @@ class ServiceReportService
             ->select([
                 'id',
                 'service_unit_id',
+                'service_type',
                 'status',
                 'created_at',
                 'first_responded_at',
@@ -121,6 +112,7 @@ class ServiceReportService
         $ticketPayloads = $query->get()
             ->map(static fn (Ticket $ticket): array => [
                 'service_unit_id' => $ticket->service_unit_id,
+                'service_type' => $ticket->service_type,
                 'status' => $ticket->status,
                 'created_at' => $ticket->created_at,
                 'first_responded_at' => $ticket->first_responded_at,
@@ -138,7 +130,23 @@ class ServiceReportService
             ])
             ->all();
 
-        return $this->aggregator->aggregateByUnit($unitPayloads, $ticketPayloads);
+        $aggregated = $this->aggregator->aggregateByUnit($unitPayloads, $ticketPayloads);
+
+        $isAdminUnfiltered = $actor->hasRole(Role::ADMIN_PORTAL) && $unitId === null;
+        $chatbotSummary = $this->buildChatbotSummary($unitIds, $isAdminUnfiltered, $fromDate, $toDate);
+
+        $openTriageCount = $actor->hasRole(Role::ADMIN_PORTAL)
+            ? Ticket::query()
+                ->whereNull('service_unit_id')
+                ->where('status', '!=', Ticket::STATUS_SELESAI)
+                ->count()
+            : null;
+
+        return [
+            ...$aggregated,
+            'chatbot_summary' => $chatbotSummary,
+            'open_triage_count' => $openTriageCount,
+        ];
     }
 
     /**
@@ -202,5 +210,62 @@ class ServiceReportService
         fclose($stream);
 
         return $csv === false ? '' : $csv;
+    }
+
+    /**
+     * @param  list<int>  $unitIds
+     * @return array{
+     *     chatbot_total: int,
+     *     helpful_pct: float|null,
+     *     converted_count: int,
+     *     deflection_pct: float|null,
+     *     top_faqs: list<array{id: int, question: string, service_unit_id: ?int, view_count: int, helpful_count: int, not_helpful_count: int}>
+     * }
+     */
+    private function buildChatbotSummary(array $unitIds, bool $includeUnscopedForAdmin, ?string $fromDate, ?string $toDate): array
+    {
+        $logQuery = ChatbotLog::query();
+
+        if (! $includeUnscopedForAdmin) {
+            $logQuery->whereHas('matchedFaq', fn ($q) => $q->whereIn('service_unit_id', $unitIds));
+        }
+
+        if ($fromDate !== null && $fromDate !== '') {
+            $logQuery->where('created_at', '>=', Carbon::parse($fromDate)->startOfDay());
+        }
+
+        if ($toDate !== null && $toDate !== '') {
+            $logQuery->where('created_at', '<=', Carbon::parse($toDate)->endOfDay());
+        }
+
+        $chatbotTotal = (clone $logQuery)->count();
+        $helpfulRated = (clone $logQuery)->whereNotNull('helpful')->count();
+        $helpfulYes = (clone $logQuery)->where('helpful', true)->count();
+        $convertedCount = (clone $logQuery)->whereNotNull('converted_to_ticket_id')->count();
+
+        $topFaqs = Faq::query()
+            ->where('is_active', true)
+            ->when(! $includeUnscopedForAdmin, fn ($q) => $q->whereIn('service_unit_id', $unitIds))
+            ->orderByDesc('view_count')
+            ->orderByDesc('helpful_count')
+            ->limit(5)
+            ->get(['id', 'question', 'service_unit_id', 'view_count', 'helpful_count', 'not_helpful_count'])
+            ->map(static fn (Faq $faq): array => [
+                'id' => (int) $faq->id,
+                'question' => (string) $faq->question,
+                'service_unit_id' => $faq->service_unit_id !== null ? (int) $faq->service_unit_id : null,
+                'view_count' => (int) ($faq->getAttribute('view_count') ?? 0),
+                'helpful_count' => (int) ($faq->getAttribute('helpful_count') ?? 0),
+                'not_helpful_count' => (int) ($faq->getAttribute('not_helpful_count') ?? 0),
+            ])
+            ->all();
+
+        return [
+            'chatbot_total' => $chatbotTotal,
+            'helpful_pct' => $helpfulRated > 0 ? round(($helpfulYes / $helpfulRated) * 100, 1) : null,
+            'converted_count' => $convertedCount,
+            'deflection_pct' => $chatbotTotal > 0 ? round((($chatbotTotal - $convertedCount) / $chatbotTotal) * 100, 1) : null,
+            'top_faqs' => $topFaqs,
+        ];
     }
 }

@@ -29,4 +29,35 @@ class FaqMatcherTest extends TestCase
         $noMatch = $matcher->match('apakah ada parkir sepeda?', $faqs, 3);
         $this->assertSame([], $noMatch);
     }
+
+    public function test_stemming_afiks_indonesia_dengan_guard_panjang_akar_dan_sinonim_filkom(): void
+    {
+        $matcher = new FaqMatcher;
+        $faqs = [
+            ['id' => 1, 'question' => 'Prosedur bayar SPP kuliah', 'answer' => 'Bayar melalui VA.', 'keywords' => 'bayar spp', 'is_active' => true],
+            ['id' => 2, 'question' => 'Panduan akses e-learning BRONE', 'answer' => 'Login memakai akun UB.', 'keywords' => 'brone elearning', 'is_active' => true],
+            ['id' => 3, 'question' => 'Cek plagiasi Turnitin skripsi', 'answer' => 'Unggah naskah ke sistem.', 'keywords' => 'turnitin plagiasi', 'is_active' => true],
+            ['id' => 4, 'question' => 'Cara isi poin SKM', 'answer' => 'Input sertifikat di SIAM.', 'keywords' => 'skm poin', 'is_active' => true],
+        ];
+
+        // Afiks "pembayaran" -> akar "bayar" (5 huruf >= 4) dan sinonim "ukt" <-> "spp"
+        $uktMatches = $matcher->match('pembayaran ukt', $faqs, 3);
+        $this->assertNotEmpty($uktMatches);
+        $this->assertSame(1, $uktMatches[0]['id']);
+
+        // Sinonim "lms" <-> "brone" / "elearning"
+        $lmsMatches = $matcher->match('kendala login lms', $faqs, 3);
+        $this->assertNotEmpty($lmsMatches);
+        $this->assertSame(2, $lmsMatches[0]['id']);
+
+        // Sinonim "plagiat" / "plagiasi" <-> "turnitin"
+        $turnitinMatches = $matcher->match('cek turnitin', $faqs, 3);
+        $this->assertNotEmpty($turnitinMatches);
+        $this->assertSame(3, $turnitinMatches[0]['id']);
+
+        // Guard panjang akar < 4: kata pendek berafiks tidak dipotong sembarangan
+        $poinMatches = $matcher->match('poin kegiatan', $faqs, 3);
+        $this->assertNotEmpty($poinMatches);
+        $this->assertSame(4, $poinMatches[0]['id']);
+    }
 }

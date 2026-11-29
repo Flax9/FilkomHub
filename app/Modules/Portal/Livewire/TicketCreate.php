@@ -3,8 +3,12 @@
 namespace App\Modules\Portal\Livewire;
 
 use App\Modules\Portal\Domain\AudienceResolver;
+use App\Modules\Portal\Domain\FaqMatcher;
+use App\Modules\Portal\Domain\TopicRecommender;
+use App\Modules\Portal\Models\Faq;
 use App\Modules\Portal\Models\Ticket;
 use App\Modules\Portal\Models\TicketCategory;
+use App\Modules\Portal\Services\KnowledgeBaseService;
 use App\Modules\Portal\Services\TicketService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -36,6 +40,9 @@ class TicketCreate extends Component
 
     #[Url(as: 'dari_chatbot')]
     public bool $fromChatbot = false;
+
+    #[Url(as: 'chatbot_log')]
+    public ?int $chatbotLogId = null;
 
     #[Url(as: 'ruang')]
     public string $facilityRoomCode = '';
@@ -96,17 +103,22 @@ class TicketCreate extends Component
         }
     }
 
+    public function applyRecommendedCategory(int $categoryId): void
+    {
+        $this->categoryId = (string) $categoryId;
+    }
+
     public function submit(TicketService $tickets): void
     {
         $roomCode = $this->facilityRoomCode !== '' ? $this->facilityRoomCode : null;
+        $routing = ($this->categoryId !== '' && is_numeric($this->categoryId))
+            ? $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode)
+            : null;
 
-        if ($this->categoryId !== '' && is_numeric($this->categoryId)) {
-            $redirectPreview = $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode);
-            if ($redirectPreview['redirect_url'] !== null) {
-                $this->addError('categoryId', 'Kategori ini ditangani langsung melalui formulir Facility.');
+        if ($routing !== null && $routing['redirect_url'] !== null) {
+            $this->addError('categoryId', 'Kategori ini ditangani langsung melalui formulir Facility.');
 
-                return;
-            }
+            return;
         }
 
         $this->validate([
@@ -130,13 +142,6 @@ class TicketCreate extends Component
             'attachments.*.max' => 'Ukuran setiap lampiran maksimal 5 MB.',
         ]);
 
-        $routing = $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode);
-        if ($routing['redirect_url'] !== null) {
-            $this->addError('categoryId', 'Kategori ini ditangani langsung melalui formulir Facility.');
-
-            return;
-        }
-
         $ticket = $tickets->createTicket(
             auth()->user(),
             [
@@ -145,6 +150,7 @@ class TicketCreate extends Component
                 'requester_prodi' => $this->requesterProdi,
                 'topic' => $this->topic,
                 'description' => $this->description,
+                'chatbot_log_id' => $this->chatbotLogId,
             ],
             $this->attachments,
         );
@@ -153,13 +159,18 @@ class TicketCreate extends Component
         $this->createdTicketNumber = (string) $ticket->ticket_number;
         $this->createdUnitName = $ticket->serviceUnit?->name ?? 'Admin Portal (triase)';
         $this->createdServiceType = (string) $ticket->service_type;
-        $this->createdSlaDays = $routing['sla_business_days'];
+        $this->createdSlaDays = $routing['sla_business_days'] ?? 2;
 
-        $this->reset(['categoryId', 'serviceType', 'topic', 'description', 'attachments']);
+        $this->reset(['categoryId', 'serviceType', 'topic', 'description', 'attachments', 'chatbotLogId', 'fromChatbot']);
     }
 
-    public function render(TicketService $tickets): View
-    {
+    public function render(
+        TicketService $tickets,
+        KnowledgeBaseService $kb,
+        TopicRecommender $recommender,
+        FaqMatcher $faqMatcher,
+    ): View {
+        $user = auth()->user();
         $categories = TicketCategory::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -170,9 +181,64 @@ class TicketCreate extends Component
         );
 
         $roomCode = $this->facilityRoomCode !== '' ? $this->facilityRoomCode : null;
-        $routing = $this->categoryId !== ''
-            ? $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode)
+        $routing = ($this->categoryId !== '' && is_numeric($this->categoryId) && $user !== null)
+            ? $tickets->previewRouting((int) $this->categoryId, $user, $this->requesterProdi, $roomCode)
             : null;
+
+        $serviceAlerts = $user !== null ? $kb->activeServiceAlerts($user) : collect();
+
+        $topicRecommendations = [];
+        $trimmedTopic = trim($this->topic);
+        if (mb_strlen($trimmedTopic) >= 4) {
+            $categoryPayload = $categories->map(static fn (TicketCategory $cat): array => [
+                'id' => $cat->id,
+                'slug' => $cat->slug,
+                'name' => $cat->name,
+                'group_name' => $cat->group_name,
+                'is_active' => (bool) $cat->is_active,
+            ])->values()->all();
+
+            $topicRecommendations = $recommender->recommend($trimmedTopic, $categoryPayload, 2);
+        }
+
+        $deflectionFaqs = [];
+        if (mb_strlen($trimmedTopic) >= 4) {
+            $allFaqs = Faq::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'category_id', 'question', 'answer', 'keywords', 'is_active'])
+                ->map(static fn (Faq $faq): array => [
+                    'id' => $faq->id,
+                    'category_id' => $faq->category_id,
+                    'question' => $faq->question,
+                    'answer' => $faq->answer,
+                    'keywords' => $faq->keywords,
+                    'is_active' => (bool) $faq->is_active,
+                ])
+                ->all();
+
+            $deflectionFaqs = $faqMatcher->match($trimmedTopic, $allFaqs, 3);
+        }
+
+        if ($deflectionFaqs === [] && $this->categoryId !== '' && is_numeric($this->categoryId)) {
+            $deflectionFaqs = Faq::query()
+                ->where('is_active', true)
+                ->where('category_id', (int) $this->categoryId)
+                ->orderBy('sort_order')
+                ->limit(3)
+                ->get(['id', 'category_id', 'question', 'answer'])
+                ->map(static fn (Faq $faq): array => [
+                    'id' => $faq->id,
+                    'category_id' => $faq->category_id,
+                    'question' => $faq->question,
+                    'answer' => $faq->answer,
+                ])
+                ->all();
+        }
+
+        $duplicateTickets = ($user !== null && $this->categoryId !== '' && is_numeric($this->categoryId) && ($routing['redirect_url'] ?? null) === null)
+            ? $tickets->findActiveDuplicates((int) $user->id, (int) $this->categoryId)
+            : collect();
 
         return view('portal::livewire.ticket-create', [
             'categories' => $categories,
@@ -180,6 +246,10 @@ class TicketCreate extends Component
             'serviceTypes' => Ticket::SERVICE_TYPES,
             'prodiOptions' => AudienceResolver::TICKET_PRODI_OPTIONS,
             'routing' => $routing,
+            'serviceAlerts' => $serviceAlerts,
+            'topicRecommendations' => $topicRecommendations,
+            'deflectionFaqs' => $deflectionFaqs,
+            'duplicateTickets' => $duplicateTickets,
         ]);
     }
 }

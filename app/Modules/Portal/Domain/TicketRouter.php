@@ -82,14 +82,15 @@ final class TicketRouter
         ];
     }
 
-    public function calculateSlaDeadline(CarbonInterface $createdAt, int $businessDays): CarbonImmutable
+    public function calculateSlaDeadline(CarbonInterface $createdAt, int $businessDays, array $holidayDates = []): CarbonImmutable
     {
         $cursor = $createdAt->toImmutable();
         $remaining = max(0, $businessDays);
+        $holidayLookup = $holidayDates !== [] ? array_flip($holidayDates) : [];
 
         while ($remaining > 0) {
             $cursor = $cursor->addDay();
-            if (! $cursor->isWeekend()) {
+            if (! $cursor->isWeekend() && ! isset($holidayLookup[$cursor->format('Y-m-d')])) {
                 $remaining--;
             }
         }

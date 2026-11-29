@@ -17,7 +17,9 @@ use App\Modules\Portal\Livewire\AnnouncementDetail;
 use App\Modules\Portal\Livewire\AnnouncementManager;
 use App\Modules\Portal\Livewire\Calendar;
 use App\Modules\Portal\Livewire\Dashboard;
+use App\Modules\Portal\Livewire\FaqDetail;
 use App\Modules\Portal\Livewire\HelpCenter;
+use App\Modules\Portal\Livewire\KnowledgeBaseIndex;
 use App\Modules\Portal\Livewire\NotificationCenter;
 use App\Modules\Portal\Livewire\NotificationPreferences;
 use App\Modules\Portal\Livewire\RoutingAndFaqAdmin;
@@ -62,6 +64,8 @@ class PortalServiceProvider extends ServiceProvider
         Livewire::component('portal.notification-center', NotificationCenter::class);
         Livewire::component('portal.notification-preferences', NotificationPreferences::class);
         Livewire::component('portal.help-center', HelpCenter::class);
+        Livewire::component('portal.knowledge-base-index', KnowledgeBaseIndex::class);
+        Livewire::component('portal.faq-detail', FaqDetail::class);
         Livewire::component('portal.ticket-create', TicketCreate::class);
         Livewire::component('portal.ticket-list', TicketList::class);
         Livewire::component('portal.ticket-detail', TicketDetail::class);
@@ -115,7 +119,7 @@ class PortalServiceProvider extends ServiceProvider
             route: 'portal.help',
             icon: 'info',
             roles: Role::ALL,
-            active: 'portal.help',
+            active: 'portal.help*',
         );
 
         $navigation->add(

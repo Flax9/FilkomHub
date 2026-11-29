@@ -84,6 +84,8 @@ class ServiceReport extends Component
             'units' => $units,
             'rows' => $report['rows'],
             'summary' => $report['summary'],
+            'chatbotSummary' => $report['chatbot_summary'],
+            'openTriageCount' => $report['open_triage_count'],
             'csvUrl' => route('portal.manage.reports.csv', $csvQuery),
         ]);
     }

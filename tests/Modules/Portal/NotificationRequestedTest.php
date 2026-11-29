@@ -6,6 +6,7 @@ use App\Core\Contracts\Events\EscalationTicketRequested;
 use App\Core\Contracts\Events\NotificationRequested;
 use App\Core\Contracts\NotificationInbox;
 use App\Core\Models\Role;
+use App\Modules\Portal\Models\PortalEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -63,7 +64,7 @@ class NotificationRequestedTest extends TestCase
             'facility:maintenance:test-1',
         );
 
-        \App\Modules\Portal\Models\PortalEvent::query()->create([
+        PortalEvent::query()->create([
             'created_by' => $user->id,
             'title' => 'Seminar Karir',
             'category' => 'Seminar',
@@ -71,7 +72,7 @@ class NotificationRequestedTest extends TestCase
             'starts_at' => now()->addDay()->setTime(13, 0),
             'ends_at' => now()->addDay()->setTime(15, 0),
             'is_all_day' => false,
-            'status' => \App\Modules\Portal\Models\PortalEvent::STATUS_AKTIF,
+            'status' => PortalEvent::STATUS_AKTIF,
         ]);
 
         $this->actingAs($user)

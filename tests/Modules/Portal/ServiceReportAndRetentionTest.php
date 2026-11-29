@@ -9,6 +9,8 @@ use App\Modules\Portal\Livewire\ServiceReport;
 use App\Modules\Portal\Models\Announcement;
 use App\Modules\Portal\Models\AnnouncementAudience;
 use App\Modules\Portal\Models\AuditLog;
+use App\Modules\Portal\Models\ChatbotLog;
+use App\Modules\Portal\Models\Faq;
 use App\Modules\Portal\Models\Notification;
 use App\Modules\Portal\Models\Publisher;
 use App\Modules\Portal\Models\Rating;
@@ -17,6 +19,7 @@ use App\Modules\Portal\Models\ServiceUnitMember;
 use App\Modules\Portal\Models\Ticket;
 use App\Modules\Portal\Models\TicketAttachment;
 use App\Modules\Portal\Models\TicketCategory;
+use App\Modules\Portal\Services\ServiceReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -269,5 +272,123 @@ class ServiceReportAndRetentionTest extends TestCase
                 ->where('title', 'Pengumuman: Pengumuman Belum Waktunya Terbit')
                 ->count(),
         );
+    }
+
+    public function test_laporan_menyertakan_distribusi_jenis_layanan_ringkasan_chatbot_terlingkup_unit_tanpa_pii_dan_triase_admin(): void
+    {
+        $this->seed(PortalSeeder::class);
+
+        $admin = $this->userWithRole(Role::ADMIN_PORTAL);
+        $mahasiswa = $this->userWithRole(Role::MAHASISWA);
+        $stafLay01 = $this->userWithRole(Role::DOSEN);
+
+        $lay01 = ServiceUnit::query()->where('code', 'LAY-01')->firstOrFail();
+        $lay03 = ServiceUnit::query()->where('code', 'LAY-03')->firstOrFail();
+        $category = TicketCategory::query()->firstOrFail();
+
+        ServiceUnitMember::query()->create([
+            'service_unit_id' => $lay01->id,
+            'user_id' => $stafLay01->id,
+            'is_coordinator' => true,
+        ]);
+
+        // Tiket berbagai jenis layanan + 1 tiket triase terbuka (service_unit_id = null)
+        $tiketPertanyaan = Ticket::query()->create([
+            'ticket_number' => 'TK-2611-7101',
+            'student_id' => $mahasiswa->id,
+            'source_module' => 'portal',
+            'category_id' => $category->id,
+            'service_unit_id' => $lay01->id,
+            'service_type' => Ticket::SERVICE_TYPE_PERTANYAAN,
+            'topic' => 'Pertanyaan KRS',
+            'description' => 'Mohon info KRS.',
+            'status' => Ticket::STATUS_DIAJUKAN,
+            'sla_due_at' => now()->addDays(2),
+        ]);
+        Ticket::query()->create([
+            'ticket_number' => 'TK-2611-7102',
+            'student_id' => $mahasiswa->id,
+            'source_module' => 'portal',
+            'category_id' => $category->id,
+            'service_unit_id' => $lay01->id,
+            'service_type' => Ticket::SERVICE_TYPE_KELUHAN,
+            'topic' => 'Keluhan antrean',
+            'description' => 'Antrean lambat.',
+            'status' => Ticket::STATUS_DIPROSES,
+            'sla_due_at' => now()->addDays(2),
+        ]);
+        Ticket::query()->create([
+            'ticket_number' => 'TK-2611-7103',
+            'student_id' => $mahasiswa->id,
+            'source_module' => 'portal',
+            'category_id' => $category->id,
+            'service_unit_id' => null,
+            'service_type' => Ticket::SERVICE_TYPE_BANTUAN,
+            'topic' => 'Tiket butuh triase admin',
+            'description' => 'Belum ada unit.',
+            'status' => Ticket::STATUS_DIAJUKAN,
+            'sla_due_at' => now()->addDays(2),
+        ]);
+
+        $faqLay01 = Faq::query()->create([
+            'category_id' => $category->id,
+            'service_unit_id' => $lay01->id,
+            'slug' => 'faq-lay01-laporan',
+            'question' => 'Panduan resmi LAY-01 untuk laporan',
+            'answer' => 'Isi jawaban LAY-01.',
+            'is_active' => true,
+            'view_count' => 12,
+            'helpful_count' => 4,
+        ]);
+        $faqLay03 = Faq::query()->create([
+            'category_id' => $category->id,
+            'service_unit_id' => $lay03->id,
+            'slug' => 'faq-lay03-laporan',
+            'question' => 'Panduan resmi LAY-03 untuk laporan',
+            'answer' => 'Isi jawaban LAY-03.',
+            'is_active' => true,
+            'view_count' => 25,
+            'helpful_count' => 8,
+        ]);
+
+        $pertanyaanMentahRahasia = 'NIM saya 235150201110999 kenapa UKT belum lunas?';
+        ChatbotLog::query()->create([
+            'user_id' => $mahasiswa->id,
+            'question' => $pertanyaanMentahRahasia,
+            'matched_faq_id' => $faqLay01->id,
+            'helpful' => false,
+            'converted_to_ticket_id' => $tiketPertanyaan->id,
+        ]);
+        ChatbotLog::query()->create([
+            'user_id' => $mahasiswa->id,
+            'question' => 'Pertanyaan mentah khusus LAY-03',
+            'matched_faq_id' => $faqLay03->id,
+            'helpful' => true,
+            'converted_to_ticket_id' => null,
+        ]);
+
+        $reports = app(ServiceReportService::class);
+
+        // Admin Portal melihat open_triage_count dan seluruh service_type_counts
+        $adminReport = $reports->buildReport($admin);
+        $this->assertSame(1, $adminReport['open_triage_count']);
+        $this->assertSame(1, $adminReport['summary']['service_type_counts'][Ticket::SERVICE_TYPE_PERTANYAAN] ?? null);
+        $this->assertSame(1, $adminReport['summary']['service_type_counts'][Ticket::SERVICE_TYPE_KELUHAN] ?? null);
+        $this->assertSame(2, $adminReport['chatbot_summary']['chatbot_total']);
+        $this->assertSame(1, $adminReport['chatbot_summary']['converted_count']);
+
+        // Staf unit LAY-01 hanya melihat chatbot_summary milik LAY-01, open_triage_count = null, tanpa teks pertanyaan mentah/PII
+        $stafReport = $reports->buildReport($stafLay01);
+        $this->assertNull($stafReport['open_triage_count']);
+        $this->assertSame(1, $stafReport['chatbot_summary']['chatbot_total']);
+        $this->assertSame(1, $stafReport['chatbot_summary']['converted_count']);
+        $topFaqIds = array_column($stafReport['chatbot_summary']['top_faqs'], 'id');
+        $this->assertContains($faqLay01->id, $topFaqIds);
+        $this->assertNotContains($faqLay03->id, $topFaqIds);
+
+        $halamanLaporan = $this->actingAs($admin)->get(route('portal.manage.reports'));
+        $halamanLaporan->assertOk();
+        $halamanLaporan->assertDontSee($pertanyaanMentahRahasia);
+        $halamanLaporan->assertDontSee('235150201110999');
     }
 }

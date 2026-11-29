@@ -28,6 +28,41 @@
             </button>
         </div>
 
+        <div class="flex flex-wrap items-center gap-2 border-b border-line bg-ground/60 px-4 py-3">
+            <div class="min-w-[14rem] flex-1">
+                <label for="tl-search" class="sr-only">Cari nomor atau judul tiket</label>
+                <input id="tl-search" type="search" wire:model.live.debounce.300ms="search"
+                       placeholder="Cari nomor tiket atau judul..."
+                       class="min-h-10 w-full rounded-ctl border border-line bg-white px-3 py-1.5 text-sm text-ink">
+            </div>
+            <div>
+                <label for="tl-service-type" class="sr-only">Filter jenis layanan</label>
+                <select id="tl-service-type" wire:model.live="serviceTypeFilter"
+                        class="min-h-10 rounded-ctl border border-line bg-white px-3 py-1.5 text-sm text-ink">
+                    <option value="">Semua jenis layanan</option>
+                    @foreach ($serviceTypes as $type)
+                        <option value="{{ $type }}">{{ $type }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @if ($tab === 'aktif')
+                <div>
+                    <label for="tl-status" class="sr-only">Filter status</label>
+                    <select id="tl-status" wire:model.live="statusFilter"
+                            class="min-h-10 rounded-ctl border border-line bg-white px-3 py-1.5 text-sm text-ink">
+                        <option value="">Semua status aktif</option>
+                        <option value="Diajukan">Diajukan</option>
+                        <option value="Diproses">Diproses</option>
+                    </select>
+                </div>
+            @endif
+            @if ($hasActiveFilters)
+                <x-button type="button" variant="secondary" size="sm" wire:click="resetFilters">
+                    Reset
+                </x-button>
+            @endif
+        </div>
+
         @if ($tickets->isNotEmpty())
             <ul class="divide-y divide-line">
                 @foreach ($tickets as $ticket)
@@ -62,6 +97,18 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($tickets->hasPages())
+                <div class="border-t border-line px-4 py-3">
+                    {{ $tickets->links() }}
+                </div>
+            @endif
+        @elseif ($hasActiveFilters)
+            <x-empty-state icon="search-x" title="Tidak ada tiket yang cocok">
+                Coba ubah kata kunci pencarian atau hapus filter yang dipilih.
+                <div class="mt-3">
+                    <x-button type="button" variant="secondary" size="sm" wire:click="resetFilters">Reset filter</x-button>
+                </div>
+            </x-empty-state>
         @else
             <x-empty-state icon="inbox" :title="$tab === 'aktif' ? 'Tidak ada tiket aktif' : 'Belum ada tiket selesai'">
                 Coba tanya chatbot FAQ dulu sebelum mengajukan tiket baru.

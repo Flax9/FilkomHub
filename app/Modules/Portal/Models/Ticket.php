@@ -90,6 +90,12 @@ class Ticket extends Model
         return $this->hasMany(TicketAttachment::class, 'ticket_id');
     }
 
+    /** @return HasMany<TicketAttachment, $this> */
+    public function initialAttachments(): HasMany
+    {
+        return $this->hasMany(TicketAttachment::class, 'ticket_id')->whereNull('comment_id');
+    }
+
     /** @return HasOne<Rating, $this> */
     public function rating(): HasOne
     {
