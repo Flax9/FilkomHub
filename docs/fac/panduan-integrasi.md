@@ -1,8 +1,8 @@
 # Panduan integrasi FAC, POR, dan ADV ke main (draf)
 
-Status: **DRAF**, disusun 29 Nov 2026 untuk langkah *Integrasi sistem* sebelum Langkah 2 (testing).
-Belum ada merge, branch baru, atau push yang dilakukan. Semua perintah di bawah dijalankan oleh
-pemilik branch masing-masing.
+Status: **FAC dan POR sudah di `main`** (29 Nov 2026): PR #1 FAC (`a6ce66a`) dan PR #2 POR (`264938c`),
+terverifikasi di bagian 5a. ADV menunggu branch di-push. Semua perintah dijalankan oleh pemilik
+branch masing-masing.
 
 ## 1. Kondisi awal
 
@@ -122,6 +122,24 @@ di lingkungan lokal untuk memastikan urutan migrasi dari ketiga modul tidak sali
 | V9 | Email notifikasi Penting dari FAC (FAC-AC-03.5) | Tolak satu pengajuan, lalu periksa `portal.notification_deliveries` (kanal `email`) dan log mail | Ada baris kanal email berstatus terkirim untuk penerima |
 | V10 | Peran baru FAC bisa membuka Portal (K2) | Masuk sebagai Arif, Joko, Agus, Wahyu, lalu buka `/portal` dan pusat notifikasi | Tidak ada 403 |
 | V8 | Alur lintas modul | Manual: notifikasi Facility muncul di beranda Portal; menu tiap peran tidak saling hilang; helpdesk Portal mengarah ke formulir Facility (bila T-09 sudah) | Sesuai |
+
+## 5a. Hasil verifikasi FAC + POR (29 Nov 2026)
+
+Konflik POR diselesaikan ketua dev di `feature/por` (`a18adf3`) sesuai bagian 4a: versi POR untuk 4 berkas
+Portal, migrasi FAC `..._100001_...` dihapus (K1), 16 route Portal memakai `Role::ALL` (K2).
+
+| No | Hasil | Keterangan |
+|---|---|---|
+| V1 | Lulus | Semua service Up |
+| V2 | Lulus | `migrate:fresh --seed` tanpa galat (migrasi FAC, POR, ADV); `PortalSeeder` dijalankan terpisah juga lulus |
+| V3 | Lulus | 253 tes, 1007 assertion |
+| V4 | Lulus | Bagian dari V3 |
+| V5 | Lulus | Pint bersih |
+| V6 | Lulus | `npm run build` dari host; CSS 31,3 kB menjadi 35,8 kB karena kelas Tailwind dari view POR. **Wajib dijalankan sebelum V7** |
+| V7 | Lulus | Putaran 1: 111/112 (UI-FAC-37, beranda baru tidak menulis "Penting", K3); skrip disesuaikan; putaran 2: 112/112; putaran 3 setelah V6: 112/112 (bukti final) |
+| V8 | Sebagian | Notifikasi Facility tampil di beranda dan pusat notifikasi Portal; menu Portal dan Fasilitas tampil bersama; helpdesk ke formulir Facility menunggu T-09 |
+| V9 | Lulus | Notifikasi Penting dari FAC terkirim ke aplikasi dan email (log mail) |
+| V10 | Lulus | Arif, Joko, Agus, Wahyu: 200 di 7 halaman Portal, 403 di halaman admin Portal |
 
 ## 6. Setelah integrasi
 

@@ -1,5 +1,5 @@
 {
-  "dijalankan": "2026-11-28T19:35:40.067Z",
+  "dijalankan": "2026-11-29T05:56:46.205Z",
   "hasil": [
     {
       "id": "UI-FAC-01",
@@ -204,10 +204,8 @@
     {
       "id": "UI-FAC-26",
       "title": "Panel Hari ini di FILKOM",
-      "status": "Lulus dengan catatan",
-      "notes": [
-        "Dijalankan pukul 02:19 WIB di luar jam operasional, sehingga kotak ruang menampilkan \"Belum ada ruang kosong saat ini\" (perilaku benar). Kasus \"Kosong sekarang sampai …\" teruji di tes otomatis RoomSearchTest."
-      ],
+      "status": "Lulus",
+      "notes": [],
       "info": [],
       "shot": "UI-FAC-26.jpg"
     },

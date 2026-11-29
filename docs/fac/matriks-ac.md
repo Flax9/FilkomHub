@@ -1,6 +1,6 @@
 # Matriks ketertelusuran acceptance criteria FAC
 
-Disusun 29 Nov 2026. Memetakan 51 acceptance criteria Modul Facility (dokumen Tahap 1, Bagian C) ke tes
+Disusun 29 Nov 2026, diperbarui setelah integrasi FAC dan POR di `main`. Memetakan 51 acceptance criteria Modul Facility (dokumen Tahap 1, Bagian C) ke tes
 otomatis PHPUnit dan skenario uji antarmuka (`docs/fac/uji-antarmuka.md`). Hasil tes ada di `TESTING.md`;
 hasil uji antarmuka ada di `docs/fac/log-uji-d-putaran-2.md`.
 
@@ -8,9 +8,9 @@ Status:
 
 | Status | Arti | Jumlah |
 |---|---|---|
-| Teruji | Ada tes otomatis dan/atau skenario uji antarmuka yang lulus untuk seluruh isi AC | 46 |
+| Teruji | Ada tes otomatis dan/atau skenario uji antarmuka yang lulus untuk seluruh isi AC | 47 |
 | Sebagian | Fungsi teruji, tetapi ada bagian (kinerja, konkurensi sungguhan) yang diukur di Langkah 2 | 2 |
-| Menunggu integrasi | Sisi FAC teruji; bagian lain dikerjakan modul Portal dan diverifikasi setelah merge | 2 |
+| Menunggu integrasi | Sisi FAC teruji; bagian lain dikerjakan modul Portal dan diverifikasi setelah merge | 1 |
 | Langkah 4 | Diukur saat evaluasi kualitas karena bergantung pada deployment | 1 |
 | **Total** | | **51** |
 
@@ -39,7 +39,7 @@ berkas (inventaris di `TESTING.md`). Semua kelas ada di `tests/Modules/Facility/
 | FAC-AC-03.2 | Pengingat 1 jam sebelum mulai berisi ruang, waktu, tautan | `BookingReminderTest` | UI-FAC-66 | Teruji | – |
 | FAC-AC-03.3 | Event terkirim ulang dengan kunci sama hanya jadi satu notifikasi | (Portal) `NotificationRequestedTest::test_event_berulang_dengan_kunci_sama_hanya_jadi_satu_notifikasi`<br>`BookingReminderTest::test_pengingat_tidak_dikirim_dua_kali` | UI-FAC-67 | Teruji | Implementasi Portal di branch POR juga idempoten (unique index dan pengecekan kunci) |
 | FAC-AC-03.4 | Portal tidak terjangkau: gagal dicatat, dicoba ulang, status booking tetap | `NotificationDeliveryFailureTest::test_notifikasi_ke_portal_lewat_antrean_sehingga_booking_tidak_menunggu_portal`<br>`NotificationDeliveryFailureTest::test_portal_tidak_terjangkau_dicatat_dicoba_ulang_dan_status_booking_tetap` | – | Teruji | Worker `queue` `--tries=3 --backoff=10`; setelah gagal 3 kali event tersimpan di `core.failed_jobs` |
-| FAC-AC-03.5 | Penolakan bertingkat Penting: dikirim ke aplikasi dan email | `BookingApprovalServiceTest::test_tolak_wajib_beralasan_dan_alasan_dikirim_ke_pemesan` | UI-FAC-54 | Menunggu integrasi | Sisi FAC teruji (tingkat Penting). Email dikirim Portal: branch POR punya `DeliverNotificationEmailJob` dan tingkat Penting selalu ke email. Diverifikasi setelah merge (panduan integrasi V9) |
+| FAC-AC-03.5 | Penolakan bertingkat Penting: dikirim ke aplikasi dan email | `BookingApprovalServiceTest::test_tolak_wajib_beralasan_dan_alasan_dikirim_ke_pemesan` | UI-FAC-54 | Teruji | Email dikirim Portal (`DeliverNotificationEmailJob`; tingkat Penting selalu ke email). Diverifikasi di `main` setelah integrasi (panduan integrasi V9, TESTING.md T-LOG-27): kanal `in_app` dan `email` terkirim, email tercatat di log mail. SMTP sungguhan di Langkah 5 |
 | **US-04 Persetujuan booking** | | | | | |
 | FAC-AC-04.1 | Pengajuan masuk antrean admin unit pemilik ruang | `ApprovalQueueTest`, `BookingApprovalServiceTest`, `BookingServiceTest` | UI-FAC-35, UI-FAC-36 | Teruji | – |
 | FAC-AC-04.2 | Antrean menampilkan data kegiatan, jenis, aturan ruang | `BookingApprovalServiceTest::test_antrean_hanya_berisi_ruang_unit_admin`<br>`BookingApprovalServiceTest::test_admin_unit_lain_tidak_boleh_memutuskan`<br>`ApprovalQueueTest` | UI-FAC-45, UI-FAC-46 | Teruji | – |
@@ -88,6 +88,5 @@ berkas (inventaris di `TESTING.md`). Semua kelas ada di `tests/Modules/Facility/
 |---|---|---|
 | 01.1 | Uji beban P95 ≤ 2 detik (k6) | Langkah 2 |
 | 02.4 | Uji konkurensi dua koneksi database sungguhan | Langkah 2 |
-| 02.7 | Portal memakai `FacilityLinks::bookingForm()` dan `damageReport()` dengan `SOURCE_HELPDESK` (T-09) | Integrasi POR |
-| 03.5 | Periksa email notifikasi Penting dari FAC setelah merge POR (panduan integrasi V9) | Integrasi POR |
+| 02.7 | Portal memakai `FacilityLinks::bookingForm()` dan `damageReportForm()` dengan `SOURCE_HELPDESK` (T-09) | Integrasi POR |
 | 11.5 | Ukur TLS dan enkripsi data pribadi | Langkah 4 |

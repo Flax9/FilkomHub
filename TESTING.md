@@ -25,7 +25,7 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah uji antarmuka (D) otomatis, perbaikan DEF-05, dan matriks ketertelusuran AC.
+Status per 29 November 2026, setelah FAC dan POR digabung ke `main` dan diverifikasi (T-LOG-27).
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
@@ -342,6 +342,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **Matriks: 46 Teruji, 2 Sebagian (01.1 kinerja, 02.4 konkurensi sungguhan, keduanya Langkah 2), 2 Menunggu integrasi (02.7, 03.5), 1 Langkah 4 (11.5).** Seluruh suite **209 lulus (661 assertion)**; Pint lulus. Branch POR: 4 konflik teks, 1 konflik migrasi tersembunyi, 16 route Portal menolak peran baru FAC (rincian di `docs/fac/panduan-integrasi.md` bagian 4a) |
 | Catatan | FAC-AC-03.5 (email) dipenuhi Portal: branch POR punya `DeliverNotificationEmailJob` dan tingkat Penting selalu ke email; diverifikasi setelah merge. Saat menulis tes 03.4, satu percobaan macet karena `tearDown` memanggil `clear()` pada antrean palsu; diperbaiki dan worker diberi `--max-time` |
 
+### T-LOG-27 · 29 Nov 2026 · Verifikasi integrasi FAC dan POR di main
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev |
+| Cakupan | `main` setelah PR #1 (FAC, `a6ce66a`) dan PR #2 (POR, `264938c`); pemeriksaan V1 s.d. V10 di `docs/fac/panduan-integrasi.md` |
+| Cara | Konflik POR diselesaikan di `feature/por` (versi POR untuk 4 berkas Portal, migrasi `..._100001_...` FAC dihapus, 16 route Portal memakai `Role::ALL`), lalu digabung lewat PR. Di `main`: `migrate:fresh --seed` dan `PortalSeeder`; skrip Playwright untuk akses Portal per peran; penolakan BK-DEMO-0003 lewat `BookingApprovalService` lalu periksa `portal.notification_deliveries` dan log mail; uji antarmuka penuh (`uji-antarmuka.mjs`) tiga putaran |
+| Hasil | **Semua lulus.** V2: migrasi FAC, POR, ADV dan semua seeder tanpa galat. V3: **253 tes, 1007 assertion** (FAC + POR). V5: Pint lulus. V10: Arif, Joko, Agus, Wahyu (dan Rani) mendapat 200 di 7 halaman Portal, 403 di halaman admin Portal. V9: notifikasi Penting dari FAC punya kanal `in_app` dan `email` berstatus terkirim; email "[Penting] Booking ditolak: Seminar Karier BEM" beserta alasan tercatat di log mail (`MAIL_MAILER=log`). V6: `npm run build` dari host berhasil; CSS bertambah 31,3 kB menjadi 35,8 kB karena kelas Tailwind dari view POR. V7 putaran 1 (11.55): 111/112 (UI-FAC-37 gagal karena beranda Portal baru tidak menulis "Penting"); skrip disesuaikan; putaran 2 (12.15): 112/112, tetapi aset CSS belum dibangun ulang; **putaran 3 (12.36–12.56) dengan aset baru: 112/112 (105 lulus, 7 dengan catatan)**, bukti di `docs/fac/bukti-uji/` dari putaran ini |
+| Catatan | Setiap kali view modul lain bertambah, aset harus dibangun ulang (`npm run build` dari host, T-06) sebelum uji antarmuka. Email belum dikirim lewat SMTP sungguhan (Langkah 5). Temuan di modul Portal untuk rekan POR dicatat sebagai T-13 di `docs/fac/catatan-tertunda.md`. FAC-AC-03.5 kini Teruji; FAC-AC-02.7 masih menunggu T-09 |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-05 sudah diverifikasi).
@@ -362,8 +372,8 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 
 | Jenis | Cakupan | Rencana |
 |---|---|---|
-| Integrasi Portal | FAC-AC-02.7 (helpdesk memakai `FacilityLinks`, T-09) dan FAC-AC-03.5 (email notifikasi Penting) | Setelah merge POR, panduan integrasi V9 dan V10 |
-| Sisa uji antarmuka | UI-FAC-26 di hari kerja 07.00–09.59; CSV/XLSX UI-FAC-92/93 dibuka di Excel; tampilan kontrol tanggal/jam/berkas di browser berbahasa Indonesia | Manual oleh ketua dev; uji otomatis lainnya sudah lulus (T-LOG-24) |
+| Integrasi Portal | FAC-AC-02.7 (helpdesk memakai `FacilityLinks`, T-09) | Setelah rekan POR mengerjakan T-09 |
+| Sisa uji antarmuka | CSV/XLSX UI-FAC-92/93 dibuka di Excel; tampilan kontrol tanggal/jam/berkas di browser berbahasa Indonesia | Manual oleh ketua dev; uji otomatis lainnya sudah lulus (T-LOG-24) |
 | Konkurensi sungguhan | Dua pengajuan bersamaan lewat dua koneksi database (FAC-AC-02.4, FAC-NF-07) | Langkah 2; saat ini yang teruji adalah pengaman database ketika pemeriksaan aplikasi terlewati |
 | Kinerja | P95 ≤ 2 detik pada 300 pengguna (FAC-NF-02, 03) | k6, Langkah 2 |
 | Aksesibilitas | WCAG 2.1 AA, 360–1920 px (FAC-NF-05) | Lighthouse atau axe, Langkah 2 |
