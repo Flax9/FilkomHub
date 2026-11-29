@@ -26,7 +26,7 @@ class ServiceReportService
 
     public function canViewReport(User $user): bool
     {
-        if ($user->hasRole(Role::ADMIN_PORTAL)) {
+        if ($user->hasRole(Role::ADMIN_PORTAL) || $user->hasRole(Role::PIMPINAN)) {
             return true;
         }
 
@@ -40,7 +40,7 @@ class ServiceReportService
     {
         $query = ServiceUnit::query()->orderBy('code');
 
-        if (! $user->hasRole(Role::ADMIN_PORTAL)) {
+        if (! $user->hasRole(Role::ADMIN_PORTAL) && ! $user->hasRole(Role::PIMPINAN)) {
             $unitIds = $this->tickets->staffUnitIds($user);
             if ($unitIds === []) {
                 return collect();
