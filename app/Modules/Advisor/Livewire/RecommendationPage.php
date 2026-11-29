@@ -4,6 +4,7 @@ namespace App\Modules\Advisor\Livewire;
 
 use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\Course;
+use App\Modules\Advisor\Services\Recommendation;
 use App\Modules\Advisor\Services\RecommendationService;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -32,6 +33,9 @@ class RecommendationPage extends Component
 
     public bool $messageOk = true;
 
+    /** Rekomendasi yang sudah dihitung pada permintaan ini (tidak dikirim ke peramban). */
+    private ?Recommendation $current = null;
+
     public function add(string $code, RecommendationService $recommendations): void
     {
         $profile = AcademicProfile::query()->where('student_id', auth()->id())->firstOrFail();
@@ -52,6 +56,23 @@ class RecommendationPage extends Component
         }
     }
 
+    /**
+     * "Membantu" / "Tidak membantu" (ADV-AC-03.5, DEF-ADV-024). Profil dan rekomendasi selalu milik
+     * pengguna yang login; tidak ada parameter mahasiswa, jadi tidak bisa menilai atas nama orang lain.
+     */
+    public function rate(string $value, RecommendationService $recommendations): void
+    {
+        $profile = AcademicProfile::query()->where('student_id', auth()->id())->firstOrFail();
+        $this->current = $recommendations->forProfile($profile);
+
+        try {
+            $recommendations->rate($profile, $this->current, $value);
+            $this->dispatch('toast', message: 'Terima kasih atas penilaian Anda');
+        } catch (DomainException $e) {
+            $this->flash(false, $e->getMessage());
+        }
+    }
+
     /** Indikator proses selama menunggu AI (DEF-ADV-016). */
     public function placeholder(): View
     {
@@ -61,10 +82,14 @@ class RecommendationPage extends Component
     public function render(RecommendationService $recommendations): View
     {
         $profile = AcademicProfile::query()->where('student_id', auth()->id())->first();
-        $recommendation = $profile ? $recommendations->forProfile($profile) : null;
+        // Dipakai ulang bila rate() sudah menghitung rekomendasi pada permintaan ini (satu panggilan AI).
+        $recommendation = $this->current ?? ($profile ? $recommendations->forProfile($profile) : null);
         $this->suggested = $recommendation ? array_column($recommendation->courses, 'code') : [];
 
-        return view('advisor::livewire.recommendation', ['rec' => $recommendation]);
+        return view('advisor::livewire.recommendation', [
+            'rec' => $recommendation,
+            'feedback' => $recommendation ? $recommendations->feedbackFor($profile, $recommendation->targetPath) : null,
+        ]);
     }
 
     private function flash(bool $ok, string $message): void

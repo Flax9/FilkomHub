@@ -3,7 +3,9 @@
 namespace App\Modules\Advisor\Services;
 
 use App\Modules\Advisor\Models\AcademicProfile;
+use App\Modules\Advisor\Models\AuditLog;
 use App\Modules\Advisor\Models\Course;
+use App\Modules\Advisor\Models\RecommendationFeedback;
 use App\Modules\Advisor\Models\StudyPlan;
 use App\Modules\Advisor\Services\Ai\AIAdapter;
 use App\Modules\Advisor\Services\Ai\CareerFeatureExtractor;
@@ -64,6 +66,51 @@ class RecommendationService
      *
      * @throws DomainException pesan ramah bila gagal
      */
+    /**
+     * Penilaian "Membantu"/"Tidak membantu" atas rekomendasi jalur (ADV-AC-03.5, DEF-ADV-024). Satu penilaian
+     * per (profil, semester, jalur), boleh diubah; setiap simpan/ubah tercatat di audit. Profil selalu milik
+     * pemanggil (komponen memakai auth()->id()), jadi tidak ada penilaian atas nama mahasiswa lain.
+     *
+     * @throws DomainException nilai tidak dikenal
+     */
+    public function rate(AcademicProfile $profile, Recommendation $recommendation, string $value): RecommendationFeedback
+    {
+        if (! array_key_exists($value, RecommendationFeedback::VALUES)) {
+            throw new DomainException('Pilihan penilaian tidak dikenal.');
+        }
+
+        $feedback = $this->feedbackFor($profile, $recommendation->targetPath) ?? new RecommendationFeedback([
+            'profile_id' => $profile->id,
+            'student_id' => $profile->student_id,
+            'semester' => $profile->current_semester,
+            'path' => $recommendation->targetPath,
+        ]);
+        $old = $feedback->exists ? ['nilai' => $feedback->value, 'sumber' => $feedback->source, 'model_version' => $feedback->model_version] : null;
+
+        $feedback->fill([
+            'source' => $recommendation->career->source,
+            'model_version' => $recommendation->career->modelVersion,
+            'value' => $value,
+            'rated_at' => now(),
+        ])->save();
+
+        AuditLog::record($profile->student_id, 'rekomendasi.dinilai', 'recommendation_feedback', $feedback->id, $old, [
+            'jalur' => $feedback->path, 'semester' => $feedback->semester, 'nilai' => $value,
+            'sumber' => $feedback->source, 'model_version' => $feedback->model_version,
+        ]);
+
+        return $feedback;
+    }
+
+    public function feedbackFor(AcademicProfile $profile, string $path): ?RecommendationFeedback
+    {
+        return RecommendationFeedback::query()
+            ->where('profile_id', $profile->id)
+            ->where('semester', $profile->current_semester)
+            ->where('path', $path)
+            ->first();
+    }
+
     public function addToPlan(AcademicProfile $profile, string $code): StudyPlan
     {
         $course = Course::query()->where('curriculum_id', $profile->curriculum_id)->where('code', $code)->first();

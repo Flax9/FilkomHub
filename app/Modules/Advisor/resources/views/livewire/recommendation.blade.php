@@ -83,7 +83,19 @@
                         </div>
                     @endif
                 </div>
-                <p class="mt-4 border-t border-line pt-2 text-xs text-ink-mute">Hasil rekomendasi, bukan keputusan akademik. Diskusikan pilihan jalur dengan Dosen PA.</p>
+                {{-- Penilaian rekomendasi (ADV-AC-03.5, DEF-ADV-024); boleh diubah. --}}
+                <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm" role="group" aria-labelledby="rec-feedback-label" data-testid="rec-feedback">
+                    <span id="rec-feedback-label" class="mr-1 text-ink">Apakah rekomendasi ini membantu?</span>
+                    @foreach (\App\Modules\Advisor\Models\RecommendationFeedback::VALUES as $value => $label)
+                        @php($chosen = $feedback?->value === $value)
+                        <x-button size="sm" :variant="$chosen ? 'primary' : 'secondary'" wire:click="rate('{{ $value }}')" wire:loading.attr="disabled"
+                                  aria-pressed="{{ $chosen ? 'true' : 'false' }}">{{ $label }}</x-button>
+                    @endforeach
+                    @if ($feedback)
+                        <span class="text-xs text-ink-mute" role="status">Penilaian Anda: {{ $feedback->label() }}. Anda dapat mengubahnya.</span>
+                    @endif
+                </div>
+                <p class="mt-3 text-xs text-ink-mute">Hasil rekomendasi, bukan keputusan akademik. Diskusikan pilihan jalur dengan Dosen PA.</p>
             </x-card>
 
             {{-- b. Skill gap terhadap jalur. Mode cadangan: disembunyikan disertai pesan (SCR-21b, ADV-AC-03.4, DEF-ADV-023). --}}
