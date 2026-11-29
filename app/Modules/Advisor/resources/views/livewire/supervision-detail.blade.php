@@ -3,6 +3,9 @@
     <x-page-header :title="$student->name" subtitle="Kemajuan studi dan rencana studi mahasiswa bimbingan.">
         <x-slot:actions>
             <x-button variant="secondary" size="sm" :href="route('advisor.supervision')">Kembali ke daftar</x-button>
+            @if ($summary)
+                <x-button variant="secondary" size="sm" :href="route('advisor.summary.pdf', $student->id)">Unduh ringkasan studi (PDF)</x-button>
+            @endif
         </x-slot:actions>
     </x-page-header>
 
