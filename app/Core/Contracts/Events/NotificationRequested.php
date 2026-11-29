@@ -14,8 +14,13 @@ use Illuminate\Foundation\Events\Dispatchable;
  *   NotificationRequested::dispatch($userId, 'facility', 'Booking disetujui', '...', route(...),
  *       NotificationRequested::LEVEL_PENTING, "facility:booking-approved:{$booking->id}:1");
  *
- * Kunci idempotensi berformat <modul>:<event>:<id>:<versi>. Event dengan kunci yang sama
- * hanya menghasilkan satu notifikasi, sehingga aman dikirim ulang (FAC-AC-03.3, FAC-NF-11).
+ * Field opsional (ditambahkan tanpa mengubah pemanggil lama):
+ * - level: LEVEL_INFO (bawaan) atau LEVEL_PENTING. Notifikasi penting selalu dikirim ke aplikasi
+ *   dan email (POR-F-16), misalnya booking ditolak atau early warning akademik. Pakai konstanta,
+ *   bukan string literal (nilainya dibaca Portal: 'Info' / 'Penting').
+ * - idempotency_key: berformat <modul>:<event>:<id>:<versi>. Event dengan kunci yang sama hanya
+ *   menghasilkan satu notifikasi, sehingga aman dikirim ulang (FAC-AC-03.3, FAC-NF-11, PLT-NF-10,
+ *   POR-F-14).
  */
 final class NotificationRequested
 {
@@ -26,6 +31,8 @@ final class NotificationRequested
     public const LEVEL_INFO = 'Info';
 
     public const LEVEL_PENTING = 'Penting'; // selalu dikirim ke aplikasi dan email
+
+    public const LEVELS = [self::LEVEL_INFO, self::LEVEL_PENTING];
 
     public function __construct(
         public readonly int $user_id,          // penerima (core.users.id)

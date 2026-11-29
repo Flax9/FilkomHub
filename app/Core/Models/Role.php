@@ -31,6 +31,12 @@ class Role extends Model
     /** Pimpinan fakultas: laporan agregat (FAC-F-15, POR). */
     public const PIMPINAN = 'pimpinan';
 
+    /** Staf Unit Layanan Terpadu: memverifikasi dokumen portofolio (ADV-F-08). */
+    public const STAF_ULT = 'staf_ult';
+
+    /** Staf Akademik: mengelola parameter regulasi (ADV-F-13). */
+    public const STAF_AKADEMIK = 'staf_akademik';
+
     /** Semua kode peran yang valid, urut tampil. */
     public const ALL = [
         self::MAHASISWA,
@@ -41,6 +47,8 @@ class Role extends Model
         self::PETUGAS_KEAMANAN,
         self::PETUGAS_PEMELIHARAAN,
         self::PIMPINAN,
+        self::STAF_ULT,
+        self::STAF_AKADEMIK,
     ];
 
     protected $table = 'core.roles';

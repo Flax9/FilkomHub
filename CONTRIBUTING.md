@@ -7,7 +7,7 @@ Tiga anggota tim mengerjakan tiga modul secara paralel. Aturan di bawah menjaga 
 | Anggota | Boleh mengubah | Branch |
 |---|---|---|
 | Pemilik FAC | `app/Modules/Facility/**`, `tests/Modules/Facility/**` | `feature/fac` |
-| Pemilik ADV | `app/Modules/Advisor/**`, `tests/Modules/Advisor/**` | `feature/adv` |
+| Pemilik ADV | `app/Modules/Advisor/**`, `tests/Modules/Advisor/**`, `ai-service/**` (layanan AI Advisor) | `feature/adv` |
 | Pemilik POR | `app/Modules/Portal/**`, `tests/Modules/Portal/**` | `feature/por` |
 
 **Setiap anggota hanya mengubah folder modulnya sendiri.** Jangan mengedit modul lain meskipun perubahannya kecil. Bila Anda butuh sesuatu dari modul lain, minta lewat kontrak (bagian 2).
@@ -20,6 +20,7 @@ Yang termasuk bersama:
 - `resources/views/layouts`, `resources/views/components`, `resources/css`, `tailwind.config.js`
 - `database/migrations` (schema dan tabel core), `database/seeders`
 - `config/`, `bootstrap/`, `routes/web.php`, `docker/`, `docker-compose.yml`, `composer.json`, `package.json`, `phpunit.xml`
+  (termasuk definisi service `ai-service` di `docker-compose.yml`; isi folder `ai-service/` sendiri adalah wilayah ADV)
 
 Aturannya:
 

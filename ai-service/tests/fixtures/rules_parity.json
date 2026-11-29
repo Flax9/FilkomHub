@@ -1,0 +1,2145 @@
+{
+  "keterangan": "DIHASILKAN oleh python -m app.fixture_tool. Acuan paritas aturan fallback rule_only (app/rules.py + app/consistency.py) dengan RuleOnlyAIAdapter (Laravel). Jangan diedit manual.",
+  "jalur": [
+    {
+      "id": "ulang_dan_portofolio",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 3.16,
+        "nilai_rumpun_data_ai": 4.0,
+        "nilai_rumpun_jaringan_keamanan": 2.4375,
+        "nilai_rumpun_sistem_informasi": 3.5384615384615383,
+        "nilai_rumpun_uiux": 3.5,
+        "n_sertifikat_pemrograman": 1,
+        "n_sertifikat_data_ai": 1,
+        "n_sertifikat_jaringan_keamanan": 0,
+        "n_sertifikat_sistem_informasi": 0,
+        "n_sertifikat_uiux": 0,
+        "skor_prestasi": 2,
+        "n_workshop_seminar": 2,
+        "skm_total": 110,
+        "ipk_kumulatif": 3.28
+      },
+      "expected": "data_ai"
+    },
+    {
+      "id": "pembulatan_tengah",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 3.0,
+        "nilai_rumpun_data_ai": 0.0,
+        "nilai_rumpun_jaringan_keamanan": 0.0,
+        "nilai_rumpun_sistem_informasi": 0.0,
+        "nilai_rumpun_uiux": 0.0,
+        "n_sertifikat_pemrograman": 0,
+        "n_sertifikat_data_ai": 0,
+        "n_sertifikat_jaringan_keamanan": 0,
+        "n_sertifikat_sistem_informasi": 0,
+        "n_sertifikat_uiux": 0,
+        "skor_prestasi": 0,
+        "n_workshop_seminar": 0,
+        "skm_total": 0,
+        "ipk_kumulatif": 3.13
+      },
+      "expected": "software_engineering"
+    },
+    {
+      "id": "semester_9_berjalan",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 3.0,
+        "nilai_rumpun_data_ai": 0.0,
+        "nilai_rumpun_jaringan_keamanan": 1.0,
+        "nilai_rumpun_sistem_informasi": 0.0,
+        "nilai_rumpun_uiux": 0.0,
+        "n_sertifikat_pemrograman": 0,
+        "n_sertifikat_data_ai": 0,
+        "n_sertifikat_jaringan_keamanan": 0,
+        "n_sertifikat_sistem_informasi": 0,
+        "n_sertifikat_uiux": 0,
+        "skor_prestasi": 0,
+        "n_workshop_seminar": 0,
+        "skm_total": 0,
+        "ipk_kumulatif": 2.13
+      },
+      "expected": "software_engineering"
+    },
+    {
+      "id": "semester_pertama",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 0.0,
+        "nilai_rumpun_data_ai": 0.0,
+        "nilai_rumpun_jaringan_keamanan": 0.0,
+        "nilai_rumpun_sistem_informasi": 0.0,
+        "nilai_rumpun_uiux": 0.0,
+        "n_sertifikat_pemrograman": 0,
+        "n_sertifikat_data_ai": 0,
+        "n_sertifikat_jaringan_keamanan": 0,
+        "n_sertifikat_sistem_informasi": 0,
+        "n_sertifikat_uiux": 0,
+        "skor_prestasi": 0,
+        "n_workshop_seminar": 0,
+        "skm_total": 0,
+        "ipk_kumulatif": 0.0
+      },
+      "expected": "software_engineering"
+    },
+    {
+      "id": "seri_si_uiux",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 0.0,
+        "nilai_rumpun_data_ai": 0.0,
+        "nilai_rumpun_jaringan_keamanan": 0.0,
+        "nilai_rumpun_sistem_informasi": 3.0,
+        "nilai_rumpun_uiux": 3.0,
+        "n_sertifikat_pemrograman": 0.0,
+        "n_sertifikat_data_ai": 0.0,
+        "n_sertifikat_jaringan_keamanan": 0.0,
+        "n_sertifikat_sistem_informasi": 0.0,
+        "n_sertifikat_uiux": 0.0,
+        "skor_prestasi": 0.0,
+        "n_workshop_seminar": 0.0,
+        "skm_total": 0.0,
+        "ipk_kumulatif": 0.0
+      },
+      "expected": "sistem_informasi"
+    },
+    {
+      "id": "semua_nol",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 0.0,
+        "nilai_rumpun_data_ai": 0.0,
+        "nilai_rumpun_jaringan_keamanan": 0.0,
+        "nilai_rumpun_sistem_informasi": 0.0,
+        "nilai_rumpun_uiux": 0.0,
+        "n_sertifikat_pemrograman": 0.0,
+        "n_sertifikat_data_ai": 0.0,
+        "n_sertifikat_jaringan_keamanan": 0.0,
+        "n_sertifikat_sistem_informasi": 0.0,
+        "n_sertifikat_uiux": 0.0,
+        "skor_prestasi": 0.0,
+        "n_workshop_seminar": 0.0,
+        "skm_total": 0.0,
+        "ipk_kumulatif": 0.0
+      },
+      "expected": "software_engineering"
+    },
+    {
+      "id": "jaringan_tertinggi",
+      "fitur": {
+        "nilai_rumpun_pemrograman": 0.0,
+        "nilai_rumpun_data_ai": 3.89,
+        "nilai_rumpun_jaringan_keamanan": 3.9,
+        "nilai_rumpun_sistem_informasi": 0.0,
+        "nilai_rumpun_uiux": 0.0,
+        "n_sertifikat_pemrograman": 0.0,
+        "n_sertifikat_data_ai": 0.0,
+        "n_sertifikat_jaringan_keamanan": 0.0,
+        "n_sertifikat_sistem_informasi": 0.0,
+        "n_sertifikat_uiux": 0.0,
+        "skor_prestasi": 0.0,
+        "n_workshop_seminar": 0.0,
+        "skm_total": 0.0,
+        "ipk_kumulatif": 0.0
+      },
+      "expected": "jaringan_keamanan"
+    }
+  ],
+  "risiko": [
+    {
+      "id": "rendah/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "rendah/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "rendah/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "rendah/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_2_49/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.49,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.49
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_2_49/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.49,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.49
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_2_49/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.49,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.49
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_2_49/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.49,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.49
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_2_50/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.5,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.5
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_2_50/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.5,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.5
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_2_50/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.5,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.5
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_2_50/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.5,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.5
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_2_99/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.99,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.99
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_2_99/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.99,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.99
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_2_99/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.99,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.99
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_2_99/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.99,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 3.0,
+            "nilai": 2.99
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_3_00/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.0,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_3_00/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.0,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "ipk_3_00/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.0,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ipk_3_00/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.0,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "rasio_0_74/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.74,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.74
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "rasio_0_74/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.74,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.74
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "rasio_0_74/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.74,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.74
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "rasio_0_74/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.74,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.74
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "rasio_0_75/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.75,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "rasio_0_75/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.75,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "rasio_0_75/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.75,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "rasio_0_75/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.75,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tertunda_3/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 3,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tertunda_3/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 3,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tertunda_3/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 3,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tertunda_3/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 3,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tertunda_4/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 4,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 4
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tertunda_4/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 4,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 4
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tertunda_4/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 4,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 4
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tertunda_4/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 4,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 4
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "diulang_1/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 1,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "diulang_1/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 1,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "diulang_1/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 1,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "diulang_1/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 1,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "diulang_2/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 2,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "n_mk_diulang",
+            "operator": ">=",
+            "ambang": 2,
+            "nilai": 2
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "diulang_2/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 2,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "n_mk_diulang",
+            "operator": ">=",
+            "ambang": 2,
+            "nilai": 2
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "diulang_2/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 2,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "n_mk_diulang",
+            "operator": ">=",
+            "ambang": 2,
+            "nilai": 2
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "diulang_2/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 2,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "n_mk_diulang",
+            "operator": ">=",
+            "ambang": 2,
+            "nilai": 2
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tren_-0_16/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.16,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "tren_ip",
+            "operator": "<",
+            "ambang": -0.15,
+            "nilai": -0.16
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tren_-0_16/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.16,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "tren_ip",
+            "operator": "<",
+            "ambang": -0.15,
+            "nilai": -0.16
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tren_-0_16/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.16,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "tren_ip",
+            "operator": "<",
+            "ambang": -0.15,
+            "nilai": -0.16
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tren_-0_16/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.16,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "tren_ip",
+            "operator": "<",
+            "ambang": -0.15,
+            "nilai": -0.16
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tren_-0_15/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.15,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tren_-0_15/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.15,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "rendah",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "tren_-0_15/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.15,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "tren_-0_15/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.15,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.4,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "rendah",
+        "kondisi": [],
+        "tingkat": "sedang",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "gabungan_tinggi/smt8",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.6,
+        "n_mk_wajib_tertunda": 5,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.1,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 8,
+        "sks_lulus": 120,
+        "sks_berjalan": 18
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.1
+          },
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.6
+          },
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 5
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "gabungan_tinggi/smt9_144",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.6,
+        "n_mk_wajib_tertunda": 5,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.1,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 138,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.1
+          },
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.6
+          },
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 5
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "gabungan_tinggi/smt9_143",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.6,
+        "n_mk_wajib_tertunda": 5,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.1,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 137,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.1
+          },
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.6
+          },
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 5
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 137 + SKS berjalan 6 = 143 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "gabungan_tinggi/smt10",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.6,
+        "n_mk_wajib_tertunda": 5,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 2.1,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 10,
+        "sks_lulus": 140,
+        "sks_berjalan": 10
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.1
+          },
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.6
+          },
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 5
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 10 > 9: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "ulang_dan_portofolio",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.02,
+        "tren_ip": -0.08400000000000003,
+        "variasi_ip": 0.347643495552556,
+        "penurunan_ip_terbesar": 0.79,
+        "n_mk_tidak_lulus": 2,
+        "rasio_mk_tidak_lulus": 0.06060606060606061,
+        "n_mk_diulang": 2,
+        "rasio_sks_lulus_target": 1.0222222222222221,
+        "n_mk_wajib_tertunda": 1,
+        "rasio_skm": 1.1,
+        "ipk_kumulatif": 3.28,
+        "semester_selesai": 5
+      },
+      "konteks": {
+        "semester_berjalan": 6,
+        "sks_lulus": 92,
+        "sks_berjalan": 8
+      },
+      "expected": {
+        "tingkat_aturan": "sedang",
+        "kondisi": [
+          {
+            "fitur": "n_mk_diulang",
+            "operator": ">=",
+            "ambang": 2,
+            "nilai": 2
+          }
+        ],
+        "tingkat": "sedang",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "pembulatan_tengah",
+      "fitur": {
+        "ip_rata_3_terakhir": 3.13,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.0,
+        "penurunan_ip_terbesar": 0.0,
+        "n_mk_tidak_lulus": 0,
+        "rasio_mk_tidak_lulus": 0.0,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 0.4444444444444444,
+        "n_mk_wajib_tertunda": 4,
+        "rasio_skm": 0.0,
+        "ipk_kumulatif": 3.13,
+        "semester_selesai": 1
+      },
+      "konteks": {
+        "semester_berjalan": 2,
+        "sks_lulus": 8,
+        "sks_berjalan": 2
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.4444444444444444
+          },
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 4
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    },
+    {
+      "id": "semester_9_berjalan",
+      "fitur": {
+        "ip_rata_3_terakhir": 1.5,
+        "tren_ip": -0.6428571428571428,
+        "variasi_ip": 1.4719601443879744,
+        "penurunan_ip_terbesar": 3.5,
+        "n_mk_tidak_lulus": 1,
+        "rasio_mk_tidak_lulus": 0.2,
+        "n_mk_diulang": 2,
+        "rasio_sks_lulus_target": 0.08333333333333333,
+        "n_mk_wajib_tertunda": 30,
+        "rasio_skm": 0.0,
+        "ipk_kumulatif": 2.13,
+        "semester_selesai": 8
+      },
+      "konteks": {
+        "semester_berjalan": 9,
+        "sks_lulus": 12,
+        "sks_berjalan": 9
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 2.13
+          },
+          {
+            "fitur": "rasio_sks_lulus_target",
+            "operator": "<",
+            "ambang": 0.75,
+            "nilai": 0.08333333333333333
+          },
+          {
+            "fitur": "n_mk_wajib_tertunda",
+            "operator": ">=",
+            "ambang": 4,
+            "nilai": 30
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": "Semester berjalan 9 dan SKS lulus 12 + SKS berjalan 9 = 21 < 144: lulus <= semester 9 tidak lagi mungkin."
+      }
+    },
+    {
+      "id": "semester_pertama",
+      "fitur": {
+        "ip_rata_3_terakhir": 0.0,
+        "tren_ip": 0.0,
+        "variasi_ip": 0.0,
+        "penurunan_ip_terbesar": 0.0,
+        "n_mk_tidak_lulus": 0,
+        "rasio_mk_tidak_lulus": 0.0,
+        "n_mk_diulang": 0,
+        "rasio_sks_lulus_target": 1.0,
+        "n_mk_wajib_tertunda": 0,
+        "rasio_skm": 0.0,
+        "ipk_kumulatif": 0.0,
+        "semester_selesai": 0
+      },
+      "konteks": {
+        "semester_berjalan": 1,
+        "sks_lulus": 0,
+        "sks_berjalan": 6
+      },
+      "expected": {
+        "tingkat_aturan": "tinggi",
+        "kondisi": [
+          {
+            "fitur": "ipk_kumulatif",
+            "operator": "<",
+            "ambang": 2.5,
+            "nilai": 0.0
+          }
+        ],
+        "tingkat": "tinggi",
+        "alasan_konsistensi": null
+      }
+    }
+  ]
+}

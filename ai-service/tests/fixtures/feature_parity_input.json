@@ -1,0 +1,64 @@
+{
+  "keterangan": "Masukan fixture paritas fitur. Nilai expected dihitung oleh app/fixture_tool.py ke feature_parity.json dan WAJIB sama dengan hasil Laravel (FeatureParityTest).",
+  "mahasiswa": [
+    {
+      "id": "ulang_dan_portofolio",
+      "current_semester": 6,
+      "history": [
+        ["CIF61101", 1, "A"], ["CIF61102", 1, "A"], ["CIF61103", 1, "B+"], ["CIF61104", 1, "B"],
+        ["CIF61105", 1, "B+"], ["CIF61106", 1, "A"], ["CIF61107", 1, "A"],
+        ["CIF61201", 2, "A"], ["CIF61202", 2, "E"], ["CIF61203", 2, "A"], ["CIF61204", 2, "C+"],
+        ["CIF61205", 2, "B+"], ["CIF61206", 2, "B+"],
+        ["CIF61301", 3, "B"], ["CIF61302", 3, "A"], ["CIF61303", 3, "B+"], ["CIF61304", 3, "A"],
+        ["CIF61305", 3, "C"], ["CIF61306", 3, "B+"],
+        ["CIF61202", 4, "C+"], ["CIF61401", 4, "C+"], ["CIF61402", 4, "D+"], ["CIF61403", 4, "B+"],
+        ["CIF61404", 4, "B+"], ["CIF61405", 4, "A"], ["CIF61406", 4, "B"],
+        ["CIF61402", 5, "B"], ["CIF61501", 5, "A"], ["CIF61502", 5, "C"], ["CIF61503", 5, "B"],
+        ["CIF61551", 5, "A"], ["CIF61552", 5, "B+"], ["CIF61553", 5, "E"],
+        ["CIF61601", 6, null], ["CIF61602", 6, null], ["CIF61651", 6, null]
+      ],
+      "portfolio": [
+        {"kategori": "sertifikat", "rumpun": "data_ai", "tingkat": "internasional", "poin_skm": 20, "status": "Terverifikasi"},
+        {"kategori": "sertifikat", "rumpun": "data_ai", "tingkat": null, "poin_skm": 15, "status": "Menunggu"},
+        {"kategori": "sertifikat", "rumpun": "pemrograman", "tingkat": null, "poin_skm": 15, "status": "Terverifikasi"},
+        {"kategori": "sertifikat", "rumpun": null, "tingkat": null, "poin_skm": 15, "status": "Terverifikasi"},
+        {"kategori": "prestasi", "rumpun": "data_ai", "tingkat": "nasional", "poin_skm": 30, "status": "Terverifikasi"},
+        {"kategori": "prestasi", "rumpun": null, "tingkat": "internasional", "poin_skm": 30, "status": "Ditolak"},
+        {"kategori": "prestasi", "rumpun": null, "tingkat": null, "poin_skm": 5, "status": "Terverifikasi"},
+        {"kategori": "workshop_seminar", "rumpun": "pemrograman", "tingkat": "lokal", "poin_skm": 10, "status": "Terverifikasi"},
+        {"kategori": "workshop_seminar", "rumpun": null, "tingkat": null, "poin_skm": 5, "status": "Terverifikasi"},
+        {"kategori": "organisasi", "rumpun": null, "tingkat": "lokal", "poin_skm": 10, "status": "Terverifikasi"}
+      ]
+    },
+    {
+      "id": "pembulatan_tengah",
+      "current_semester": 2,
+      "history": [
+        ["CIF61106", 1, "B"], ["CIF61101", 1, "A"], ["CIF61102", 1, "C+"],
+        ["XXX99999", 1, "E"],
+        ["CIF61201", 2, null]
+      ],
+      "portfolio": []
+    },
+    {
+      "id": "semester_9_berjalan",
+      "current_semester": 9,
+      "history": [
+        ["CIF61101", 1, "A"], ["CIF61102", 1, "A"], ["CIF61106", 1, "B"],
+        ["CIF61202", 2, "E"], ["CIF61402", 4, "D"],
+        ["CIF61801", 9, null], ["CIF61202", 9, null], ["CIF61402", 9, null], ["XXX99999", 9, null]
+      ],
+      "portfolio": []
+    },
+    {
+      "id": "semester_pertama",
+      "current_semester": 1,
+      "history": [
+        ["CIF61101", 1, null], ["CIF61106", 1, null]
+      ],
+      "portfolio": [
+        {"kategori": "organisasi", "rumpun": null, "tingkat": null, "poin_skm": 10, "status": "Menunggu"}
+      ]
+    }
+  ]
+}

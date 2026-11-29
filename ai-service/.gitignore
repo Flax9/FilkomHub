@@ -1,0 +1,5 @@
+# Dataset sintetis dapat dibangkitkan ulang (python -m app.generate); tidak di-commit.
+data/
+__pycache__/
+.pytest_cache/
+*.pyc

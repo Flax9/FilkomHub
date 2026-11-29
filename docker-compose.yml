@@ -1,6 +1,7 @@
 # FilkomHub: lingkungan development.
 # docker compose up -d  -> http://localhost:8080
-# Service: app (PHP-FPM), nginx, postgres, redis, queue (worker antrean Redis), scheduler.
+# Service: app (PHP-FPM), nginx, postgres, redis, queue (worker antrean Redis), scheduler,
+# ai-service (layanan AI Advisor, FastAPI; tidak dibuka ke host).
 
 x-php: &php
   build:
@@ -14,6 +15,10 @@ x-php: &php
       condition: service_healthy
     redis:
       condition: service_started
+    # DEF-ADV-022: app/queue baru menyala setelah model AI termuat (healthcheck /health). Gangguan
+    # saat berjalan tetap ditangani fallback berbasis aturan di modul Advisor.
+    ai-service:
+      condition: service_healthy
   restart: unless-stopped
 
 services:
@@ -21,6 +26,8 @@ services:
     <<: *php
     environment:
       ROLE: app
+      ADVISOR_AI_ENABLED: "true"
+      ADVISOR_AI_URL: http://ai-service:8000
 
   nginx:
     image: nginx:1.27-alpine
@@ -33,10 +40,32 @@ services:
       - app
     restart: unless-stopped
 
+  # Layanan AI modul Advisor (wilayah ADV: ai-service/). Port TIDAK dibuka ke host: hanya
+  # container app/queue yang memanggil http://ai-service:8000. app/queue depends_on service ini
+  # (service_healthy, DEF-ADV-022); bila service mati saat berjalan, Advisor tetap memakai fallback aturan.
+  ai-service:
+    build:
+      context: ./ai-service
+    image: filkomhub-ai:dev
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    expose:
+      - "8000"
+    volumes:
+      - ./ai-service:/srv
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
   queue:
     <<: *php
     environment:
       ROLE: worker
+      ADVISOR_AI_ENABLED: "true"
+      ADVISOR_AI_URL: http://ai-service:8000
     command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--backoff=10"]
 
   # Penjadwal: sinkron jadwal kuliah tiap jam, pengingat booking, kedaluwarsa (FAC), dsb.
@@ -45,6 +74,8 @@ services:
     <<: *php
     environment:
       ROLE: worker
+      ADVISOR_AI_ENABLED: "true"
+      ADVISOR_AI_URL: http://ai-service:8000
     command: ["php", "artisan", "schedule:work"]
 
   postgres:

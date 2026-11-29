@@ -1,0 +1,2 @@
+# Artefak model: jangan ubah line ending (sha256 di .meta.json harus tetap cocok).
+*.joblib binary
