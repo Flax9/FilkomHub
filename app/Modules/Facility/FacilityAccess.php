@@ -11,8 +11,12 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  */
 final class FacilityAccess
 {
-    /** Pengguna kampus yang boleh mencari dan membooking ruang (FAC-UC-01 s.d. 04). */
-    public const PEMESAN = [Role::MAHASISWA, Role::DOSEN, Role::PENGURUS_ORGANISASI];
+    /**
+     * Pengguna kampus yang boleh mencari dan membooking ruang (FAC-UC-01 s.d. 04).
+     * Staf ULT dan Staf Akademik (peran dari modul Advisor) diperlakukan seperti dosen
+     * (keputusan ketua dev, 29 Nov 2026, KD-12).
+     */
+    public const PEMESAN = [Role::MAHASISWA, Role::DOSEN, Role::PENGURUS_ORGANISASI, Role::STAF_ULT, Role::STAF_AKADEMIK];
 
     /** Petugas keamanan: verifikasi booking sah per ruang (FAC-UC-12). */
     public const KEAMANAN = [Role::PETUGAS_KEAMANAN];
@@ -28,6 +32,8 @@ final class FacilityAccess
         Role::ADMIN_FASILITAS,
         Role::PETUGAS_KEAMANAN,
         Role::PETUGAS_PEMELIHARAAN,
+        Role::STAF_ULT,
+        Role::STAF_AKADEMIK,
     ];
 
     /** Laporan utilisasi (FAC-UC-16, 17): admin unit dan pimpinan fakultas. */
@@ -45,6 +51,8 @@ final class FacilityAccess
         Role::PETUGAS_KEAMANAN,
         Role::PETUGAS_PEMELIHARAAN,
         Role::PIMPINAN,
+        Role::STAF_ULT,
+        Role::STAF_AKADEMIK,
     ];
 
     /** @param  list<string>  $roles */

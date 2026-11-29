@@ -1,7 +1,7 @@
 # Panduan integrasi FAC, POR, dan ADV ke main (draf)
 
-Status: **FAC dan POR sudah di `main`** (29 Nov 2026): PR #1 FAC (`a6ce66a`) dan PR #2 POR (`264938c`),
-terverifikasi di bagian 5a. ADV menunggu branch di-push. Semua perintah dijalankan oleh pemilik
+Status: **FAC, POR, dan ADV sudah di `main`** (29 Nov 2026): PR #1 FAC (`a6ce66a`), PR #2 POR (`264938c`),
+PR #4 ADV (`fd563e1`), terverifikasi di bagian 5a dan 5b. Semua perintah dijalankan oleh pemilik
 branch masing-masing.
 
 ## 1. Kondisi awal
@@ -11,7 +11,7 @@ branch masing-masing.
 | Titik cabang fondasi | `main` commit `4a36cd0` (fondasi Laravel 12) |
 | Branch FAC | Di atas `4a36cd0`; `origin/FAC` baru sampai I4, sisanya (I5a sampai matriks AC) menunggu push ketua dev |
 | Branch POR | **Sudah di-push** sebagai `origin/feature/por` (`dff8458`, 1 commit di atas `4a36cd0`). Diperiksa 29 Nov, lihat bagian 4a |
-| Branch ADV | Belum di-push ke GitHub |
+| Branch ADV | PR #4 dari fork `Rahmat14032003/filkomhub:feature/adv`, sudah memuat FAC + POR; di-merge 29 Nov (`fd563e1`) |
 | Branch lokal tidak terpakai | `develop`, `feature/fac`, `feature/adv`, `feature/por` (isinya sama dengan `main`, lihat T-04) |
 | Aturan branch | Tanpa branch tambahan; tiap anggota hanya di branch modulnya |
 
@@ -140,6 +140,26 @@ Portal, migrasi FAC `..._100001_...` dihapus (K1), 16 route Portal memakai `Role
 | V8 | Sebagian | Notifikasi Facility tampil di beranda dan pusat notifikasi Portal; menu Portal dan Fasilitas tampil bersama; helpdesk ke formulir Facility menunggu T-09 |
 | V9 | Lulus | Notifikasi Penting dari FAC terkirim ke aplikasi dan email (log mail) |
 | V10 | Lulus | Arif, Joko, Agus, Wahyu: 200 di 7 halaman Portal, 403 di halaman admin Portal |
+
+## 5b. Hasil verifikasi ADV (PR #4, 29 Nov 2026)
+
+Sebelum merge, PR #4 digabung lokal ke `main` dalam *detached HEAD* (tanpa branch baru) dan diuji; setelah
+merge, verifikasi diulang di FAC yang sudah sinkron dengan `main`.
+
+| No | Hasil | Keterangan |
+|---|---|---|
+| Konflik | Tidak ada | `git merge-tree` bersih; folder Facility dan Portal tidak diubah ADV; area bersama aditif (2 peran, 3 akun demo, kontrak `AcademicRecords`, `LEVELS`, `AdvisorSeeder`, service `ai-service`) |
+| V1 | Lulus | `docker compose up -d --build`; `ai-service` sehat dengan model `risk-a-v2` dan `career-b-v2` |
+| V2 | Lulus | `migrate:fresh --seed` termasuk `AdvisorSeeder` |
+| V3 | Lulus | 513 tes sebelum merge; **517 tes, 2693 assertion** setelah KD-12 |
+| V5 | Lulus | Pint bersih (314 berkas) |
+| V6 | Lulus | CSS 39,3 kB |
+| V7 | Lulus | Sebelum merge 111/112: UI-FAC-01 mengharuskan tepat 9 akun demo, ADV menambah 3; skrip diubah menjadi minimal 9. Putaran final di `main` + KD-12: **112/112** (14.22–14.42) |
+| V10 | Lulus | Semua peran (termasuk Staf ULT dan Staf Akademik) 200 di Portal |
+| pytest `ai-service` | Lulus | 92 lulus, 2 dilewati |
+
+Catatan untuk rekan ADV ada di `docs/fac/instruksi-adv.md` (A-1 kunci penjadwal pola DEF-05, A-2
+pengurus organisasi diperlakukan seperti mahasiswa, A-3 halaman awal staf, A-4 uji peramban).
 
 ## 6. Setelah integrasi
 

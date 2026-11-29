@@ -25,23 +25,23 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah FAC dan POR digabung ke `main` dan diverifikasi (T-LOG-27).
+Status per 29 November 2026, setelah FAC, POR, dan ADV digabung ke `main` dan diverifikasi (T-LOG-27, T-LOG-28).
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
-| Fondasi (Core, Portal, Advisor) | 30 tes, lulus | – | – |
+| Modul lain di `main` (Core 16, Portal 58, Advisor 260) | 334 tes, lulus (dicatat pemilik modul masing-masing) | – | – |
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Lulus (tercakup di UI-FAC-01 s.d. 27) |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | 27/27 lulus, 1 dengan catatan (UI-FAC-26 di luar jam operasional) |
 | I2 booking inti | 43 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03, 2 untuk FAC-AC-03.4) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
 | I3 persetujuan admin | 20 tes, lulus (1 untuk DEF-05) | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | 12/12 lulus, 3 dengan catatan; DB-FAC-01 lulus |
-| I4 kelola ruang dan hak akses | 19 tes, lulus (1 untuk FAC-AC-11.1) | A1–A5, B1–B4, C1–C2 lulus | 10/10 lulus (DEF-04 diperbaiki); DB-FAC-02 lulus |
+| I4 kelola ruang dan hak akses | 23 tes, lulus (1 untuk FAC-AC-11.1, 4 untuk KD-12 akses staf) | A1–A5, B1–B4, C1–C2 lulus | 10/10 lulus (DEF-04 diperbaiki); DB-FAC-02 lulus |
 | I5a pengingat 1 jam | 10 tes, lulus (4 kunci penjadwal untuk DEF-05) | A1–A4, B1–B3, C1–C2 lulus | 2/2 lulus; DB-FAC-03 lulus |
 | I5b verifikasi keamanan | 7 tes, lulus (1 untuk DEF-03) | A1–A3, B1–B3, C1–C2 lulus | 6/6 lulus; DB-FAC-04 lulus |
 | I5c laporan kerusakan | 12 tes, lulus (1 untuk DEF-03) | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-05 lulus |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | 5/5 lulus (DEF-03 diperbaiki) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | 9/9 lulus, 2 dengan catatan (CSV/XLSX belum dibuka di Excel); DB-FAC-06 lulus |
 | I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-07 lulus |
-| **Total** | **209 tes, 661 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
+| **Total** | **Facility 183 tes; seluruh suite `main` 517 tes, 2693 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
 
 ## Inventaris tes otomatis
 
@@ -54,11 +54,11 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Portal/PortalRouteTest.php` | 8 | Ya | Beranda Portal terbuka untuk 8 peran | FAC-AC-11.2 |
 | `tests/Modules/Portal/NotificationRequestedTest.php` | 4 | Ya | Event notifikasi tersimpan, idempoten, tampil di beranda; eskalasi ADV jadi tiket | FAC-AC-03.1, 03.3; FAC-NF-11 |
 | `tests/Modules/Advisor/AdvisorRouteTest.php` | 5 | Ya | Akses dasbor Advisor per peran, eskalasi uji | – |
-| `tests/Modules/Facility/FacilityRouteTest.php` | 10 | Ya | Tamu dialihkan ke halaman masuk SSO dan tidak ada kolom kata sandi, akses halaman Ruang untuk 7 peran Facility, 403 untuk admin portal, adapter akademik | FAC-AC-11.1, 11.3 |
+| `tests/Modules/Facility/FacilityRouteTest.php` | 13 | Ya | Tamu dialihkan ke halaman masuk SSO dan tidak ada kolom kata sandi, akses halaman Ruang untuk 9 peran Facility (termasuk Staf ULT dan Staf Akademik, KD-12), staf bisa booking dan lapor tetapi 403 di halaman admin, 403 untuk admin portal, adapter akademik | FAC-AC-11.1, 11.3 |
 | `tests/Modules/Facility/RoomAvailabilityServiceTest.php` | 14 | Tidak | Status Tersedia/Terpakai/Tidak tersedia beserta penyebab, garis waktu, grid per jam, "kosong sampai" | FAC-AC-01.1, 01.4 |
 | `tests/Modules/Facility/RoomSearchTest.php` | 10 | Ya | Pencarian dan filter, saran saat kosong, detail ruang, sinkron jadwal kuliah, panel halaman masuk, exclusion constraint | FAC-AC-01.1–01.5, FAC-F-05, FAC-NF-07 |
 | `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
-| `tests/Modules/Facility/BookingServiceTest.php` | 19 | Ya | Status awal, bentrok (kuliah, booking, perawatan, nonaktif), pengajuan bersaing di ruang perlu persetujuan (KD-01), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
+| `tests/Modules/Facility/BookingServiceTest.php` | 20 | Ya | Status awal (termasuk Staf ULT dan Staf Akademik seperti dosen, KD-12), bentrok (kuliah, booking, perawatan, nonaktif), pengajuan bersaing di ruang perlu persetujuan (KD-01), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
 | `tests/Modules/Facility/BookingFlowTest.php` | 14 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal (termasuk kode ruang huruf kecil), Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
 | `tests/Modules/Facility/BookingApprovalServiceTest.php` | 12 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa (termasuk dijalankan dua kali tanpa data ganda) | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
 | `tests/Modules/Facility/RoomManagementServiceTest.php` | 10 | Ya | Daftar per unit, tambah (kode unik, lantai dari kode), ubah aturan tercatat nilai lama dan baru, aturan baru hanya untuk booking baru, unit lain dan bukan admin ditolak, nonaktifkan membatalkan booking mendatang, aktifkan | FAC-AC-05.1–05.4; KD-05, KD-06 |
@@ -351,6 +351,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cara | Konflik POR diselesaikan di `feature/por` (versi POR untuk 4 berkas Portal, migrasi `..._100001_...` FAC dihapus, 16 route Portal memakai `Role::ALL`), lalu digabung lewat PR. Di `main`: `migrate:fresh --seed` dan `PortalSeeder`; skrip Playwright untuk akses Portal per peran; penolakan BK-DEMO-0003 lewat `BookingApprovalService` lalu periksa `portal.notification_deliveries` dan log mail; uji antarmuka penuh (`uji-antarmuka.mjs`) tiga putaran |
 | Hasil | **Semua lulus.** V2: migrasi FAC, POR, ADV dan semua seeder tanpa galat. V3: **253 tes, 1007 assertion** (FAC + POR). V5: Pint lulus. V10: Arif, Joko, Agus, Wahyu (dan Rani) mendapat 200 di 7 halaman Portal, 403 di halaman admin Portal. V9: notifikasi Penting dari FAC punya kanal `in_app` dan `email` berstatus terkirim; email "[Penting] Booking ditolak: Seminar Karier BEM" beserta alasan tercatat di log mail (`MAIL_MAILER=log`). V6: `npm run build` dari host berhasil; CSS bertambah 31,3 kB menjadi 35,8 kB karena kelas Tailwind dari view POR. V7 putaran 1 (11.55): 111/112 (UI-FAC-37 gagal karena beranda Portal baru tidak menulis "Penting"); skrip disesuaikan; putaran 2 (12.15): 112/112, tetapi aset CSS belum dibangun ulang; **putaran 3 (12.36–12.56) dengan aset baru: 112/112 (105 lulus, 7 dengan catatan)**, bukti di `docs/fac/bukti-uji/` dari putaran ini |
 | Catatan | Setiap kali view modul lain bertambah, aset harus dibangun ulang (`npm run build` dari host, T-06) sebelum uji antarmuka. Email belum dikirim lewat SMTP sungguhan (Langkah 5). Temuan di modul Portal untuk rekan POR dicatat sebagai T-13 di `docs/fac/catatan-tertunda.md`. FAC-AC-03.5 kini Teruji; FAC-AC-02.7 masih menunggu T-09 |
+
+### T-LOG-28 · 29 Nov 2026 · Verifikasi ADV (PR #4) dan akses Facility untuk staf (KD-12)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev |
+| Cakupan | PR #4 modul Advisor dan `ai-service` (fork `Rahmat14032003/filkomhub:feature/adv`); KD-12 Staf ULT dan Staf Akademik memakai Facility seperti dosen |
+| Cara | Sebelum merge: PR #4 digabung lokal ke `main` dalam *detached HEAD*, `docker compose up -d --build`, `migrate:fresh --seed`, PHPUnit, pytest `ai-service`, Pint, `npm run build`, skrip akses per peran, uji antarmuka FAC. Setelah merge (`fd563e1`) dan FAC sinkron: KD-12 di `FacilityAccess` dengan 4 tes baru, skrip UI-FAC-01 disesuaikan, lalu PHPUnit dan uji antarmuka diulang |
+| Hasil | **Lulus.** Sebelum merge: 513 tes, pytest 92 lulus 2 dilewati, uji antarmuka 111/112 (UI-FAC-01 mengharuskan tepat 9 akun, ADV menambah 3). Setelah KD-12: **517 tes, 2693 assertion** (Facility 183, Advisor 260, Portal 58, Core 16); Pint lulus; **uji antarmuka 112/112 (105 lulus, 7 dengan catatan), 14.22–14.42 WIB** |
+| Catatan | Akses per peran: semua peran 200 di Portal; Staf ULT dan Staf Akademik 403 di Facility sebelum KD-12. Temuan untuk rekan ADV (kunci penjadwal pola DEF-05, pengurus organisasi seperti mahasiswa, halaman awal staf, uji peramban) di `docs/fac/instruksi-adv.md` dan T-14 |
 
 ## Temuan selama pengujian
 

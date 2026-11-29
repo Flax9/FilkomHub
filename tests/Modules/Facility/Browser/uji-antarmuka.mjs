@@ -71,7 +71,10 @@ await start();
 await scenario('UI-FAC-01', 'Pemilih akun SSO dummy', async (c) => {
     const page = c.page = await guest();
     await go(page, '/sso/dummy');
-    need((await page.locator('form button[type=submit]').count()) === 9, 'Jumlah akun demo bukan 9');
+    // 9 akun dari FAC; modul lain boleh menambah akun demo (ADV menambah 3), jadi minimal 9.
+    const accounts = await page.locator('form button[type=submit]').count();
+    need(accounts >= 9, `Jumlah akun demo ${accounts}, kurang dari 9 akun FAC`);
+    if (accounts !== 9) c.info.push(`Pemilih akun memuat ${accounts} akun demo (9 dari FAC, sisanya dari modul lain).`);
     await see(page, 'Arif Nugroho', 'Pengurus LO/LSO', 'Joko Susilo', 'Petugas Keamanan', 'Agus Setiawan', 'Petugas Pemeliharaan', 'Prof. Wahyu Hidayat', 'Pimpinan Fakultas', 'Hendra Kurniawan');
     c.shot = await shot(page, 'UI-FAC-01');
 });
