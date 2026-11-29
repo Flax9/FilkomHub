@@ -130,6 +130,14 @@ class ServiceReportAndRetentionTest extends TestCase
         $mahasiswaBiasa = $this->userWithRole(Role::MAHASISWA);
         $this->actingAs($mahasiswaBiasa)->get(route('portal.manage.reports'))->assertForbidden();
         $this->actingAs($mahasiswaBiasa)->get(route('portal.manage.reports.csv'))->assertForbidden();
+
+        $pimpinan = $this->userWithRole(Role::PIMPINAN);
+        $this->actingAs($pimpinan)->get(route('portal.manage.reports'))
+            ->assertOk()
+            ->assertSee('LAY-01')
+            ->assertSee('LAY-03');
+        $this->actingAs($pimpinan)->get(route('portal.manage.reports.csv'))
+            ->assertOk();
     }
 
     public function test_command_retensi_menghapus_tiket_dan_lampiran_lebih_dari_dua_tahun(): void

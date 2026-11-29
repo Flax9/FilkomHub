@@ -181,7 +181,7 @@ class PortalServiceProvider extends ServiceProvider
             label: 'Laporan layanan',
             route: 'portal.manage.reports',
             icon: 'circle-check',
-            roles: [Role::ADMIN_PORTAL, Role::DOSEN],
+            roles: [Role::ADMIN_PORTAL, Role::PIMPINAN, Role::DOSEN],
             active: 'portal.manage.reports',
         );
     }
