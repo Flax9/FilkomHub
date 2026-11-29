@@ -188,16 +188,20 @@ class RiskPredictionTest extends TestCase
     {
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
             ->assertSee('Prediksi risiko studi')
-            ->assertSee('Sumber: aturan')
+            ->assertSee('AI dinonaktifkan')                              // DEF-ADV-021 (kode ai_dimatikan)
+            ->assertDontSee('Sumber: aturan')
+            ->assertSee('Lihat faktor dan penjelasan')                    // DEF-ADV-019: satu <details>
             ->assertSee('Disesuaikan dengan aturan konsistensi (sebelumnya Rendah).')
             ->assertSee('Lulus &le; semester 9 tidak lagi mungkin, sehingga tingkat Rendah tidak dipakai.', false)
-            ->assertSee('Lihat penjelasan')
             ->assertSee('Perkiraan sebelum penyesuaian: Rendah.')
             ->assertSee('Model AI sedang dinonaktifkan; ditampilkan hasil berbasis aturan.')
             ->assertSee('Mode aturan cenderung memberi tingkat risiko lebih tinggi daripada model AI.')
             ->assertSee('lulus ≤ semester 9 tidak lagi mungkin.')
             ->assertDontSee('lulus &lt;= semester', false)
-            ->assertSee('Prediksi model pada data contoh, bukan keputusan akademik.')
+            ->assertSee('Hasil prediksi, bukan keputusan akademik.')
+            ->assertDontSee('prediksi model pada data contoh')
+            ->assertDontSee('Prediksi model pada data contoh')
+            ->assertSee('Diperbarui ')
             ->assertDontSee('keyakinan');                           // rule_only tanpa probabilitas
     }
 
@@ -212,12 +216,12 @@ class RiskPredictionTest extends TestCase
             ->assertSee('Peluang tiap tingkat risiko')
             ->assertSee('30%')
             ->assertSee('70%')
-            ->assertSee('Faktor utama (jalur keputusan model)')
-            ->assertSee('Rata-rata IP 3 semester terakhir 3,66 — di atas batas 2,42')
-            ->assertSee('Jumlah pengambilan tidak lulus 1 — tidak lebih dari 4')
-            ->assertSee('Keyakinan rendah: sebagian data Anda berbeda dari data contoh model.')
-            ->assertSee('Data yang berada di luar rentang data contoh model: Semester yang sudah ditempuh.')
-            ->assertSee('Sumber: model AI (risk-a-v2) + aturan konsistensi label.')
+            // Langsung: 1 faktor teratas; faktor lain dan penjelasan dalam <details> (DEF-ADV-019).
+            ->assertSeeInOrder(['Faktor utama', 'Rata-rata IP 3 semester terakhir 3,66 — di atas batas 2,42', 'Lihat faktor dan penjelasan',
+                'Faktor lain (jalur keputusan model)', 'Jumlah pengambilan tidak lulus 1 — tidak lebih dari 4',
+                'Keyakinan rendah: sebagian data Anda berbeda dari data latih model (Semester yang sudah ditempuh).',
+                'Sumber: model AI (risk-a-v2) + aturan konsistensi label.', 'Diperbarui ', 'Hasil prediksi, bukan keputusan akademik.'])
+            ->assertDontSee('AI sedang tidak tersedia')
             ->assertDontSee('Mode aturan cenderung');
     }
 
@@ -261,6 +265,7 @@ class RiskPredictionTest extends TestCase
 
         $this->actingAs($this->rani)->get('/advisor')->assertOk()
             ->assertSee('Model AI sementara tidak tersedia; ditampilkan hasil berbasis aturan.')
+            ->assertSee('AI sedang tidak tersedia')                      // DEF-ADV-021
             ->assertDontSee('cURL')
             ->assertDontSee('ai-service.test')
             ->assertDontSee('koneksi_gagal');

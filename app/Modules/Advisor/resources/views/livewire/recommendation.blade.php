@@ -28,12 +28,10 @@
         <div class="space-y-4">
             {{-- a. Jalur karier paling sesuai --}}
             <x-card title="Jalur karier paling sesuai">
-                <x-slot:right>
-                    <x-tag :tone="$career->isAi() ? 'info' : 'idle'">{{ $career->isAi() ? 'Sumber: AI' : 'Sumber: aturan' }}</x-tag>
-                </x-slot:right>
-
                 <div class="grid gap-6 lg:grid-cols-2">
                     <div>
+                        {{-- Lencana di badan kartu agar judul tidak patah di 360 px (DEF-ADV-019). --}}
+                        <div class="mb-2">@include('advisor::partials.source-badge', ['isAi' => $career->isAi(), 'fallbackCode' => FallbackReason::code($career->fallbackReason)])</div>
                         @php($second = $rec->secondPath())
                         <p class="font-display text-3xl font-bold leading-tight text-brand-700">
                             {{ $career->label }}
