@@ -79,12 +79,14 @@ class FacilityServiceProvider extends ServiceProvider
         }
 
         // Penjadwal (service `scheduler`): jadwal kuliah tersinkron paling lambat tiap jam (FAC-NF-11).
+        // Masa kunci `withoutOverlapping` dibatasi (bawaan 24 jam): bila proses penjadwal mati di tengah
+        // perintah, kunci yang tertinggal lepas sendiri dan perintah jalan lagi (DEF-05).
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
-            $schedule->command('facility:sync-class-schedules')->hourly()->withoutOverlapping();
+            $schedule->command('facility:sync-class-schedules')->hourly()->withoutOverlapping(30);
             // Pengajuan yang tidak diputuskan sampai waktu mulai menjadi Kedaluwarsa (FAC-AC-04.4).
-            $schedule->command('facility:expire-bookings')->everyMinute()->withoutOverlapping();
+            $schedule->command('facility:expire-bookings')->everyMinute()->withoutOverlapping(5);
             // Pengingat 1 jam sebelum booking yang disetujui dimulai (FAC-F-19).
-            $schedule->command('facility:send-reminders')->everyMinute()->withoutOverlapping();
+            $schedule->command('facility:send-reminders')->everyMinute()->withoutOverlapping(5);
         });
 
         $this->app->make(NavigationRegistry::class)->add(

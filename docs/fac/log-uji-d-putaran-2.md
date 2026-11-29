@@ -40,7 +40,7 @@ Setiap putaran diawali `php artisan migrate:fresh --seed` di database developmen
 |---|---|---|---|---|
 | DEF-03 | Kode ruang huruf kecil di tautan (`?ruang=f2.3`) tidak dikenali di Lapor kerusakan, formulir booking (404), dan Verifikasi booking | Minor, P2 | **Diverifikasi** (UI-FAC-84 lulus di putaran 2 dan 3; 3 tes regresi PHPUnit lulus) | [UI-FAC-84.jpg](bukti-uji/UI-FAC-84.jpg) |
 | DEF-04 | Kelola ruang bisa digulir mendatar di 360 px (lebar dokumen 700 px) | Minor, P2 | **Diverifikasi** (UI-FAC-65 lulus di putaran 2 dan 3) | [UI-FAC-65.jpg](bukti-uji/UI-FAC-65.jpg) |
-| DEF-05 | Kunci penjadwal `withoutOverlapping()` berlaku 24 jam; bila penjadwal berhenti di tengah perintah, kedaluwarsa pengajuan dan pengingat berhenti sampai 24 jam | Major, P2 | **Baru**, menunggu keputusan. Usulan: `withoutOverlapping(5)` di `FacilityServiceProvider.php:83-87` plus tes | `php artisan schedule:list` "Has Mutex" |
+| DEF-05 | Kunci penjadwal `withoutOverlapping()` berlaku 24 jam; bila penjadwal berhenti di tengah perintah, kedaluwarsa pengajuan dan pengingat berhenti sampai 24 jam | Major, P2 | **Diverifikasi** setelah uji D: `withoutOverlapping(5)` untuk perintah tiap menit dan `withoutOverlapping(30)` untuk sinkronisasi, plus tes (TESTING.md T-LOG-25) | `php artisan schedule:list` "Has Mutex" |
 
 Rincian lengkap di `docs/fac/defect-log.md`.
 
@@ -196,7 +196,7 @@ penyimpangan dan isi hasil pemeriksaan database.
 | No | Hal | Keterangan |
 |---|---|---|
 | 1 | Tinjau commit uji D di branch `FAC`, lalu push | Commit sudah dibuat; belum di-push |
-| 2 | Keputusan DEF-05 | Perbaiki dengan `withoutOverlapping(5)` + tes, atau tunda ke Langkah 3 |
+| 2 | ~~Keputusan DEF-05~~ | Selesai: diperbaiki dengan masa kunci 5 dan 30 menit (T-LOG-25) |
 | 3 | Buka CSV/XLSX di Excel | Untuk menutup catatan UI-FAC-92 dan 93 |
 | 4 | (Opsional) UI-FAC-26 di hari kerja 07.00–09.59 | Satu skenario saja |
 | 5 | Panduan integrasi | Draf di `docs/fac/panduan-integrasi.md` |

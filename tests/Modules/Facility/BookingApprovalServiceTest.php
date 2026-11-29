@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\UserSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -159,6 +160,19 @@ class BookingApprovalServiceTest extends TestCase
         $this->assertNotNull($expired->decided_at);
         $this->assertSame(Booking::STATUS_DIAJUKAN, $this->booking('BK-DEMO-0004')->status, 'Pengajuan yang belum mulai tidak tersentuh');
         $this->assertDatabaseHas('portal.notifications', ['user_id' => $expired->user_id, 'level' => 'Penting', 'title' => 'Booking kedaluwarsa: Seminar Karier BEM']);
+    }
+
+    public function test_kedaluwarsa_yang_dijalankan_dua_kali_tidak_menggandakan_data(): void // DEF-05, TC-DEF05-05
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-30 13:01'));
+
+        $this->artisan('facility:expire-bookings')->expectsOutput('1 pengajuan kedaluwarsa.');
+        $this->artisan('facility:expire-bookings')->expectsOutput('0 pengajuan kedaluwarsa.');
+
+        $expired = $this->booking('BK-DEMO-0003');
+        $this->assertSame(Booking::STATUS_KEDALUWARSA, $expired->status);
+        $this->assertSame(1, DB::table('facility.audit_logs')->where('action', 'booking.expire')->where('object_id', (string) $expired->id)->count());
+        $this->assertSame(1, DB::table('portal.notifications')->where('user_id', $expired->user_id)->where('title', 'Booking kedaluwarsa: Seminar Karier BEM')->count());
     }
 
     public function test_riwayat_keputusan_memuat_keputusan_admin_dan_sistem(): void

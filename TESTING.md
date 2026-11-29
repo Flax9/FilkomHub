@@ -25,7 +25,7 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah uji antarmuka (D) otomatis.
+Status per 29 November 2026, setelah uji antarmuka (D) otomatis dan perbaikan DEF-05.
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
@@ -33,15 +33,15 @@ Status per 29 November 2026, setelah uji antarmuka (D) otomatis.
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Lulus (tercakup di UI-FAC-01 s.d. 27) |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | 27/27 lulus, 1 dengan catatan (UI-FAC-26 di luar jam operasional) |
 | I2 booking inti | 41 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
-| I3 persetujuan admin | 19 tes, lulus | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | 12/12 lulus, 3 dengan catatan; DB-FAC-01 lulus |
+| I3 persetujuan admin | 20 tes, lulus (1 untuk DEF-05) | A1–A7, B1–B5, C1–C3 lulus; C4 ditunda (DB-FAC-01) | 12/12 lulus, 3 dengan catatan; DB-FAC-01 lulus |
 | I4 kelola ruang dan hak akses | 18 tes, lulus | A1–A5, B1–B4, C1–C2 lulus | 10/10 lulus (DEF-04 diperbaiki); DB-FAC-02 lulus |
-| I5a pengingat 1 jam | 6 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 2/2 lulus; DB-FAC-03 lulus |
+| I5a pengingat 1 jam | 10 tes, lulus (4 kunci penjadwal untuk DEF-05) | A1–A4, B1–B3, C1–C2 lulus | 2/2 lulus; DB-FAC-03 lulus |
 | I5b verifikasi keamanan | 7 tes, lulus (1 untuk DEF-03) | A1–A3, B1–B3, C1–C2 lulus | 6/6 lulus; DB-FAC-04 lulus |
 | I5c laporan kerusakan | 12 tes, lulus (1 untuk DEF-03) | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-05 lulus |
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | 5/5 lulus (DEF-03 diperbaiki) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | 9/9 lulus, 2 dengan catatan (CSV/XLSX belum dibuka di Excel); DB-FAC-06 lulus |
 | I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-07 lulus |
-| **Total** | **201 tes, 631 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
+| **Total** | **206 tes, 649 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
 
 ## Inventaris tes otomatis
 
@@ -60,9 +60,10 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | `tests/Modules/Facility/BookingRuleCheckerTest.php` | 8 | Tidak | Jam operasional, durasi, batas H-n, waktu lewat, kapasitas | FAC-AC-14.1, 14.2 |
 | `tests/Modules/Facility/BookingServiceTest.php` | 19 | Ya | Status awal, bentrok (kuliah, booking, perawatan, nonaktif), pengajuan bersaing di ruang perlu persetujuan (KD-01), aturan, pengaman database, ubah, batal, kepemilikan, audit, notifikasi | FAC-AC-02.1–02.5, 03.1, 04.1, 14.x; FAC-NF-07, 08 |
 | `tests/Modules/Facility/BookingFlowTest.php` | 14 | Ya | Alur 3 layar, galat kolom, banner bentrok, tautan dari Portal (termasuk kode ruang huruf kecil), Booking saya (ubah, batal), 403 | FAC-AC-02.1–02.5, FAC-F-20, FAC-NF-10 |
-| `tests/Modules/Facility/BookingApprovalServiceTest.php` | 11 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
+| `tests/Modules/Facility/BookingApprovalServiceTest.php` | 12 | Ya | Antrean per unit, penanda bentrok dan prioritas akademik, setujui (dengan penolakan otomatis), tolak beralasan, unit lain dan bukan admin ditolak, periksa ulang bentrok, kedaluwarsa (termasuk dijalankan dua kali tanpa data ganda) | FAC-AC-04.1–04.4, 14.3; KD-01–KD-04 |
 | `tests/Modules/Facility/RoomManagementServiceTest.php` | 10 | Ya | Daftar per unit, tambah (kode unik, lantai dari kode), ubah aturan tercatat nilai lama dan baru, aturan baru hanya untuk booking baru, unit lain dan bukan admin ditolak, nonaktifkan membatalkan booking mendatang, aktifkan | FAC-AC-05.1–05.4; KD-05, KD-06 |
 | `tests/Modules/Facility/RoomManagementTest.php` | 8 | Ya | Layar Kelola ruang: tabel per unit, tambah dan validasi, ubah aturan, nonaktifkan dengan booking terdampak, unit lain 403 dan tercatat, akses halaman di luar peran 403 dan tercatat | FAC-AC-05.1–05.3, 11.3; KD-07 |
+| `tests/Modules/Facility/SchedulerLockTest.php` | 4 | Tidak | Masa kunci `withoutOverlapping` perintah terjadwal (5, 5, 30 menit) dan kunci yang tertinggal lepas sendiri setelah 5 menit (DEF-05) | FAC-AC-04.4, FAC-F-19, FAC-NF-11 |
 | `tests/Modules/Facility/BookingReminderTest.php` | 6 | Ya | Pengingat tepat 1 jam sebelum mulai berisi ruang, waktu, tautan; tidak terkirim dua kali; tidak untuk booking menunggu, dibatalkan, atau sudah mulai; ubah waktu menghasilkan pengingat baru; terjadwal tiap menit | FAC-AC-03.2, FAC-F-19, FAC-NF-11 |
 | `tests/Modules/Facility/SecurityVerificationTest.php` | 7 | Ya | Akses hanya petugas keamanan (halaman awal ke verifikasi), kode ruang huruf kecil dinormalkan, booking sah dengan data minimum dan penanda sedang berlangsung, pengajuan menunggu tidak tampil, ruang tanpa booking, setiap pemeriksaan tercatat | FAC-AC-07.1–07.4, 11.3 |
 | `tests/Modules/Facility/DamageReportTest.php` | 12 | Ya | Laporan dengan foto tercatat Baru dan pelapor diberi tahu, kode ruang huruf kecil tetap terpilih, deskripsi minimum, alur status dan notifikasi, status tidak mundur, tutup hanya untuk Selesai, hanya petugas pemeliharaan, urutan terbaru, formulir dari tautan ruang, validasi foto 5 MB, antrean sampai ditutup, akses | FAC-AC-08.1–08.4, FAC-F-20, 11.3 |
@@ -309,9 +310,30 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | **Putaran 3: 112/112 lulus (104 lulus, 8 lulus dengan catatan, 0 gagal).** Defect aplikasi: DEF-03 (kode ruang huruf kecil di tautan) dan DEF-04 (gulir mendatar Kelola ruang di 360 px) diperbaiki dan diverifikasi; DEF-05 (kunci penjadwal 24 jam) ditemukan, belum diperbaiki. Seluruh suite PHPUnit setelah perbaikan **201 lulus (631 assertion)**; Pint lulus |
 | Catatan | Log lengkap di `docs/fac/log-uji-d-putaran-2.md`. Hari uji Minggu, jadi beberapa jam disesuaikan (UI-FAC-36, 39, 49). Belum tertutup: UI-FAC-26 perlu putaran di hari kerja 07.00–09.59; UI-FAC-92/93 perlu dibuka di Excel; kontrol bawaan browser tampil berformat Inggris/AS di Chromium headless, perlu dilihat di browser berbahasa Indonesia saat UAT |
 
+### T-LOG-25 · 29 Nov 2026 · Perbaikan DEF-05 kunci penjadwal (commit DEF-05)
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas persetujuan ketua dev (masa kunci 5 menit untuk perintah tiap menit, 30 menit untuk sinkronisasi per jam) |
+| Cakupan | DEF-05: `withoutOverlapping()` tanpa angka memasang kunci 24 jam, sehingga kunci yang tertinggal saat penjadwal mati menghentikan kedaluwarsa dan pengingat sampai 24 jam |
+| Cara | Tes ditulis dan dijalankan dulu pada kode lama (`SchedulerLockTest` 4 gagal: masa kunci 1440 dan kunci tidak lepas setelah 5 menit), lalu `FacilityServiceProvider` diubah dan tes dijalankan ulang satu per satu. Di Docker dengan Redis asli: kunci dipasang lewat `tinker`, TTL dibaca dengan `redis-cli`, dan kunci dipantau 90 detik selama penjadwal berjalan |
+| Hasil | **Lulus.** Rincian di tabel di bawah. Seluruh suite **206 lulus (649 assertion)**; Pint lulus |
+| Catatan | Lama perintah langsung: `expire-bookings` ±0,4 detik, `send-reminders` ±0,03 detik; lewat penjadwal ±7 detik (termasuk memulai PHP). Jadi masa kunci 5 menit jauh di atas lama kerja normal. Uji D tidak diulang; langkah `schedule:clear-cache` di skrip uji tetap ada |
+
+| ID | Skenario | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| TC-DEF05-01 | Masa kunci `facility:expire-bookings` | `withoutOverlapping` aktif, masa kunci 5 menit | Lulus (kode lama: 1440) |
+| TC-DEF05-02 | Masa kunci `facility:send-reminders` | `withoutOverlapping` aktif, masa kunci 5 menit | Lulus (kode lama: 1440) |
+| TC-DEF05-03 | Masa kunci `facility:sync-class-schedules` | `withoutOverlapping` aktif, masa kunci 30 menit | Lulus (kode lama: 1440) |
+| TC-DEF05-04 | Kunci tertinggal (proses mati di tengah perintah), waktu dimajukan 4 lalu 5 menit 1 detik | Menit ke-4 perintah masih dilewati; setelah 5 menit perintah bisa jalan lagi | Lulus (kode lama: gagal, kunci masih ada) |
+| TC-DEF05-05 | `facility:expire-bookings` dijalankan dua kali | Kedua kalinya 0 kedaluwarsa; 1 baris audit `booking.expire`, 1 notifikasi | Lulus |
+| TC-DEF05-06 | `facility:send-reminders` dijalankan dua kali | Hanya 1 pengingat | Lulus (`BookingReminderTest::test_pengingat_tidak_dikirim_dua_kali`) |
+| TC-DEF05-07 | Kunci di Redis asli (Docker) | TTL ≤ 300 detik; kunci dilepas setelah perintah selesai | Lulus: TTL 297–299 detik (sebelumnya 86.400); kunci hilang di antara putaran penjadwal |
+| TC-DEF05-08 | Regresi seluruh suite dan Pint | Semua lulus | Lulus: 206 tes, 649 assertion |
+
 ## Temuan selama pengujian
 
-Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-04 sudah diverifikasi; DEF-05 berstatus Baru).
+Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-05 sudah diverifikasi).
 
 | ID | Tanggal | Temuan | Dampak | Penanganan | Status |
 |---|---|---|---|---|---|
