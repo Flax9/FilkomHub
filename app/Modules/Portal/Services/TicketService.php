@@ -3,6 +3,7 @@
 namespace App\Modules\Portal\Services;
 
 use App\Core\Contracts\Events\EscalationTicketRequested;
+use App\Core\Contracts\FacilityLinks;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Modules\Portal\Domain\AudienceResolver;
@@ -36,6 +37,7 @@ class TicketService
         private readonly AudienceResolver $audience,
         private readonly NotificationService $notifications,
         private readonly AuditLogService $audit,
+        private readonly FacilityLinks $facilityLinks,
     ) {}
 
     public function generateTicketNumber(): string
@@ -60,7 +62,7 @@ class TicketService
      *     needs_triage: bool
      * }
      */
-    public function previewRouting(int $categoryId, User $requester, ?string $overrideProdi = null): array
+    public function previewRouting(int $categoryId, User $requester, ?string $overrideProdi = null, ?string $roomCode = null): array
     {
         $category = TicketCategory::query()
             ->with(['routingRules' => fn ($q) => $q->where('is_active', true)])
@@ -94,6 +96,12 @@ class TicketService
             $category->routingRules->map(fn ($r) => $r->only(['service_unit_id', 'prodi', 'sla_business_days', 'sla_hours', 'is_active']))->all(),
             $effectiveProdi,
         );
+
+        if ($category->slug === 'ruang') {
+            $resolved['redirect_url'] = $this->facilityLinks->bookingForm($roomCode, FacilityLinks::SOURCE_HELPDESK);
+        } elseif ($category->slug === 'kerusakan') {
+            $resolved['redirect_url'] = $this->facilityLinks->damageReportForm($roomCode, FacilityLinks::SOURCE_HELPDESK);
+        }
 
         $unitName = $resolved['service_unit_id'] !== null
             ? ServiceUnit::query()->where('id', $resolved['service_unit_id'])->value('name')

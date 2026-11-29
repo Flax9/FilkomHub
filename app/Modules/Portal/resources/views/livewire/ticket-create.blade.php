@@ -48,6 +48,11 @@
                 <p class="mt-1">
                     Anda diarahkan langsung ke formulir Facility sehingga tidak ada tiket ganda.
                 </p>
+                <div class="mt-3 max-w-xs">
+                    <label for="tk-room" class="mb-1 block text-xs font-semibold text-info-fg">Kode ruang (opsional, mis. F2.3)</label>
+                    <input id="tk-room" type="text" wire:model.live.debounce.300ms="facilityRoomCode" placeholder="Kosongkan jika belum tahu"
+                           class="min-h-10 w-full rounded-ctl border border-info-line bg-white px-3 py-1.5 text-sm text-ink">
+                </div>
                 <div class="mt-3">
                     <x-button :href="$routing['redirect_url']" size="sm">
                         {{ $routing['redirect_label'] ?: 'Lanjut ke Facility' }}

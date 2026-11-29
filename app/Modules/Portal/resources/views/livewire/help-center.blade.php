@@ -135,11 +135,15 @@
             </x-card>
 
             <x-card title="Butuh ruang atau lapor rusak?">
-                <p class="text-sm text-ink-soft">Peminjaman ruang dan kerusakan fasilitas ditangani langsung oleh modul Facility.</p>
-                <div class="mt-3">
-                    <x-button href="/facility" variant="secondary" size="sm">
+                <p class="text-sm text-ink-soft">Peminjaman ruang dan kerusakan fasilitas ditangani langsung oleh modul Facility tanpa membuat tiket ganda.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <x-button :href="$facilityBookingUrl" variant="secondary" size="sm">
                         <x-icon name="door-open" class="h-4 w-4" />
-                        Buka Facility
+                        Pinjam ruang
+                    </x-button>
+                    <x-button :href="$facilityDamageUrl" variant="secondary" size="sm">
+                        <x-icon name="circle-alert" class="h-4 w-4" />
+                        Lapor kerusakan
                     </x-button>
                 </div>
             </x-card>

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Modules\Advisor\Database\Seeders\AdvisorSeeder;
 use App\Modules\Facility\Database\Seeders\FacilitySeeder;
+use App\Modules\Portal\Database\Seeders\PortalSeeder;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             FacilitySeeder::class,
+            PortalSeeder::class,
             AdvisorSeeder::class,
         ]);
     }

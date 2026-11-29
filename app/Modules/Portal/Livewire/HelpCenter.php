@@ -2,6 +2,7 @@
 
 namespace App\Modules\Portal\Livewire;
 
+use App\Core\Contracts\FacilityLinks;
 use App\Modules\Portal\Services\ChatbotService;
 use App\Modules\Portal\Services\TicketService;
 use Illuminate\Contracts\View\View;
@@ -136,7 +137,7 @@ class HelpCenter extends Component
         return $this->redirect(route('portal.tickets.create', $params), navigate: true);
     }
 
-    public function render(TicketService $tickets): View
+    public function render(TicketService $tickets, FacilityLinks $facilityLinks): View
     {
         $userId = (int) auth()->id();
         $recentTickets = $tickets->listForRequester($userId, 'aktif')->take(3);
@@ -144,6 +145,8 @@ class HelpCenter extends Component
         return view('portal::livewire.help-center', [
             'recentTickets' => $recentTickets,
             'activeCount' => $tickets->activeCountFor($userId),
+            'facilityBookingUrl' => $facilityLinks->bookingForm(null, FacilityLinks::SOURCE_HELPDESK),
+            'facilityDamageUrl' => $facilityLinks->damageReportForm(null, FacilityLinks::SOURCE_HELPDESK),
             'quickQuestions' => [
                 ['Cara mencetak KHS', 'Layanan Akademik'],
                 ['Lupa kata sandi SSO', 'PSIK (Teknologi Informasi)'],

@@ -37,6 +37,9 @@ class TicketCreate extends Component
     #[Url(as: 'dari_chatbot')]
     public bool $fromChatbot = false;
 
+    #[Url(as: 'ruang')]
+    public string $facilityRoomCode = '';
+
     public string $categoryId = '';
 
     public string $serviceType = '';
@@ -95,8 +98,10 @@ class TicketCreate extends Component
 
     public function submit(TicketService $tickets): void
     {
+        $roomCode = $this->facilityRoomCode !== '' ? $this->facilityRoomCode : null;
+
         if ($this->categoryId !== '' && is_numeric($this->categoryId)) {
-            $redirectPreview = $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi);
+            $redirectPreview = $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode);
             if ($redirectPreview['redirect_url'] !== null) {
                 $this->addError('categoryId', 'Kategori ini ditangani langsung melalui formulir Facility.');
 
@@ -125,7 +130,7 @@ class TicketCreate extends Component
             'attachments.*.max' => 'Ukuran setiap lampiran maksimal 5 MB.',
         ]);
 
-        $routing = $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi);
+        $routing = $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode);
         if ($routing['redirect_url'] !== null) {
             $this->addError('categoryId', 'Kategori ini ditangani langsung melalui formulir Facility.');
 
@@ -164,8 +169,9 @@ class TicketCreate extends Component
             static fn (TicketCategory $category): string => $category->group_name ?: 'Lainnya',
         );
 
+        $roomCode = $this->facilityRoomCode !== '' ? $this->facilityRoomCode : null;
         $routing = $this->categoryId !== ''
-            ? $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi)
+            ? $tickets->previewRouting((int) $this->categoryId, auth()->user(), $this->requesterProdi, $roomCode)
             : null;
 
         return view('portal::livewire.ticket-create', [

@@ -15,6 +15,7 @@ use App\Modules\Portal\Models\ServiceUnitMember;
 use App\Modules\Portal\Models\Ticket;
 use App\Modules\Portal\Models\TicketCategory;
 use App\Modules\Portal\Services\TicketService;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -371,5 +372,41 @@ class HelpdeskTicketTest extends TestCase
         ]);
         $this->assertNull($otherProdiTicket->service_unit_id);
         $this->assertSame('Lainnya', $otherProdiTicket->requester_prodi);
+    }
+
+    public function test_tautan_helpdesk_ke_formulir_facility_memakai_kontrak_dengan_ruang_dan_tanpa_tiket_ganda(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $mahasiswa = $this->userWithRole(Role::MAHASISWA);
+        $ruangCat = TicketCategory::query()->where('slug', 'ruang')->firstOrFail();
+        $kerusakanCat = TicketCategory::query()->where('slug', 'kerusakan')->firstOrFail();
+        $beforeCount = Ticket::query()->count();
+
+        Livewire::actingAs($mahasiswa)
+            ->test(TicketCreate::class)
+            ->set('categoryId', (string) $ruangCat->id)
+            ->assertSee('/facility/ruang?asal=helpdesk')
+            ->set('facilityRoomCode', 'F2.3')
+            ->assertSee('/facility/booking/baru?ruang=F2.3&asal=helpdesk')
+            ->set('topic', 'Pinjam F2.3')
+            ->set('description', 'Untuk diskusi kelompok.')
+            ->call('submit')
+            ->assertHasErrors(['categoryId']);
+
+        $this->assertSame($beforeCount, Ticket::query()->count());
+
+        Livewire::actingAs($mahasiswa)
+            ->test(TicketCreate::class)
+            ->set('categoryId', (string) $kerusakanCat->id)
+            ->assertSee('/facility/kerusakan?asal=helpdesk')
+            ->set('facilityRoomCode', 'F2.3')
+            ->assertSee('/facility/kerusakan?ruang=F2.3&asal=helpdesk')
+            ->set('topic', 'AC F2.3 mati')
+            ->set('description', 'Ruang panas sejak pagi.')
+            ->call('submit')
+            ->assertHasErrors(['categoryId']);
+
+        $this->assertSame($beforeCount, Ticket::query()->count());
     }
 }
