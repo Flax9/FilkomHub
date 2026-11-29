@@ -81,6 +81,9 @@
                             <div class="mb-1 border-b border-line px-3 py-2">
                                 <p class="font-semibold">{{ $user->name }}</p>
                                 <p class="mt-0.5 text-xs text-ink-soft"><x-kode>{{ $user->nim_nip }}</x-kode></p>
+                                @if ($user->unitLabel())
+                                    <p class="mt-1 text-xs text-ink-soft">{{ $user->roleLabel() }}, unit {{ $user->unitLabel() }}</p>
+                                @endif
                             </div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

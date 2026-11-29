@@ -64,6 +64,8 @@ NotificationRequested::dispatch(
     title: 'Booking disetujui',
     message: 'Booking F2.3 hari Senin 07.00 disetujui.',
     url: route('facility.dashboard'),
+    level: NotificationRequested::LEVEL_PENTING,          // opsional, bawaan 'Info'
+    idempotency_key: "facility:booking-approved:{$id}:1", // opsional; <modul>:<event>:<id>:<versi>
 );
 
 EscalationTicketRequested::dispatch(
@@ -73,7 +75,7 @@ EscalationTicketRequested::dispatch(
 );
 ```
 
-Listener Portal berjalan di antrean Redis (`ShouldQueue`, `afterCommit`), dan diproses service `queue`. Di pengujian, `QUEUE_CONNECTION=sync`.
+Portal menyimpan `idempotency_key` dengan unique index, sehingga event yang dikirim ulang tidak menghasilkan notifikasi ganda. Listener Portal berjalan di antrean Redis (`ShouldQueue`, `afterCommit`), dan diproses service `queue`. Di pengujian, `QUEUE_CONNECTION=sync`.
 
 Binding ditempatkan di ServiceProvider pemilik implementasinya: `SsoProvider` di `AppServiceProvider`, `AcademicSystem` di `FacilityServiceProvider`, `NotificationInbox` di `PortalServiceProvider`. Untuk mengganti SSO dummy dengan SSO UB asli, buat kelas baru yang mengimplementasikan `SsoProvider`, lalu tambahkan driver di `AppServiceProvider` dan setel `SSO_DRIVER`.
 
@@ -92,12 +94,14 @@ Setiap `{Nama}ServiceProvider` (didaftarkan di `bootstrap/providers.php`) melaku
 
 - Alurnya: `/login` → tombol SSO → `SsoProvider::redirectUrl()` → (dummy) `/sso/dummy` pilih akun → `POST /sso/callback` → `SsoProvider::resolveUser()` → `Auth::login` → halaman awal sesuai peran.
 - Tidak ada kata sandi di database.
-- Ada empat peran: `mahasiswa`, `dosen`, `admin_fasilitas`, `admin_portal`. Middleware `role:a,b` (`Core\Http\Middleware\EnsureRole`) membalas 403 untuk peran lain.
+- Ada delapan peran: `mahasiswa`, `dosen`, `pengurus_organisasi`, `admin_fasilitas`, `admin_portal`, `petugas_keamanan`, `petugas_pemeliharaan`, `pimpinan`. Middleware `role:a,b` (`Core\Http\Middleware\EnsureRole`) membalas 403 untuk peran lain.
+- `core.users.unit` menyimpan unit kerja (`sarpras`, `lab`; daftar di `config/filkomhub.php`). Admin fasilitas hanya mengelola ruang milik unitnya.
+- Penjadwal (`schedule:work`) berjalan di service `scheduler`. Modul mendaftarkan jadwalnya sendiri di ServiceProvider.
 
 | Route | Peran |
 |---|---|
 | `/portal` | semua peran |
-| `/facility` | mahasiswa, dosen, admin_fasilitas |
+| `/facility` | semua peran kecuali admin_portal (lihat `Facility\FacilityAccess`) |
 | `/advisor` | mahasiswa, dosen |
 
 ## Tampilan

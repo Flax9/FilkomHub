@@ -11,7 +11,12 @@
                 <article class="flex items-start gap-3 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
                     <x-tag :tone="$notification->source_module === 'facility' ? 'info' : 'idle'">{{ ucfirst($notification->source_module) }}</x-tag>
                     <div class="min-w-0 flex-1">
-                        <h3 class="font-sans text-[15px] font-semibold text-ink">{{ $notification->title }}</h3>
+                        <h3 class="flex flex-wrap items-center gap-2 font-sans text-[15px] font-semibold text-ink">
+                            {{ $notification->title }}
+                            @if ($notification->level === 'Penting')
+                                <x-tag tone="bad">Penting</x-tag>
+                            @endif
+                        </h3>
                         <p class="text-sm text-ink-soft">{{ $notification->message }}</p>
                         <p class="mt-1 text-xs text-ink-mute">{{ $notification->created_at?->diffForHumans() }}</p>
                     </div>

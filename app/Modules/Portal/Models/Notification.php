@@ -8,7 +8,7 @@ class Notification extends Model
 {
     protected $table = 'portal.notifications';
 
-    protected $fillable = ['user_id', 'source_module', 'title', 'message', 'url', 'read_at'];
+    protected $fillable = ['user_id', 'source_module', 'level', 'title', 'message', 'url', 'idempotency_key', 'read_at'];
 
     protected function casts(): array
     {

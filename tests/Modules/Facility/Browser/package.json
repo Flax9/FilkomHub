@@ -1,0 +1,12 @@
+{
+  "name": "filkomhub-fac-ui-tests",
+  "private": true,
+  "type": "module",
+  "description": "Uji antarmuka otomatis modul Facility (skenario UI-FAC di docs/fac/uji-antarmuka.md) dengan Playwright",
+  "scripts": {
+    "uji": "node uji-antarmuka.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.65.1"
+  }
+}

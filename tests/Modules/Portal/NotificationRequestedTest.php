@@ -30,6 +30,24 @@ class NotificationRequestedTest extends TestCase
         $this->assertSame(1, app(NotificationInbox::class)->unreadCount($user->id));
     }
 
+    public function test_event_berulang_dengan_kunci_sama_hanya_jadi_satu_notifikasi(): void
+    {
+        $user = $this->userWithRole(Role::MAHASISWA);
+
+        for ($attempt = 1; $attempt <= 2; $attempt++) { // kirim ulang event yang sama
+            NotificationRequested::dispatch(
+                $user->id, 'facility', 'Booking disetujui', 'Booking F2.3 disetujui.', null,
+                NotificationRequested::LEVEL_PENTING, 'facility:booking-approved:7:1',
+            );
+        }
+
+        $this->assertDatabaseCount('portal.notifications', 1);
+        $this->assertDatabaseHas('portal.notifications', [
+            'idempotency_key' => 'facility:booking-approved:7:1',
+            'level' => 'Penting',
+        ]);
+    }
+
     public function test_notifikasi_tampil_di_beranda_portal(): void
     {
         $user = $this->userWithRole(Role::MAHASISWA);
