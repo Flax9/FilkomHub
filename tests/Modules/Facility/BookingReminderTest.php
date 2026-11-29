@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Pengingat 1 jam sebelum mulai (FAC-F-19, FAC-AC-03.2, FAC-NF-11).
+ * Pengingat 1 jam sebelum mulai (FAC-F-19, FAC-AC-03.2, FAC-NF-10).
  * Hari uji: Senin 30 Nov 2026; booking Rani di F2.3 pukul 13.00–15.00 (Disetujui).
  */
 class BookingReminderTest extends TestCase

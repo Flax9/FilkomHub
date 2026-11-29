@@ -171,8 +171,8 @@ Isi `docs/fac/quality-evaluation.md`: satu baris per NFR berisi ukuran, cara uku
 | NF-07 integritas | nol double booking | tes konkurensi |
 | NF-08 akuntabilitas | aksi penting tercatat di `facility.audit_logs` | inspeksi log |
 | NF-05 kegunaan dan kompatibilitas | Lighthouse/axe, 360 px | |
-| NF-10 kegunaan | SUS ≥70, 9/10 ≤3 menit | UAT |
-| NF-11 interoperabilitas | sinkron ≤1 jam, event idempoten | tes integrasi |
+| NF-09 kegunaan | SUS ≥70, 9/10 ≤3 menit | UAT |
+| NF-10 interoperabilitas | sinkron ≤1 jam, event idempoten | tes integrasi |
 | NF-12 keterpeliharaan | coverage ≥70%, `ModuleBoundaryTest` hijau | |
 | NF-01 keamanan data | TLS 1.2+, enkripsi data pribadi | Perlu keputusan: TLS hanya di deployment; enkripsi kolom bisa memakai cast `encrypted` Laravel |
 | NF-04 ketersediaan | 99,5% jam kampus | Hanya bisa diklaim bila ada deployment yang dipantau; laporkan sebagai keterbatasan bila tidak |

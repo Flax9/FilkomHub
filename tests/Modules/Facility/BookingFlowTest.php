@@ -18,7 +18,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Alur layar SCR-12 -> SCR-14 -> SCR-15 -> SCR-16 (FAC-AC-02.1 s.d. 02.5, FAC-F-20, FAC-NF-10: 3 layar).
+ * Alur layar SCR-12 -> SCR-14 -> SCR-15 -> SCR-16 (FAC-AC-02.1 s.d. 02.5, FAC-F-20, FAC-NF-09: 3 layar).
  */
 class BookingFlowTest extends TestCase
 {
@@ -104,7 +104,7 @@ class BookingFlowTest extends TestCase
             ->assertSee('Lihat jam kosong');
     }
 
-    public function test_booking_berhasil_dalam_tiga_layar(): void // FAC-AC-02.1, FAC-NF-10
+    public function test_booking_berhasil_dalam_tiga_layar(): void // FAC-AC-02.1, FAC-NF-09
     {
         $user = $this->userWithRole(Role::MAHASISWA);
 

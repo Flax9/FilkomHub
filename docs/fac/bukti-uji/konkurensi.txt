@@ -1,0 +1,12 @@
+# Uji konkurensi FAC (FAC-AC-02.4, FAC-NF-07), 29 Nov 2026 WIB
+# Perintah: docker compose exec -T app sh tests/Modules/Facility/Concurrency/race.sh 20 11
+
+== A: 20 pengajuan bersamaan F2.3 2026-12-10 19.00-20.00
+berhasil=1 {"Disetujui":1} ditolak={"BookingRejected":19}
+== B: 2 persetujuan bersamaan A2.5 2026-12-11 10.00-12.00
+{"ok":false,"error":"BookingRejected: Booking ini sudah berstatus Ditolak. Muat ulang antrean.","ms":347}
+{"ok":true,"status":"Disetujui","code":"BK-2611-0020","otomatis_ditolak":["BK-2611-0019"],"ms":822}
+== Database
+F2.3 per status: [{"status":"Disetujui","n":1}]
+A2.5 per status: [{"status":"Disetujui","n":1},{"status":"Ditolak","n":1}]
+Pasangan booking Disetujui yang bertumpuk di seluruh database: 0

@@ -19,7 +19,7 @@ use Illuminate\Foundation\Events\Dispatchable;
  *   dan email (POR-F-16), misalnya booking ditolak atau early warning akademik. Pakai konstanta,
  *   bukan string literal (nilainya dibaca Portal: 'Info' / 'Penting').
  * - idempotency_key: berformat <modul>:<event>:<id>:<versi>. Event dengan kunci yang sama hanya
- *   menghasilkan satu notifikasi, sehingga aman dikirim ulang (FAC-AC-03.3, FAC-NF-11, PLT-NF-10,
+ *   menghasilkan satu notifikasi, sehingga aman dikirim ulang (FAC-AC-03.3, FAC-NF-10, PLT-NF-10,
  *   POR-F-14).
  */
 final class NotificationRequested
