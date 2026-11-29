@@ -1,6 +1,6 @@
 # Matriks ketertelusuran acceptance criteria FAC
 
-Disusun 29 Nov 2026, diperbarui setelah integrasi FAC dan POR di `main`. Memetakan 51 acceptance criteria Modul Facility (dokumen Tahap 1, Bagian C) ke tes
+Disusun 29 Nov 2026, diperbarui setelah integrasi FAC, POR, dan ADV di `main` (PR #8). Memetakan 51 acceptance criteria Modul Facility (dokumen Tahap 1, Bagian C) ke tes
 otomatis PHPUnit dan skenario uji antarmuka (`docs/fac/uji-antarmuka.md`). Hasil tes ada di `TESTING.md`;
 hasil uji antarmuka ada di `docs/fac/log-uji-d-putaran-2.md`.
 
@@ -8,9 +8,9 @@ Status:
 
 | Status | Arti | Jumlah |
 |---|---|---|
-| Teruji | Ada tes otomatis dan/atau skenario uji antarmuka yang lulus untuk seluruh isi AC | 47 |
+| Teruji | Ada tes otomatis dan/atau skenario uji antarmuka yang lulus untuk seluruh isi AC | 48 |
 | Sebagian | Fungsi teruji, tetapi ada bagian (kinerja, konkurensi sungguhan) yang diukur di Langkah 2 | 2 |
-| Menunggu integrasi | Sisi FAC teruji; bagian lain dikerjakan modul Portal dan diverifikasi setelah merge | 1 |
+| Menunggu integrasi | Sisi FAC teruji; bagian lain dikerjakan modul Portal dan diverifikasi setelah merge | 0 |
 | Langkah 4 | Diukur saat evaluasi kualitas karena bergantung pada deployment | 1 |
 | **Total** | | **51** |
 
@@ -33,7 +33,7 @@ berkas (inventaris di `TESTING.md`). Semua kelas ada di `tests/Modules/Facility/
 | FAC-AC-02.4 | Dua pengajuan bersamaan: hanya satu berhasil | `BookingServiceTest::test_exclusion_constraint_menolak_bila_pemeriksaan_aplikasi_terlewati`<br>`BookingServiceTest::test_ruang_langsung_disetujui_menolak_bentrok_dengan_pengajuan_menunggu`<br>`BookingFlowTest` | – | Sebagian | Pengaman database teruji; dua koneksi bersamaan sungguhan di Langkah 2 |
 | FAC-AC-02.5 | Ubah atau batal: ruang langsung tersedia, waktu baru diperiksa ulang | `BookingFlowTest::test_ubah_waktu_dari_booking_saya`<br>`BookingFlowTest::test_batalkan_dari_booking_saya`<br>`BookingServiceTest` | UI-FAC-38, UI-FAC-39, UI-FAC-40, DB-FAC-03 | Teruji | – |
 | FAC-AC-02.6 | Jadwal kuliah tersinkron (paling lambat tiap jam) memblokir ruang | `RoomSearchTest::test_sinkron_jadwal_kuliah_menyalin_dari_sistem_akademik`<br>`RoomAvailabilityServiceTest::test_jadwal_kuliah_memblokir_ruang_pada_hari_yang_sama`<br>`BookingServiceTest::test_bentrok_jadwal_kuliah_ditolak_dengan_penyebab`<br>`SchedulerLockTest::test_kunci_sinkronisasi_jadwal_kuliah_berlaku_30_menit` | UI-FAC-04 | Teruji | Penjadwal tiap jam (`hourly`) |
-| FAC-AC-02.7 | Tautan helpdesk Portal membuka formulir FAC terisi, tanpa tiket | `FacilityLinksTest::test_pengguna_belum_masuk_dibawa_ke_login_lalu_kembali_ke_formulir` | UI-FAC-83, UI-FAC-84 | Menunggu integrasi | Sisi FAC teruji. Branch POR (`dff8458`) mengalihkan kategori helpdesk ke `/facility` tanpa ruang dan banner; perlu memakai `FacilityLinks` (T-09) |
+| FAC-AC-02.7 | Tautan helpdesk Portal membuka formulir FAC terisi, tanpa tiket | `FacilityLinksTest`<br>(Portal) `HelpdeskTicketTest::test_tautan_helpdesk_ke_formulir_facility_memakai_kontrak_dengan_ruang_dan_tanpa_tiket_ganda`<br>(Portal) `HelpdeskTicketTest::test_kategori_peminjaman_ruang_mengarahkan_ke_facility_tanpa_tiket_ganda`<br>`FacilityLinksTest` | UI-FAC-83, UI-FAC-84 | Teruji | Sisi Portal selesai di PR #8 (T-09): helpdesk memakai `FacilityLinks::bookingForm()` dan `damageReportForm()` dengan `SOURCE_HELPDESK`, tanpa membuat tiket |
 | **US-03 Notifikasi dan pengingat** | | | | | |
 | FAC-AC-03.1 | Event status ke Portal: penerima, judul, isi, tingkat, tautan, kunci idempotensi, alasan | `BookingServiceTest`, `NotificationRequestedTest` (Portal) | UI-FAC-37, UI-FAC-54, UI-FAC-61 | Teruji | – |
 | FAC-AC-03.2 | Pengingat 1 jam sebelum mulai berisi ruang, waktu, tautan | `BookingReminderTest` | UI-FAC-66 | Teruji | – |
@@ -88,5 +88,4 @@ berkas (inventaris di `TESTING.md`). Semua kelas ada di `tests/Modules/Facility/
 |---|---|---|
 | 01.1 | Uji beban P95 ≤ 2 detik (k6) | Langkah 2 |
 | 02.4 | Uji konkurensi dua koneksi database sungguhan | Langkah 2 |
-| 02.7 | Portal memakai `FacilityLinks::bookingForm()` dan `damageReportForm()` dengan `SOURCE_HELPDESK` (T-09) | Integrasi POR |
 | 11.5 | Ukur TLS dan enkripsi data pribadi | Langkah 4 |

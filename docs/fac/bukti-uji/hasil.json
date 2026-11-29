@@ -1,5 +1,5 @@
 {
-  "dijalankan": "2026-11-29T07:42:13.900Z",
+  "dijalankan": "2026-11-29T10:50:59.260Z",
   "hasil": [
     {
       "id": "UI-FAC-01",
@@ -248,7 +248,9 @@
       "title": "Batas pengajuan H-2",
       "status": "Lulus",
       "notes": [],
-      "info": [],
+      "info": [
+        "Aturan lain ikut ditandai merah karena jam default formulir di luar jam operasional G1.4 (uji dijalankan menjelang tutup)."
+      ],
       "shot": "UI-FAC-31.jpg"
     },
     {
@@ -852,7 +854,9 @@
       "title": "Halaman jadwal perawatan",
       "status": "Lulus",
       "notes": [],
-      "info": [],
+      "info": [
+        "Dijalankan setelah 16.00, sehingga perawatan contoh \"Perbaikan AC\" (13.00–16.00) sudah lewat dan tidak diperiksa."
+      ],
       "shot": "UI-FAC-97.jpg"
     },
     {

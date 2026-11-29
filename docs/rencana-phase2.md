@@ -33,17 +33,18 @@ Working software yang terintegrasi, teruji, kualitasnya terukur, dan siap dipres
 
 ## 2. Posisi per 29 November 2026
 
-Ketiga modul sudah di `main` (PR #1 FAC, #2 POR, #3 dan #5 dokumen FAC, #4 ADV). Seluruh suite
-PHPUnit **517 tes lulus**; pytest `ai-service` 92 lulus, 2 dilewati; uji antarmuka FAC 112/112.
+Ketiga modul sudah di `main` (PR #1 FAC, #2 POR, #3, #5, #6 dokumen FAC, #4 ADV), ditambah revisi
+pasca-integrasi PR #7 ADV dan PR #8 POR. Seluruh suite PHPUnit **548 tes lulus** (Facility 183, Advisor 274,
+Portal 75, Core 16); pytest `ai-service` 92 lulus, 2 dilewati; uji antarmuka FAC 112/112 (T-LOG-29).
 
 | Hal | FAC | POR | ADV |
 |---|---|---|---|
 | FR selesai | 16/16 | Diklaim lengkap Tahap 1–4 (commit `dff8458`); **belum ada pemetaan FR** | 11/13 (belum F-07 eskalasi, F-11 PDF) |
-| Tes PHPUnit | 183 | 58 | 260 (+ pytest 92) |
-| Test case / matriks AC | 51 AC: 47 Teruji, 2 Sebagian, 1 Menunggu POR, 1 Langkah 4 | Belum ada | 177 TC: 166 Pass, 1 Fail, 8 Not Run, 2 tanpa status |
+| Tes PHPUnit | 183 | 75 | 274 (+ pytest 92) |
+| Test case / matriks AC | 51 AC: 48 Teruji, 2 Sebagian (Langkah 2), 1 Langkah 4 | Belum ada | 177 TC: 166 Pass, 1 Fail, 8 Not Run, 2 tanpa status |
 | Uji antarmuka/peramban | 112 skenario lulus di `main` | Belum ada | Ada sebelum merge; lintas modul di `main` belum |
 | Defect log | DEF-01 s.d. 05, semua Diverifikasi | Belum ada | 25 defect: 13 Verified, 9 Fixed, 3 Open (DEF-ADV-007, 009, 025) |
-| Tugas terbuka dari integrasi | – | T-09, T-13 (`docs/fac/instruksi-por.md`) | A-1 s.d. A-4 (`docs/fac/instruksi-adv.md`) |
+| Tugas dari integrasi | – | T-09, T-13 **selesai** (PR #8) | A-1 s.d. A-4 **selesai** (PR #7) |
 
 ## 3. Kesesuaian dengan MoSCoW (PDF 7.1)
 
