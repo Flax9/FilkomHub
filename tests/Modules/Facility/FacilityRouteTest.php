@@ -4,6 +4,7 @@ namespace Tests\Modules\Facility;
 
 use App\Core\Contracts\AcademicSystem;
 use App\Core\Models\Role;
+use App\Modules\Facility\Database\Seeders\FacilitySeeder;
 use App\Modules\Facility\FacilityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,6 +42,20 @@ class FacilityRouteTest extends TestCase
         $this->get('/facility')->assertRedirect(route('login'));
         $this->get('/facility/booking/baru?ruang=F2.3')->assertRedirect(route('login'));
         $this->assertFalse(Schema::hasColumn('core.users', 'password'), 'Identitas dari SSO; tidak ada kolom kata sandi');
+    }
+
+    public function test_staf_ult_dan_staf_akademik_bisa_booking_dan_lapor_tetapi_bukan_admin(): void // KD-12
+    {
+        $this->seed(FacilitySeeder::class);
+
+        foreach ([Role::STAF_ULT, Role::STAF_AKADEMIK] as $role) {
+            $user = $this->userWithRole($role);
+            $this->actingAs($user)->get('/facility/booking/baru?ruang=F2.3')->assertOk();
+            $this->actingAs($user)->get('/facility/kerusakan?ruang=F2.3')->assertOk();
+            $this->actingAs($user)->get('/facility/persetujuan')->assertForbidden();
+            $this->actingAs($user)->get('/facility/laporan')->assertForbidden();
+            $this->actingAs($user)->get('/facility/verifikasi')->assertForbidden();
+        }
     }
 
     public function test_admin_portal_tidak_boleh_membuka_facility(): void

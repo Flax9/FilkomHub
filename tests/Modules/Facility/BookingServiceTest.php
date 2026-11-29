@@ -87,6 +87,15 @@ class BookingServiceTest extends TestCase
             fn () => $this->submit($this->userWithRole(Role::MAHASISWA), 'F2.3', '2026-11-29', '16:00', '17:00'));
     }
 
+    public function test_staf_ult_dan_staf_akademik_booking_seperti_dosen(): void // KD-12
+    {
+        $ult = $this->submit($this->userWithRole(Role::STAF_ULT), 'F2.3', self::MONDAY, '13:00', '15:00');
+        $akademik = $this->submit($this->userWithRole(Role::STAF_AKADEMIK), 'F2.3', self::MONDAY, '15:00', '17:00');
+
+        $this->assertSame(Booking::STATUS_DISETUJUI, $ult->status);
+        $this->assertSame(Booking::STATUS_DISETUJUI, $akademik->status);
+    }
+
     public function test_ruang_langsung_disetujui_menolak_bentrok_dengan_pengajuan_menunggu(): void
     {
         $this->submit($this->userWithRole(Role::PENGURUS_ORGANISASI), 'F2.3', self::MONDAY, '15:30', '17:00'); // Diajukan

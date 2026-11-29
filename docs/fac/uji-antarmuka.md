@@ -9,7 +9,7 @@ Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 | Lingkungan | Docker Compose lokal, http://localhost:8080 |
 | Browser | Chrome/Firefox/Edge versi terbaru; mobile disimulasikan dengan DevTools 360 px. Putaran otomatis: Chromium 1248 (Playwright 1.65.1), lebar 1280 px dan 360 px |
 | Penguji | Claude Code, otomatis lewat Playwright (`tests/Modules/Facility/Browser/uji-antarmuka.mjs`); bukan UAT pengguna |
-| Tanggal uji | 29 Nov 2026 (Minggu) pukul 12.36–12.56 WIB, putaran verifikasi integrasi (V7) di `main` setelah FAC dan POR digabung; putaran ketiga sebelum integrasi pukul 02.15–02.35 (log di `docs/fac/log-uji-d-putaran-2.md`) |
+| Tanggal uji | 29 Nov 2026 (Minggu) pukul 14.22–14.42 WIB, putaran verifikasi setelah FAC, POR, dan ADV digabung ke `main` (TESTING.md T-LOG-28); putaran integrasi FAC + POR pukul 12.36–12.56; putaran ketiga sebelum integrasi pukul 02.15–02.35 (log di `docs/fac/log-uji-d-putaran-2.md`) |
 
 ## Prasyarat
 
@@ -40,7 +40,7 @@ Isi kolom **Hasil** dengan `Lulus` atau `Gagal`. Setiap hasil Gagal dicatat di `
 
 | ID | Rujukan | Akun | Langkah | Hasil yang diharapkan | Hasil | Catatan |
 |---|---|---|---|---|---|---|
-| UI-FAC-01 | FAC-AC-11.2, US-11 | – | Buka halaman pemilih akun SSO dummy | Ada 9 akun dengan peran masing-masing, termasuk Arif (Pengurus LO/LSO), Joko (Petugas Keamanan), Agus (Petugas Pemeliharaan), Prof. Wahyu (Pimpinan Fakultas), dan Hendra (Admin Fasilitas, Lab) | Lulus | [bukti](bukti-uji/UI-FAC-01.jpg) |
+| UI-FAC-01 | FAC-AC-11.2, US-11 | – | Buka halaman pemilih akun SSO dummy | Ada minimal 9 akun dengan peran masing-masing (9 akun FAC; modul lain boleh menambah, mis. ADV menambah 3), termasuk Arif (Pengurus LO/LSO), Joko (Petugas Keamanan), Agus (Petugas Pemeliharaan), Prof. Wahyu (Pimpinan Fakultas), dan Hendra (Admin Fasilitas, Lab) | Lulus | [bukti](bukti-uji/UI-FAC-01.jpg) |
 | UI-FAC-02 | FAC-AC-01.1, SCR-12 | Rani | Klik menu **Ruang** di sidebar | Halaman Cari ruang tampil: penanda langkah 1 dari 3, band biru berjudul "Cari ruang", dan angka "N ruang kosong" beserta tanggal dan jam | Lulus | [bukti](bukti-uji/UI-FAC-02.jpg) |
 | UI-FAC-03 | FAC-AC-01.4 | Rani | Lihat kartu C1.2 | Tag "Tidak tersedia" dan alasan "Ruang nonaktif: Renovasi plafon" | Lulus | [bukti](bukti-uji/UI-FAC-03.jpg) |
 | UI-FAC-04 | FAC-AC-01.4, FAC-AC-02.6, FAC-F-05 | Rani | Pilih tanggal hari **Senin**, jam 10:00–12:00 | F2.3: "Jadwal kuliah: Pemrograman Lanjut (TI-B) (10.00–12.30)". G1.4 tetap tersedia | Lulus | [bukti](bukti-uji/UI-FAC-04.jpg) |
@@ -274,6 +274,8 @@ Keputusan yang diuji: KD-11 (booking yang bentrok ditampilkan, lalu dibatalkan s
 |---|---|---|---|
 | 105 skenario UI + 7 pemeriksaan database (DB-FAC-01 s.d. 07) | 112 (105 lulus, 7 lulus dengan catatan) | 0 | 0 |
 
-Kesimpulan penguji (verifikasi integrasi, 29 Nov 12.36–12.56 WIB): setelah FAC dan POR digabung ke `main`, seluruh 112 pemeriksaan lulus. Putaran pertama setelah integrasi gagal di UI-FAC-37 karena beranda Portal baru tidak menuliskan "Penting"; skrip uji disesuaikan untuk memeriksa label itu di pusat notifikasi, tanpa perubahan kode aplikasi. Putaran kedua lulus semua, lalu diulang setelah aset CSS dibangun ulang (view POR menambah kelas Tailwind) agar screenshot halaman Portal menampilkan tampilan sebenarnya. UI-FAC-26 lulus tanpa catatan karena dijalankan di jam operasional. Rincian di `TESTING.md` T-LOG-27.
+Kesimpulan penguji (setelah ADV digabung, 29 Nov 14.22–14.42 WIB): seluruh 112 pemeriksaan lulus. UI-FAC-01 kini menerima minimal 9 akun demo karena ADV menambah 3 (12 akun). Staf ULT dan Staf Akademik mendapat akses Facility seperti dosen (KD-12), diuji di PHPUnit.
+
+Kesimpulan penguji (verifikasi integrasi FAC + POR, 29 Nov 12.36–12.56 WIB): setelah FAC dan POR digabung ke `main`, seluruh 112 pemeriksaan lulus. Putaran pertama setelah integrasi gagal di UI-FAC-37 karena beranda Portal baru tidak menuliskan "Penting"; skrip uji disesuaikan untuk memeriksa label itu di pusat notifikasi, tanpa perubahan kode aplikasi. Putaran kedua lulus semua, lalu diulang setelah aset CSS dibangun ulang (view POR menambah kelas Tailwind) agar screenshot halaman Portal menampilkan tampilan sebenarnya. UI-FAC-26 lulus tanpa catatan karena dijalankan di jam operasional. Rincian di `TESTING.md` T-LOG-27.
 
 Kesimpulan sebelum integrasi: seluruh skenario lulus pada putaran ketiga setelah perbaikan DEF-03 dan DEF-04 serta perbaikan skrip uji. DEF-05 (kunci penjadwal 24 jam) ditemukan di putaran kedua; putaran ketiga memakai `schedule:clear-cache` setelah UI-FAC-27, lalu DEF-05 diperbaiki dan diverifikasi sesudah uji D (TESTING.md T-LOG-25). Catatan yang tersisa saat itu: UI-FAC-26 perlu dijalankan di hari kerja 07.00–09.59 (tertutup di putaran integrasi); UI-FAC-92 dan 93 perlu dibuka manual di Excel; kontrol bawaan browser (pilih berkas, tanggal, jam) di Chromium otomatis tampil berformat Inggris/AS sehingga perlu dilihat di browser berbahasa Indonesia saat UAT. Rincian di `docs/fac/log-uji-d-putaran-2.md`.

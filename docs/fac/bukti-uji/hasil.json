@@ -1,12 +1,14 @@
 {
-  "dijalankan": "2026-11-29T05:56:46.205Z",
+  "dijalankan": "2026-11-29T07:42:13.900Z",
   "hasil": [
     {
       "id": "UI-FAC-01",
       "title": "Pemilih akun SSO dummy",
       "status": "Lulus",
       "notes": [],
-      "info": [],
+      "info": [
+        "Pemilih akun memuat 12 akun demo (9 dari FAC, sisanya dari modul lain)."
+      ],
       "shot": "UI-FAC-01.jpg"
     },
     {
