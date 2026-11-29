@@ -44,9 +44,9 @@
                         <p class="mt-1 text-sm text-ink-soft">
                             @if ($career->isAi())
                                 Keyakinan <span class="font-semibold tabular-nums">{{ number_format(($rec->confidence() ?? 0) * 100, 0) }}%</span>
-                                · berdasarkan model pada data contoh · {{ $career->modelVersion }}
+                                · {{ $career->modelVersion }}
                             @else
-                                Jalur dari rumpun dengan nilai tertinggi · aturan pada data contoh
+                                Jalur dari rumpun dengan nilai tertinggi
                             @endif
                         </p>
                         @if ($second)
@@ -85,7 +85,7 @@
                         </div>
                     @endif
                 </div>
-                <p class="mt-4 border-t border-line pt-2 text-xs text-ink-mute">Rekomendasi model pada data contoh, bukan keputusan akademik. Diskusikan pilihan jalur dengan Dosen PA.</p>
+                <p class="mt-4 border-t border-line pt-2 text-xs text-ink-mute">Hasil rekomendasi, bukan keputusan akademik. Diskusikan pilihan jalur dengan Dosen PA.</p>
             </x-card>
 
             {{-- b. Skill gap terhadap jalur --}}
@@ -142,7 +142,6 @@
                             @endforeach
                         </tbody>
                     </table>
-                    <p class="mt-2 text-xs text-ink-mute">Target jalur berasal dari parameter data contoh (sintetis), bukan standar kompetensi resmi prodi.</p>
                 </details>
             </x-card>
 
