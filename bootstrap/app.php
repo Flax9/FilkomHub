@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
+        // Di deployment, Caddy (HTTPS) meneruskan permintaan ke nginx di host yang sama. Percayai header
+        // X-Forwarded-* agar URL, aset, dan pengalihan dibuat dengan https dan domain publik. Aman karena
+        // nginx dan app hanya terbuka di 127.0.0.1 VM (docs/deployment.md, prasyarat P1).
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

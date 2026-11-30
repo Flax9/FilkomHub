@@ -47,7 +47,7 @@ SSH="ssh -i $KEY -o BatchMode=yes $VM"
 
 | ID | Prasyarat | Status | Cara |
 |---|---|---|---|
-| P1 | Laravel mempercayai header `X-Forwarded-*` dari proxy, agar URL dan aset dibuat dengan `https://` | **Belum** | Di `bootstrap/app.php`, dalam `withMiddleware`: `$middleware->trustProxies(at: '*');` (aman karena nginx dan app hanya bisa dijangkau lewat Caddy di host yang sama). Berkas bersama: masuk lewat PR ke `main` |
+| P1 | Laravel mempercayai header `X-Forwarded-*` dari proxy, agar URL dan aset dibuat dengan `https://` | **Sudah** (tes `tests/Core/TrustProxiesTest.php`) | Di `bootstrap/app.php`, dalam `withMiddleware`: `$middleware->trustProxies(at: '*');` (aman karena nginx dan app hanya bisa dijangkau lewat Caddy di host yang sama). Berkas bersama: masuk lewat PR ke `main` |
 | P2 | Kunci SSH deploy di laptop | Sudah | `~/.ssh/filkomhub_deploy` |
 | P3 | VM dan nama DNS | Sudah | Bagian 0 |
 
@@ -63,6 +63,8 @@ Diharapkan: `filkomhub`, `Ubuntu 24.04.x LTS`, RAM ±7,7 GiB, disk ±29 GB.
 
 ### Langkah 2: pasang Docker, Git, Caddy
 
+Sudah dijalankan 30 Nov 2026: Docker 29.1, Compose 2.40, Git 2.43, Caddy 2.6.2.
+
 ```bash
 $SSH 'sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2 git caddy && sudo usermod -aG docker filkom'
 $SSH 'docker --version; docker compose version; caddy version'
@@ -71,6 +73,8 @@ $SSH 'docker --version; docker compose version; caddy version'
 Diharapkan: tiga versi tampil. Setelah `usermod`, sesi SSH berikutnya bisa memakai `docker` tanpa `sudo`.
 
 ### Langkah 3: deploy key (akses baca ke repo privat)
+
+Sudah dijalankan 30 Nov 2026: kunci `filkomhub-azure-deploy` ditambahkan ketua dev; `git ls-remote` dari server berhasil.
 
 Deploy key adalah kunci SSH khusus **satu repo** dengan akses **hanya baca**. Server memakainya untuk
 `git clone` dan `git pull` tanpa akun atau kata sandi siapa pun. Ini bukan CI/CD.
@@ -150,8 +154,7 @@ Diharapkan: `200` dan JSON berisi `"status":"ok"`.
 $SSH 'printf "%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:8080\n}\n" '"$DOMAIN"' | sudo tee /etc/caddy/Caddyfile >/dev/null && sudo systemctl reload caddy && sleep 20 && sudo journalctl -u caddy --since "2 min ago" --no-pager | grep -E "certificate obtained|error" | tail -3'
 ```
 
-Diharapkan: `certificate obtained successfully`. Bila diputuskan memakai gerbang akses (bagian 6, B1),
-tambahkan blok `basic_auth` dengan kata sandi dari `caddy hash-password`.
+Diharapkan: `certificate obtained successfully`. Tanpa gerbang akses (keputusan B, bagian 6).
 
 ### Langkah 8: verifikasi dari laptop
 
@@ -210,7 +213,7 @@ Diharapkan: `200`. Bila rekan menambah seeder data demo baru, jalankan seeder it
 
 | ID | Hal | Status |
 |---|---|---|
-| B | SSO dummy di server publik: siapa pun yang tahu alamatnya bisa masuk sebagai akun demo. Pilihan: B1 gerbang `basic_auth` di Caddy (tanpa ubah kode), B2 kode demo di pemilih akun, B3 login kata sandi per akun (menyimpang dari SRS: FilkomHub tidak menyimpan kata sandi) | Menunggu keputusan ketua dev |
+| B | SSO dummy di server publik: siapa pun yang tahu alamatnya bisa masuk sebagai akun demo | **Diputuskan ketua dev (30 Nov 2026): tanpa gerbang akses.** Server hanya berisi data demo; dicatat sebagai keterbatasan. Bila perlu, gerbang `basic_auth` bisa ditambahkan di Caddy tanpa mengubah kode |
 | C | Email notifikasi lewat SMTP sungguhan | Ditunda; saat ini `MAIL_MAILER=log` |
 | – | Ketersediaan 99,5% (PLT-NF-02) | Tidak bisa diklaim tanpa pemantauan bulanan; laporkan sebagai keterbatasan |
 | – | Enkripsi data pribadi saat disimpan (PLT-NF-05) | Disk Azure terenkripsi oleh platform; kolom pribadi belum memakai cast `encrypted` |
