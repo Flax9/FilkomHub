@@ -25,11 +25,11 @@ Dokumen terkait:
 
 ## Ringkasan status
 
-Status per 29 November 2026, setelah revisi pasca-integrasi ADV (PR #7) dan POR (PR #8) masuk `main` dan diverifikasi (T-LOG-29).
+Status per 30 November 2026, `main` @ `4bbd407` (PR #19), tes resmi 577 lulus dan uji kinerja resmi dari dalam server (T-LOG-32).
 
 | Cakupan | Tes otomatis | Pengecekan manual A–C | Uji antarmuka (D) |
 |---|---|---|---|
-| Modul lain di `main` (Core 16, Portal 75, Advisor 274) | 365 tes, lulus (dicatat pemilik modul masing-masing) | – | – |
+| Modul lain di `main` (Core 18, Portal 75, Advisor 298) | 391 tes, lulus (angka resmi 30 Nov, T-LOG-32) | – | – |
 | Langkah 0 (prasyarat Core) | termasuk di atas dan di I1 | Lulus (bagian dari pengecekan I1) | Lulus (tercakup di UI-FAC-01 s.d. 27) |
 | I1 katalog dan pencarian ruang | 33 tes, lulus | A1–A6, B1–B6, C1–C6 lulus | 27/27 lulus, 1 dengan catatan (UI-FAC-26 di luar jam operasional) |
 | I2 booking inti | 43 tes, lulus (3 tes ditambah di I3 untuk KD-01, 1 untuk DEF-03, 2 untuk FAC-AC-03.4) | A1–A6, B1–B5, C1–C4 lulus | 16/16 lulus, 2 dengan catatan (penyesuaian jam hari Minggu) |
@@ -41,7 +41,7 @@ Status per 29 November 2026, setelah revisi pasca-integrasi ADV (PR #7) dan POR 
 | I5d tautan dari Portal | 6 tes, lulus | A1–A3, B1–B3, C1–C2 lulus | 5/5 lulus (DEF-03 diperbaiki) |
 | I5e laporan utilisasi | 16 tes, lulus | A1–A3, B1–B4, C1–C2 lulus | 9/9 lulus, 2 dengan catatan (CSV/XLSX belum dibuka di Excel); DB-FAC-06 lulus |
 | I6 jadwal perawatan | 13 tes, lulus | A1–A4, B1–B3, C1–C2 lulus | 9/9 lulus; DB-FAC-07 lulus |
-| **Total** | **Facility 183 tes; seluruh suite `main` 548 tes, 2902 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
+| **Total** | **Facility 186 tes; seluruh suite `main` 577 tes, 3107 assertion, lulus** | | **105 dari 105 skenario dan 7 dari 7 pemeriksaan database lulus (8 dengan catatan), otomatis lewat Playwright** |
 
 ## Inventaris tes otomatis
 
@@ -389,8 +389,18 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Penguji | Claude Code atas permintaan ketua dev |
 | Cakupan | Deployment `main` @ `fc551d3` ke Azure VM (B2s_v2, 2 vCPU burstable, 8 GiB) sesuai `docs/deployment.md`; PLT-NF-05 (TLS); FAC-NF-02/03 (kinerja) |
 | Cara | Runbook langkah 1–9; `openssl s_client` TLS 1.1/1.2/1.3; uji asap Playwright 4 akun × 12 halaman; k6 `ketersediaan.js` dari laptop ke server pada 20, 100, dan 300 pengguna |
-| Hasil | Deployment berhasil (7 service, HTTPS Let's Encrypt). TLS 1.2 dan 1.3 diterima, TLS 1.1 ditolak, HTTP dialihkan ke HTTPS, 0 aset `http://`. Halaman tersaji 136–211 ms; Joko tetap 403 di persetujuan. Kinerja: 100 pengguna (jeda 8–24 s) P95 0,69–0,83 s, 0% gagal (**lulus**); 300 pengguna P95 13–33 s (**tidak lulus**, CPU jenuh, VM burstable) |
+| Hasil | Deployment berhasil (7 service, HTTPS Let's Encrypt). TLS 1.2 dan 1.3 diterima, TLS 1.1 ditolak, HTTP dialihkan ke HTTPS, 0 aset `http://`. Halaman tersaji 136–211 ms; Joko tetap 403 di persetujuan. Kinerja: 100 pengguna (jeda 8–24 s) P95 0,69–0,83 s, 0% gagal (**lulus**); 300 pengguna P95 13–33 s (pengukuran awal dari laptop; **dikoreksi di T-LOG-32 dan TMN-11: tercemar jaringan, tidak dipakai; hasil resmi FAC 300 lulus**) |
 | Catatan | Saat deploy: `.env` harus terbaca grup www-data (galat 500 tanpa itu), image dibangun sekali sebelum `up` (tabrakan build), jaringan laptop sempat memblokir port 22. Semua dicatat di runbook. PHP-FPM disetel 24 proses (belum permanen di image). Draf `docs/quality-evaluation.md` disusun. Uji antarmuka FAC pada `main` final (10.38–10.58): **112/112** (108 lulus, 4 dengan catatan); dua putaran sebelumnya gagal karena laptop melambat dan proses uji lama yang bertabrakan, bukan karena kode |
+
+### T-LOG-32 · 30 Nov 2026 · Tes resmi 577 dan uji kinerja dari dalam server
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev |
+| Cakupan | Angka tes resmi `main` @ `4bbd407` (kode aplikasi sama sejak PR #17, `77c7ada`); uji kinerja resmi POR 200, FAC 300, ADV 100 dan 500 pengguna di server; chatbot POR-NF-14; bukti TLS dan tangkapan layar deployment |
+| Cara | `php artisan test` setelah `optimize:clear`, Pint, pytest `ai-service`; k6 dijalankan di dalam VM lewat Caddy HTTPS lokal (`docker run --rm --network host --add-host <domain>:127.0.0.1 -v /tmp/k6:/k6 grafana/k6 run ...`), pola wajar jeda 8–24 s, ramp 1 menit, tahan 3 menit; chatbot lewat Playwright (1 pengguna, 20 pertanyaan) |
+| Hasil | **577 tes PHPUnit lulus, 3107 assertion**, 335 s (Core 18, Facility 186, Portal 75, Advisor 298); Pint lulus (341 berkas); pytest 92 lulus, 2 dilewati; uji antarmuka FAC 112/112 (108 lulus, 4 dengan catatan). Kinerja di server: POR 200 pengguna P95 70–87 ms; **FAC 300 pengguna P95 137–148 ms (lulus)**; ADV 100 pengguna P95 94–103 ms, AI 177 ms; ADV 500 pengguna P95 10,2–10,4 s, AI 19,9 s, beban VM 18,6 (**tidak lulus**, CPU jenuh); semua 0% gagal dan pemeriksaan isi lulus 100%. Chatbot P95 384 ms (median 256 ms), tanpa beban bersamaan. TLS 1.2 dan 1.3 diterima (Verify 0), TLS 1.1 ditolak, HTTP ke HTTPS 308, sertifikat berlaku s.d. 28 Feb 2027 |
+| Catatan | Hasil FAC 300 di T-LOG-31 (P95 13–33 s) dikoreksi: pengukuran dari laptop tercemar jaringan (TMN-11). k6 di dalam VM ikut memakai CPU 2 vCPU yang sama, sehingga hasil konservatif. UAT tetap simulasi dengan data sintesis, bukan peserta nyata (atas izin dosen pengampu). Defect: 43 total (FAC 8, POR 8, ADV 27), 0 terbuka |
 
 ## Temuan selama pengujian
 
@@ -407,6 +417,7 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 | TMN-08 | 29 Nov 2026 | B3 (Pint) gagal pada `DamageReportTest.php`: berkas diubah setelah Pint terakhir dijalankan, dan berisi byte NUL mentah di dalam string (dari skrip penyunting) | Pint gagal; git menganggap berkas sebagai biner | Byte NUL diganti escape `"\0"`, Pint dijalankan ulang; seluruh berkas teks diperiksa, tidak ada byte NUL lain. Ke depan Pint selalu dijalankan sebagai langkah terakhir sebelum commit | Selesai |
 | TMN-09 | 29 Nov 2026 | Putaran pertama uji D otomatis: 54 dari 112 gagal karena skrip uji, bukan aplikasi (selektor menu `<nav>` padahal label ada di `<aside>`, tombol kirim ikut menangkap tombol Keluar, skrip tidak menunggu respons Livewire), lalu merambat ke skenario berikutnya | Hasil putaran pertama tidak bisa dipakai sebagai bukti | Akar penyebab dianalisis di `docs/fac/draf-perbaikan-uji-d.md`; skrip diperbaiki dan diberi status Diblokir untuk efek berantai; putaran 3 lulus semua | Selesai |
 | TMN-10 | 30 Nov 2026 | Uji kinerja pertama di server tidak valid: k6 menghapus cookie setiap iterasi, sehingga pengguna virtual yang hanya login di iterasi pertama kembali ke halaman masuk dan yang terukur adalah halaman masuk | Angka kinerja awal (P95 ±19 s) tidak bisa dipakai | Skrip diberi `noCookiesReset: true` dan pemeriksaan bahwa respons bukan halaman masuk; semua pengukuran diulang | Selesai |
+| TMN-11 | 30 Nov 2026 | Uji kinerja dari laptop ke server Azure tercemar jaringan: k6 laptop melaporkan koneksi diputus (`wsarecv ... forcibly closed`) dan P95 13–33 s untuk FAC 300 dan timeout untuk Portal/Advisor, sementara server menganggur (beban 0,14–0,57) dan log Caddy mencatat 86 kali "aborting with incomplete response" | Angka P95 awal (FAC 300 "tidak lulus") menyesatkan dan sempat menyalahkan VM burstable | k6 dijalankan di dalam VM lewat Caddy HTTPS lokal; hasil resmi memakai pengukuran itu (FAC 300 lulus, ADV 500 tidak). Angka laptop hanya dicatat sebagai catatan metode | Selesai |
 | TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 (lulus, T-LOG-24) | Selesai |
 
 ## Belum diuji
