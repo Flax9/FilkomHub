@@ -1,6 +1,6 @@
 # Panduan deployment FilkomHub (runbook)
 
-Disusun 29 November 2026; **deployment pertama berhasil 30 November 2026** (`main` @ `fc551d3`, https://filkomhub.indonesiacentral.cloudapp.azure.com). Ditulis agar bisa dijalankan langkah demi langkah oleh orang maupun agent
+Disusun 29 November 2026; **deployment pertama berhasil 30 November 2026** (`main` @ `fc551d3`; versi final yang dievaluasi `main` @ `4bbd407`, https://filkomhub.indonesiacentral.cloudapp.azure.com). Ditulis agar bisa dijalankan langkah demi langkah oleh orang maupun agent
 (misalnya Claude Code) dari laptop pengembang lewat SSH. Setiap langkah punya **perintah**, **cek**, dan
 **hasil yang diharapkan**. Jangan lanjut ke langkah berikutnya bila cek gagal.
 
@@ -188,20 +188,44 @@ di Portal, buka Dasbor studi Advisor.
 
 ### Langkah 9: uji kinerja (FAC-NF-02/03, PLT-NF-01)
 
-Hasil 30 Nov 2026 (VM B2s_v2, burstable 2 vCPU): 100 pengguna dengan jeda 8–24 s **lulus** (P95 0,69–0,83 s,
-0% gagal); 300 pengguna **tidak lulus** (P95 13–33 s pada jeda wajar, 18–25 s pada jeda 1–3 s; CPU jenuh).
+Hasil resmi 30 Nov 2026 (VM B2s_v2, 2 vCPU). k6 dijalankan **di dalam VM** lewat Caddy HTTPS lokal, agar hasil tidak
+tercemar jaringan; k6 ikut memakai CPU VM yang sama sehingga hasil konservatif. Pola wajar: jeda 8–24 s antar halaman;
+ramp 1 menit, tahan 3 menit. Semua pemeriksaan isi lulus 100% dan sesi tidak hilang. Bukti: `_aset/kinerja/server/*.json`.
+
+| Modul | Pengguna | P95 | Gagal | Beban VM sesudah | Target | Hasil |
+|---|---|---|---|---|---|---|
+| POR (beranda, kalender, notifikasi, tiket) | 200 | 70–87 ms | 0% | 0,8 | ≤ 2 s (POR-NF-01) | Lulus |
+| FAC (cari, detail, formulir) | 300 | 137–148 ms | 0% | 1,1 | ≤ 2 s (FAC-NF-02/03) | **Lulus** |
+| ADV (dasbor, rencana) + rekomendasi AI | 100 | 94–103 ms; AI 177 ms | 0% | 0,7 | ≤ 2 s; AI ≤ 5 s (ADV-NF-01) | Lulus |
+| ADV + rekomendasi AI | 500 | 10,2–10,4 s; AI 19,9 s | 0% | 18,6 (CPU jenuh) | ≤ 2 s; AI ≤ 5 s (ADV-NF-05) | **Tidak lulus** |
+| POR chatbot (Playwright, 1 pengguna, 20 pertanyaan) | 1 | 384 ms (median 256) | 0 | – | ≤ 3 s (POR-NF-14) | Lulus (tanpa beban bersamaan) |
+
+Kesimpulan: target platform terpenuhi untuk FAC 300, POR 200, dan ADV 100; **ADV 500 (masa KRS) tidak terpenuhi** pada VM
+2 vCPU karena CPU jenuh. Rencana: VM ≥ 4 vCPU non-burstable atau skala horizontal, cache, dan worker AI terpisah.
 Rincian di `docs/fac/testing-report.md` bagian 6.2 dan `docs/quality-evaluation.md`.
 
-Dari laptop (k6 terpasang), terhadap server:
+Cara uji (di dalam VM, lewat SSH). Salin skrip ke `/tmp/k6` di VM, lalu:
+
+```bash
+# $USERS = daftar id mahasiswa/dosen (query di bawah); $DOMAIN dipetakan ke 127.0.0.1 agar lewat Caddy lokal
+docker run --rm --network host --add-host $DOMAIN:127.0.0.1 -v /tmp/k6:/k6 grafana/k6 run \
+  -e BASE=https://$DOMAIN -e USERS=$USERS -e VUS=300 -e TAHAN=3m -e THINK=8 \
+  --summary-export /k6/fac-300-server.json /k6/ketersediaan.js
+# THINK=8: jeda 8-24 s (pola pengguna wajar); THINK=1: jeda 1-3 s (beban berat, tidak dipakai sebagai hasil resmi)
+```
+
+Daftar id pengguna:
 
 ```bash
 USERS=$($SSH 'cd /srv/filkomhub && docker compose exec -T postgres psql -U filkomhub -d filkomhub -tA -c "select string_agg(id::text, '"','"') from core.users where role in ('"'mahasiswa','dosen'"')"' | tr -d '\r')
-k6 run -e BASE=https://$DOMAIN -e USERS=$USERS -e VUS=300 -e TAHAN=3m -e THINK=8 --summary-export docs/fac/bukti-uji/kinerja-300-wajar.json tests/Modules/Facility/Kinerja/ketersediaan.js
-# THINK=1: jeda 1-3 s (beban berat); THINK=8: jeda 8-24 s (pola pengguna wajar)
 ```
 
 Diharapkan: ambang `p(95)<2000` untuk halaman cari, detail, dan formulir lulus, `http_req_failed < 1%`.
-Catat hasilnya di `docs/fac/testing-report.md` bagian 6.2 dan evaluasi kualitas.
+
+**Catatan penting**: uji dari laptop ke Azure dapat tercemar jaringan (koneksi diputus walau server menganggur; di sini
+log Caddy mencatat "aborting with incomplete response" dan beban server hanya 0,14–0,57). Pengukuran awal FAC 300
+dari laptop (P95 13–33 s) karena itu tidak dipakai (TMN-11). Jalankan k6 dari dalam VM atau dari VM lain di region yang
+sama, dan periksa `uptime` server selama uji untuk membedakan server jenuh dari jaringan bermasalah.
 
 ## 4. Pembaruan setelah PR di-merge ke `main`
 

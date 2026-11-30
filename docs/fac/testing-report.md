@@ -8,15 +8,15 @@ merupakan **simulasi dengan data sintesis** atas izin dosen pengampu.
 
 | Pengujian | Hasil | Kesimpulan |
 |---|---|---|
-| Tes otomatis PHPUnit modul Facility | **183 tes lulus**; seluruh suite `main` (FAC + POR + ADV + Core) **548 tes, 2902 assertion lulus** | Lulus |
+| Tes otomatis PHPUnit modul Facility | **186 tes lulus**; seluruh suite `main` @ `4bbd407` (FAC + POR + ADV + Core) **577 tes, 3107 assertion lulus** (tes resmi 30 Nov) | Lulus |
 | Uji antarmuka (Playwright) | **112/112**: 105 skenario UI + 7 pemeriksaan database (105 lulus, 7 lulus dengan catatan) | Lulus |
 | Acceptance criteria | **48 dari 51 AC Teruji**; 2 Sebagian (01.1 kinerja, 02.4 konkurensi lewat UI), 1 di evaluasi kualitas (11.5 TLS) | Semua AC Must dan Should teruji |
 | Konkurensi | 20 pengajuan bersamaan untuk slot yang sama: **1 disetujui, 19 ditolak**; 2 admin menyetujui pengajuan bentrok bersamaan: **1 disetujui, 1 otomatis ditolak**; **0** pasangan booking disetujui bertumpuk | Lulus (FAC-NF-07) |
 | Aksesibilitas (axe-core, WCAG 2.1 A/AA) | 12 halaman × 2 lebar: awalnya 2 jenis pelanggaran (DEF-06, DEF-07), setelah perbaikan **0 pelanggaran**; **0** gulir mendatar di 360 px | Lulus (FAC-NF-05) |
-| Kinerja (k6, di deployment Azure) | 100 pengguna: P95 ≤ 0,83 s, 0% gagal; 300 pengguna: P95 13–33 s | FAC-NF-02 lulus sampai 100 pengguna; FAC-NF-03 (300) tidak lulus pada VM 2 vCPU burstable |
+| Kinerja (k6 resmi dijalankan di dalam VM Azure) | 300 pengguna (pola wajar): P95 137–148 ms, 0% gagal, beban VM 1,1 | FAC-NF-02 dan FAC-NF-03 **lulus** (target P95 ≤ 2 s) |
 | UAT (simulasi, data sintesis) | U2 booking: 10/10 berhasil, median 38,2 s, SUS 74,5; U5 persetujuan: 3/3, tanpa salah aksi, SUS 84,2 | Kriteria terpenuhi pada simulasi |
 | Integrasi dengan Portal dan Advisor | V1–V10 lulus; notifikasi Penting ke aplikasi dan email; tautan helpdesk ke formulir Facility | Lulus |
-| Defect | 7 defect (DEF-01 s.d. 07), **semuanya Diverifikasi**; 0 terbuka | – |
+| Defect | 8 defect (DEF-01 s.d. 08), **semuanya Diverifikasi** (DEF-08 dan lanjutannya diverifikasi di deployment); 0 terbuka | – |
 
 ## 2. Lingkungan pengujian
 
@@ -43,7 +43,7 @@ merupakan **simulasi dengan data sintesis** atas izin dosen pengampu.
 | Tautan dari Portal (I5d) | 6 | `FacilityLinks`, banner helpdesk, kode ruang huruf kecil |
 | Laporan utilisasi (I5e) | 16 | Perhitungan jam terpakai/tersedia, batas unit, agregat pimpinan, CSV dan XLSX |
 | Jadwal perawatan (I6) | 13 | Sekali/mingguan, bentrok dengan booking, akhiri dan batalkan |
-| **Total Facility** | **183** | Ditambah tes Core dan Portal yang menguji titik integrasi FAC |
+| **Total Facility** | **186** | Angka resmi 30 Nov (`4bbd407`); termasuk tes DEF-08 pada pencarian ruang. Ditambah tes Core dan Portal yang menguji titik integrasi FAC |
 
 ### 3.2 Sistem: uji antarmuka
 
@@ -124,14 +124,15 @@ Rincian di `docs/fac/defect-log.md`.
 | DEF-05 | Kunci penjadwal 24 jam setelah penjadwal mati | Uji antarmuka | Major | Diverifikasi |
 | DEF-06 | Nama aksesibel logo dan menu profil tidak memuat teks terlihat | axe-core | Minor | Diverifikasi |
 | DEF-07 | Area gulir tidak terjangkau keyboard | axe-core | Minor | Diverifikasi |
+| DEF-08 | Pencarian ruang menawarkan ruang yang melanggar aturan ruang (batas H-n); lanjutan di detail ruang | Percobaan ketua dev | Minor | Diverifikasi di deployment |
 
 | Severity | Jumlah | Terbuka |
 |---|---|---|
 | Critical | 0 | 0 |
 | Major | 2 | 0 |
-| Minor | 5 | 0 |
+| Minor | 6 | 0 |
 
-Temuan lingkungan dan dokumen (bukan defect aplikasi) dicatat sebagai TMN-01 s.d. TMN-09 di `TESTING.md`.
+Temuan lingkungan dan dokumen (bukan defect aplikasi) dicatat sebagai TMN-01 s.d. TMN-11 di `TESTING.md`.
 
 ## 6. Analisis
 
@@ -145,33 +146,38 @@ Temuan lingkungan dan dokumen (bukan defect aplikasi) dicatat sebagai TMN-01 s.d
 
 ### 6.2 Kinerja
 
-Diukur 30 Nov 2026 terhadap deployment `https://filkomhub.indonesiacentral.cloudapp.azure.com` (Azure VM
-B2s_v2: 2 vCPU burstable, 8 GiB; PHP-FPM 24 proses; cache config/route/view; HTTPS lewat Caddy) dengan
-`tests/Modules/Facility/Kinerja/ketersediaan.js` dari laptop. Setiap pengguna virtual login SSO sekali, lalu
-berulang membuka halaman cari ruang, detail ruang, dan formulir booking. Bukti: `docs/fac/bukti-uji/kinerja-*.json`.
+**Pengukuran resmi** (30 Nov 2026) memakai k6 yang dijalankan **di dalam VM** deployment `https://filkomhub.indonesiacentral.cloudapp.azure.com`
+(Azure VM B2s_v2: 2 vCPU, 8 GiB; PHP-FPM 24 proses; HTTPS lewat Caddy lokal), agar hasil tidak tercemar jaringan.
+k6 ikut memakai CPU VM yang sama, sehingga hasil bersifat konservatif. Skrip `tests/Modules/Facility/Kinerja/ketersediaan.js`:
+setiap pengguna virtual login SSO sekali, lalu berulang membuka halaman cari ruang, detail ruang, dan formulir booking
+dengan jeda wajar 8–24 s antar halaman (ramp 1 menit, tahan 3 menit). Semua pemeriksaan isi lulus 100% dan sesi tidak
+hilang. Bukti: `_aset/kinerja/server/*.json` (deliverables) dan `docs/fac/bukti-uji/kinerja-*.json`.
 
-| Skenario | Pengguna bersamaan | Jeda antar halaman | P95 cari / detail / formulir | Gagal | Target P95 ≤ 2 s |
-|---|---|---|---|---|---|
-| Ringan | 20 | 1–3 s | 0,50 / 0,40 / 0,38 s | 0,2% | Lulus |
-| Pola wajar | **100** | 8–24 s | **0,83 / 0,69 / 0,75 s** | **0%** | **Lulus** |
-| Pola wajar | **300** | 8–24 s | 32,98 / 12,96 / 15,63 s (median 0,42 s) | 0,3% | **Tidak lulus** |
-| Beban berat | 300 | 1–3 s | 24,85 / 17,81 / 19,80 s | 1,7% | Tidak lulus |
+| Skenario | Pengguna bersamaan | Jeda antar halaman | P95 cari / detail / formulir | Gagal | Beban VM sesudah | Target P95 ≤ 2 s |
+|---|---|---|---|---|---|---|
+| Pola wajar (resmi, di server) | **300** | 8–24 s | **137–148 ms** (rentang ketiga halaman) | **0%** | 1,1 | **Lulus** (FAC-NF-02/03) |
+
+Pengukuran awal dari laptop (tidak dipakai sebagai hasil resmi):
+
+| Skenario | Pengguna bersamaan | Hasil | Catatan |
+|---|---|---|---|
+| Ringan | 20 | P95 0,50 / 0,40 / 0,38 s, 0,2% gagal | Lulus |
+| Pola wajar | 100 | P95 0,83 / 0,69 / 0,75 s, 0% gagal | Lulus; konsisten dengan hasil resmi |
+| Pola wajar dan beban berat | 300 | P95 13–33 s | **Tidak dipakai**: tercemar jaringan (lihat TMN-11) |
 
 Analisis:
 
-- FAC-NF-02 (P95 ≤ 2 s) terpenuhi sampai sekitar 100 pengguna bersamaan; **FAC-NF-03 (300 pengguna) belum
-  terpenuhi pada ukuran VM ini**. Pada 300 pengguna beban server mencapai 7,4 pada 2 vCPU: CPU jenuh dan VM
-  seri B (burstable, kapasitas dasar sekitar 40% dari 2 vCPU) membatasi CPU setelah kredit habis.
-- Tanpa beban, halaman tersaji 136–211 ms di server (di laptop pengembang ±2,2 s karena bind mount Windows,
-  sehingga angka laptop tidak dipakai).
-- Halaman cari paling berat karena menghitung ketersediaan semua ruang dari jadwal kuliah, booking, dan
-  perawatan pada setiap permintaan.
-- Langkah perbaikan yang diusulkan (Langkah 3/refinement): VM non-burstable dengan 4 vCPU atau lebih,
-  cache hasil ketersediaan per tanggal-jam (invalidasi saat booking/perawatan berubah), `opcache.validate_timestamps=0`
-  di produksi, dan penyetelan PHP-FPM yang permanen di image produksi.
-- Catatan metode: pengukuran pertama tidak valid karena k6 menghapus cookie setiap iterasi sehingga pengguna
-  virtual kembali ke halaman masuk (TMN-10). Skrip diperbaiki (`noCookiesReset`, pemeriksaan bukan halaman
-  masuk) dan semua angka di atas berasal dari skrip yang sudah diperbaiki.
+- **FAC-NF-02 dan FAC-NF-03 terpenuhi**: pada 300 pengguna bersamaan P95 hanya 137–148 ms dengan 0% gagal dan beban VM 1,1
+  pada 2 vCPU.
+- **Koreksi**: versi awal laporan ini menyatakan FAC 300 pengguna tidak lulus (P95 13–33 s) dan menyalahkan VM burstable.
+  Pengukuran itu dijalankan dari laptop dan tercemar jaringan: koneksi laptop ke Azure diputus, sedangkan server menganggur
+  (beban 0,14–0,57; log Caddy mencatat 86 kali "aborting with incomplete response"). Pengukuran awal itu tidak dipakai;
+  hasil resmi adalah tabel di atas. Uji beban berat (jeda 1–3 s) dari laptop juga tidak dipakai.
+- Halaman cari paling berat karena menghitung ketersediaan semua ruang dari jadwal kuliah, booking, dan perawatan pada
+  setiap permintaan; ini tetap menjadi kandidat cache bila beban naik.
+- Catatan metode: pengukuran pertama tidak valid karena k6 menghapus cookie setiap iterasi sehingga pengguna virtual
+  kembali ke halaman masuk (TMN-10). Skrip diperbaiki (`noCookiesReset`, pemeriksaan bukan halaman masuk). Pengukuran dari
+  laptop yang tercemar jaringan dicatat di TMN-11; k6 kemudian dijalankan di dalam VM.
 
 ### 6.3 Keterbatasan
 
@@ -186,6 +192,6 @@ Analisis:
 ## 7. Kesimpulan
 
 Modul FAC **lulus pengujian fungsional** untuk seluruh FR Must, Should, dan Could. 48 dari 51 AC teruji. Tidak ada
-defect terbuka. Di deployment, HTTPS dengan TLS 1.2/1.3 terverifikasi dan kinerja memenuhi target sampai 100
-pengguna bersamaan; target 300 pengguna (FAC-NF-03) belum terpenuhi pada VM 2 vCPU burstable dan menjadi bahan
-refinement.
+defect terbuka (8 defect, semuanya Diverifikasi). Di deployment, HTTPS dengan TLS 1.2/1.3 terverifikasi (TLS 1.1
+ditolak) dan kinerja **memenuhi target pada 300 pengguna bersamaan** (P95 137–148 ms, 0% gagal; FAC-NF-02/03 lulus).
+Kapasitas modul lain di VM 2 vCPU yang sama tetap menjadi bahan refinement (lihat evaluasi kualitas platform).
