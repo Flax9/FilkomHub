@@ -13,7 +13,7 @@ merupakan **simulasi dengan data sintesis** atas izin dosen pengampu.
 | Acceptance criteria | **48 dari 51 AC Teruji**; 2 Sebagian (01.1 kinerja, 02.4 konkurensi lewat UI), 1 di evaluasi kualitas (11.5 TLS) | Semua AC Must dan Should teruji |
 | Konkurensi | 20 pengajuan bersamaan untuk slot yang sama: **1 disetujui, 19 ditolak**; 2 admin menyetujui pengajuan bentrok bersamaan: **1 disetujui, 1 otomatis ditolak**; **0** pasangan booking disetujui bertumpuk | Lulus (FAC-NF-07) |
 | Aksesibilitas (axe-core, WCAG 2.1 A/AA) | 12 halaman × 2 lebar: awalnya 2 jenis pelanggaran (DEF-06, DEF-07), setelah perbaikan **0 pelanggaran**; **0** gulir mendatar di 360 px | Lulus (FAC-NF-05) |
-| Kinerja (k6) | Skrip siap; pengukuran di laptop tidak representatif (lihat 6.2); pengukuran resmi di deployment | Lihat bagian 6.2 |
+| Kinerja (k6, di deployment Azure) | 100 pengguna: P95 ≤ 0,83 s, 0% gagal; 300 pengguna: P95 13–33 s | FAC-NF-02 lulus sampai 100 pengguna; FAC-NF-03 (300) tidak lulus pada VM 2 vCPU burstable |
 | UAT (simulasi, data sintesis) | U2 booking: 10/10 berhasil, median 38,2 s, SUS 74,5; U5 persetujuan: 3/3, tanpa salah aksi, SUS 84,2 | Kriteria terpenuhi pada simulasi |
 | Integrasi dengan Portal dan Advisor | V1–V10 lulus; notifikasi Penting ke aplikasi dan email; tautan helpdesk ke formulir Facility | Lulus |
 | Defect | 7 defect (DEF-01 s.d. 07), **semuanya Diverifikasi**; 0 terbuka | – |
@@ -145,12 +145,33 @@ Temuan lingkungan dan dokumen (bukan defect aplikasi) dicatat sebagai TMN-01 s.d
 
 ### 6.2 Kinerja
 
-Di laptop pengembang, satu permintaan ke halaman masuk tanpa beban sudah memakan sekitar 2,2 detik karena
-kode di folder Windows di-*mount* ke container Linux dan aplikasi berjalan dalam mode debug dengan 5 proses
-PHP-FPM. Dengan 5 pengguna virtual, P95 halaman pencarian 3,35 s, detail 3,95 s, formulir 4,89 s, tanpa
-permintaan gagal. Angka ini **tidak mewakili** sistem dan tidak dipakai untuk menilai FAC-NF-02/03.
-Pengukuran resmi 300 pengguna dilakukan di deployment Linux dengan konfigurasi produksi; hasilnya dicatat
-di evaluasi kualitas.
+Diukur 30 Nov 2026 terhadap deployment `https://filkomhub.indonesiacentral.cloudapp.azure.com` (Azure VM
+B2s_v2: 2 vCPU burstable, 8 GiB; PHP-FPM 24 proses; cache config/route/view; HTTPS lewat Caddy) dengan
+`tests/Modules/Facility/Kinerja/ketersediaan.js` dari laptop. Setiap pengguna virtual login SSO sekali, lalu
+berulang membuka halaman cari ruang, detail ruang, dan formulir booking. Bukti: `docs/fac/bukti-uji/kinerja-*.json`.
+
+| Skenario | Pengguna bersamaan | Jeda antar halaman | P95 cari / detail / formulir | Gagal | Target P95 ≤ 2 s |
+|---|---|---|---|---|---|
+| Ringan | 20 | 1–3 s | 0,50 / 0,40 / 0,38 s | 0,2% | Lulus |
+| Pola wajar | **100** | 8–24 s | **0,83 / 0,69 / 0,75 s** | **0%** | **Lulus** |
+| Pola wajar | **300** | 8–24 s | 32,98 / 12,96 / 15,63 s (median 0,42 s) | 0,3% | **Tidak lulus** |
+| Beban berat | 300 | 1–3 s | 24,85 / 17,81 / 19,80 s | 1,7% | Tidak lulus |
+
+Analisis:
+
+- FAC-NF-02 (P95 ≤ 2 s) terpenuhi sampai sekitar 100 pengguna bersamaan; **FAC-NF-03 (300 pengguna) belum
+  terpenuhi pada ukuran VM ini**. Pada 300 pengguna beban server mencapai 7,4 pada 2 vCPU: CPU jenuh dan VM
+  seri B (burstable, kapasitas dasar sekitar 40% dari 2 vCPU) membatasi CPU setelah kredit habis.
+- Tanpa beban, halaman tersaji 136–211 ms di server (di laptop pengembang ±2,2 s karena bind mount Windows,
+  sehingga angka laptop tidak dipakai).
+- Halaman cari paling berat karena menghitung ketersediaan semua ruang dari jadwal kuliah, booking, dan
+  perawatan pada setiap permintaan.
+- Langkah perbaikan yang diusulkan (Langkah 3/refinement): VM non-burstable dengan 4 vCPU atau lebih,
+  cache hasil ketersediaan per tanggal-jam (invalidasi saat booking/perawatan berubah), `opcache.validate_timestamps=0`
+  di produksi, dan penyetelan PHP-FPM yang permanen di image produksi.
+- Catatan metode: pengukuran pertama tidak valid karena k6 menghapus cookie setiap iterasi sehingga pengguna
+  virtual kembali ke halaman masuk (TMN-10). Skrip diperbaiki (`noCookiesReset`, pemeriksaan bukan halaman
+  masuk) dan semua angka di atas berasal dari skrip yang sudah diperbaiki.
 
 ### 6.3 Keterbatasan
 
@@ -164,6 +185,7 @@ di evaluasi kualitas.
 
 ## 7. Kesimpulan
 
-Modul FAC **lulus pengujian** untuk seluruh FR Must, Should, dan Could. 48 dari 51 AC teruji, sisanya diukur
-di deployment. Tidak ada defect terbuka. Kriteria keluar di test plan terpenuhi, dengan catatan kinerja 300
-pengguna diukur di lingkungan deployment.
+Modul FAC **lulus pengujian fungsional** untuk seluruh FR Must, Should, dan Could. 48 dari 51 AC teruji. Tidak ada
+defect terbuka. Di deployment, HTTPS dengan TLS 1.2/1.3 terverifikasi dan kinerja memenuhi target sampai 100
+pengguna bersamaan; target 300 pengguna (FAC-NF-03) belum terpenuhi pada VM 2 vCPU burstable dan menjadi bahan
+refinement.
