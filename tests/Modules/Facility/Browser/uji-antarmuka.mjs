@@ -384,9 +384,13 @@ await scenario('UI-FAC-30', 'Bentrok jadwal kuliah', async (c) => {
 
 await scenario('UI-FAC-31', 'Batas pengajuan H-2', async (c) => {
     const page = c.page = await as('budi');
+    // Sejak DEF-08, detail ruang memperingatkan lebih awal dan tidak menawarkan booking untuk tanggal itu.
     await go(page, `/facility/ruang/G1.4?date=${BESOK}`, 'budi');
-    await page.getByRole('link', { name: 'Booking ruang ini' }).click();
-    await page.waitForURL(/\/facility\/booking\/baru/);
+    await see(page, 'Tidak bisa dibooking untuk tanggal ini', 'paling lambat H‑2');
+    need((await page.getByRole('link', { name: 'Booking ruang ini' }).count()) === 0, 'Tombol Booking ruang ini masih ditawarkan');
+    await shot(page, 'UI-FAC-31b');
+    // Formulir tetap menolak bila dibuka langsung (FAC-AC-14.2).
+    await go(page, `/facility/booking/baru?ruang=G1.4&date=${BESOK}`, 'budi');
     await settle(page, 700);
     await see(page, 'paling lambat H-2');
     // Aturan lain (mis. jam operasional) bisa ikut merah bila uji dijalankan menjelang tutup; yang dinilai aturan H-2.

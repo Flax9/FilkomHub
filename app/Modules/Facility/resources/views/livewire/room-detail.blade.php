@@ -21,7 +21,7 @@
         </x-slot:subtitle>
         @if (($canBook && $room->is_active) || $canReport)
             <x-slot:actions>
-                @if ($canBook && $room->is_active)
+                @if ($canBook && $room->is_active && ! $dateBlock)
                     <x-button wire:navigate :href="route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date])">Booking ruang ini</x-button>
                 @endif
                 @if ($canReport)
@@ -72,7 +72,7 @@
     <x-card title="Ketersediaan per jam" class="mt-5">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
             <p class="text-sm text-ink-soft">{{ $day->locale('id')->translatedFormat('l, j F Y') }}.
-                @if ($canBook && $room->is_active) Pilih jam yang tersedia untuk langsung mengisi formulir. @endif
+                @if ($canBook && $room->is_active && ! $dateBlock) Pilih jam yang tersedia untuk langsung mengisi formulir. @endif
             </p>
             <div class="w-44">
                 <label for="d-date" class="mb-1 block text-sm font-semibold text-ink">Tanggal</label>
@@ -80,6 +80,12 @@
                        class="block w-full rounded-ctl border border-slate-300 bg-white px-3 py-2.5 text-[15px] text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
             </div>
         </div>
+
+        @if ($dateBlock && $canBook && $room->is_active)
+            <x-banner tone="warn" icon="circle-alert" title="Tidak bisa dibooking untuk tanggal ini" class="mb-4">
+                {{ str_replace('H-', "H\u{2011}", $dateBlock) }} Pilih tanggal lain.
+            </x-banner>
+        @endif
 
         <x-dayline :segments="$segments" :code="$room->code" />
         <x-dayline-legend :with-pick="false" class="mt-2" />
@@ -97,7 +103,7 @@
                             default => 'bg-idle-bg text-idle-fg ring-idle-line',
                         };
                         $from = TimeSlot::format($cell['start']);
-                        $bookable = $canBook && $a->isRequestable($needsApproval);
+                        $bookable = $canBook && ! $dateBlock && $a->isRequestable($needsApproval);
                     @endphp
                     @if ($bookable)
                         <a href="{{ route('facility.rooms.book', ['ruang' => $room->code, 'date' => $date, 'start' => str_replace('.', ':', $from), 'end' => str_replace('.', ':', TimeSlot::format($cell['end']))]) }}"
