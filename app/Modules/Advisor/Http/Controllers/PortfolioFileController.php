@@ -5,6 +5,7 @@ namespace App\Modules\Advisor\Http\Controllers;
 use App\Core\Models\Role;
 use App\Core\Models\User;
 use App\Modules\Advisor\Models\AdvisorAssignment;
+use App\Modules\Advisor\Models\AuditLog;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Services\PortfolioService;
 use Illuminate\Http\Request;
@@ -25,7 +26,11 @@ class PortfolioFileController
         $studentId = (int) $document->profile()->value('student_id');
         $isOwner = $studentId === $user->id;
 
-        abort_unless($isOwner || $this->isStaffAllowed($user, $studentId), 403);
+        // Penolakan juga dicatat di audit (ADV-AC-01.3, DEF-ADV-027).
+        if (! $isOwner && ! $this->isStaffAllowed($user, $studentId)) {
+            AuditLog::record($user->id, 'akses_ditolak', 'portfolio_document', $document->id);
+            abort(403);
+        }
 
         $contents = $portfolio->readFile($document);
         abort_if($contents === null, 404, 'Berkas tidak ditemukan.');

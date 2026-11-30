@@ -2,8 +2,61 @@
 
 Dokumen ini merangkum konteks pengerjaan modul **Smart Student Advisor (ADV)** agar sesi
 Claude/pengembang berikutnya dapat melanjutkan tanpa mengulang diskusi. Baca seluruhnya
-sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Sprint C bagian 3 T1–T10: rekomendasi jalur dan MK, tata letak dasbor; prediksi risiko di dasbor dan Dosen PA, adapter AI, spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
+sebelum mengubah kode. Terakhir diperbarui: 29 November 2026 (Langkah 2 Phase 2: status akhir di bagian 0, F-07 eskalasi, DEF-025 s.d. 027; Sprint C bagian 3 T1–T10: rekomendasi jalur dan MK, tata letak dasbor; prediksi risiko di dasbor dan Dosen PA, adapter AI, spesifikasi fitur, generator, training + evaluasi, serving ai-service, compose; Sprint C bagian 2: early warning;
 sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe, dokumen uji).
+
+## 0. Status akhir Phase 2 (Langkah 2, 29 November 2026)
+
+Ringkasan untuk ketua dev dan dokumentasi teknis platform. Rincian di `docs/testing-report.md`.
+
+**Kebutuhan fungsional: 13 dari 13 FR selesai.**
+
+| FR | Status |
+|---|---|
+| F-01, 02, 03, 04, 05, 06, 08, 09, 10, 12, 13 | Selesai dan teruji |
+| **F-07 eskalasi** | **Selesai (Langkah 2).** Halaman `/advisor/eskalasi` (menu Akademik → Eskalasi): tujuan Dosen PA atau helpdesk, ringkasan kasus, pratinjau data, persetujuan eksplisit; tabel `advisor.escalations`; Dosen PA melihat dan menjawab kasus di profil bimbingan (penanda di daftar bimbingan); helpdesk lewat event `EscalationTicketRequested` (kategori, ID kasus, waktu persetujuan) → tiket POR. Tombol "Kirim eskalasi uji" dihapus. Banner early warning bertautan ke eskalasi (ADV-AC-11.4) |
+| **F-11 ringkasan studi PDF** (Could) | **Selesai (30 Nov).** `/advisor/ringkasan-studi/{mahasiswa}` (tombol di dasbor dan profil bimbingan): identitas, IPK, riwayat MK per semester, portofolio terverifikasi; setiap halaman "DOKUMEN TIDAK RESMI" + tautan transkrip resmi di helpdesk Portal; pemilik atau Dosen PA, lainnya 403 + audit; unduhan diaudit. PDF dibuat penulis teks di modul (`Support/SimplePdf`), tanpa dependensi Composer baru |
+
+**Defect:** 27 tercatat: 16 Verified, 9 Fixed (DEF-ADV-016 s.d. 024; sudah lulus tes otomatis,
+belum diverifikasi ulang secara terpisah), 2 Deferred, 0 Open.
+- **Deferred**: DEF-ADV-007 (berkas dari CLI root, workaround `-u www-data`) dan DEF-ADV-009 (image tanpa GD).
+  Keduanya defect lingkungan Docker; perbaikan permanen di `docker/`, diserahkan ke ketua dev.
+- **Ditutup di Langkah 2**:
+  - DEF-ADV-025: skill gap di profil Dosen PA, komponen lazy `SupervisionSkillGap`;
+  - DEF-ADV-026: pesan validasi berbahasa Indonesia, `Support/ValidationMessages`;
+  - DEF-ADV-027: penolakan akses berkas dicatat di audit.
+
+**Catatan integrasi untuk POR (ADV-AC-10.2 sebagian):** listener Portal `CreateEscalationTicket` memasukkan
+tiket eskalasi ke kategori "Lainnya" dan mengabaikan field `category` serta `case_id`. Portal juga tidak
+mengirim nomor tiket kembali ke ADV. Akibatnya nomor tiket hanya tampil di Portal; ADV menampilkan
+ID kasus `ESK-…`, yang ikut tertulis di deskripsi tiket. Usulan: Portal memakai `category` untuk routing
+dan menyimpan `case_id`, plus event balikan `EscalationTicketCreated(case_id, ticket_number)` di Core.
+Perubahan ini milik POR dan ketua dev, bukan ADV.
+
+**Tes:** PHPUnit seluruh proyek 572 passed (Advisor 298), pytest `ai-service` 92 passed 2 skipped,
+Pint bersih. axe-core WCAG 2.1 A/AA: 0 pelanggaran pada 10 halaman ADV × 1280/360 px.
+Cakupan kode (PCOV): logika bisnis 96,7%, seluruh PHP modul 96,5%.
+
+**Uji beban k6** (`tests/Modules/Advisor/Kinerja/advisor.js`, laptop, salinan aplikasi tanpa bind mount):
+- Dengan 40 worker php-fpm, 500 VU: P95 dasbor 0,90 dtk, rencana studi 0,89 dtk, rekomendasi AI 1,75 dtk, 0 gagal.
+- Dengan bawaan image (`pm.max_children=5`): P95 3,4 dtk, sehingga target terlewati.
+- **Untuk deployment: naikkan `pm.max_children`** (berkas bersama `docker/`, ketua dev).
+
+**Menjalankan `ai-service`:**
+- Model sudah di repo (`ai-service/models/*-v2.joblib` + `.meta.json`), jadi tidak perlu dilatih ulang.
+- `docker compose up -d --build` membangun image `filkomhub-ai:dev` (589 MB). Service `app`, `queue`, dan
+  `scheduler` menunggu `ai-service` sehat.
+- Pemakaian memori terukur 113 MiB saat idle setelah melayani permintaan (`docker stats`, laptop dev).
+- Cek kesehatan: `docker compose exec app curl -s http://ai-service:8000/health`.
+- Bila AI mati, semua fitur tetap berjalan dengan fallback aturan (`ADVISOR_AI_ENABLED=false` untuk
+  mematikan).
+
+**Dokumen Phase 2 ADV** (`app/Modules/Advisor/docs/`):
+- `test-plan.md`, `test-cases.md` (210 TC), `testing-report.md`, `defect-log.md`;
+- `user-manual.md` (+ `gambar/`);
+- `evaluasi-model-a.md`, `evaluasi-model-b.md`.
+
+Bukti uji ADV (kinerja k6, cakupan kode, aksesibilitas) ada di `docs/adv/bukti-uji/`.
 
 ## 1. Konteks proyek
 
@@ -20,8 +73,8 @@ sebelumnya Sprint C bagian 1: portofolio, enkripsi, akses Dosen PA, UI prototipe
 - Ikuti `CONTRIBUTING.md`. Wilayah ADV: `app/Modules/Advisor/**` dan `tests/Modules/Advisor/**`.
 - **Semua pekerjaan ADV dilakukan di branch personal `feature/adv` di fork
   `Rahmat14032003/filkomhub`** (remote `fork` di laptop; `origin` = repo utama `Flax9/FilkomHub`).
-  Push dengan `git push fork feature/adv`. **Jangan** membuka PR ke repo utama; sinkronisasi
-  ke repo utama dilakukan oleh pemilik repo utama.
+  Push dengan `git push fork feature/adv`; PR ke `Flax9/FilkomHub:main` dibuka oleh pemilik ADV
+  (bukan oleh Claude). Sinkronkan dulu dengan `git pull upstream main`.
 - Jangan mengubah folder modul lain. Perubahan area bersama (`app/Core/**`, `config/`,
   `database/`, `docker*`, layout) dibuat sebagai commit terpisah berawalan `chore(core):`.
 - Format commit: `feat(adv): ...`, `fix(adv): ...`, `test(adv): ...`.

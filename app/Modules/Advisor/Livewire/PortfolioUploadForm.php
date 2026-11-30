@@ -6,6 +6,7 @@ use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Services\Domain\Cluster;
 use App\Modules\Advisor\Services\PortfolioService;
+use App\Modules\Advisor\Support\ValidationMessages;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -68,6 +69,7 @@ class PortfolioUploadForm extends Component
     protected function messages(): array
     {
         return [
+            ...ValidationMessages::id(),
             'file.file' => PortfolioDocument::FILE_RULE_MESSAGE,
             'file.uploaded' => PortfolioDocument::FILE_RULE_MESSAGE,
             'file.mimes' => PortfolioDocument::FILE_RULE_MESSAGE,

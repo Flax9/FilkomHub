@@ -1,127 +1,82 @@
-# PR: Modul Advisor (ADV) + ai-service → `Flax9/FilkomHub:main`
+# PR: ADV Langkah 2 Phase 2 (dokumen + F-07 eskalasi) → `Flax9/FilkomHub:main`
 
-Sumber: `Rahmat14032003/filkomhub:feature/adv` · Target: `Flax9/FilkomHub:main`
-Pemilik modul: ADV (Smart Student Advisor). Branch ini **sudah menggabungkan `upstream/main`**
-(commit `264938c`, Portal + Facility); konflik di area bersama diselesaikan, lihat bagian 3.
+Sumber: `Rahmat14032003/filkomhub:feature/adv` · Target: `Flax9/FilkomHub:main` · Acuan:
+`docs/instruksi-langkah2.md` bagian "ADV (Rahmattun)". Branch sudah menggabungkan `main` (`bd341b4`,
+fast-forward); setelah sinkron, `php artisan test` = **548 passed** sesuai instruksi.
 
-## 1. Ringkasan
+Deskripsi PR sebelumnya (#4 modul ADV dan #7 revisi A-1 s.d. A-4) ada di riwayat git berkas ini.
 
-Modul **Smart Student Advisor** (`app/Modules/Advisor/**`, schema `advisor`) dan layanan AI
-**ai-service** (`ai-service/**`, FastAPI). Mahasiswa melihat kemajuan studi, menyusun rencana studi
-yang divalidasi regulasi, mengelola portofolio, menerima early warning, prediksi risiko studi, dan
-rekomendasi jalur karier + mata kuliah. Dosen PA memantau mahasiswa bimbingan; Staf ULT
-memverifikasi portofolio; Staf Akademik mengelola parameter regulasi.
+## 1. Deliverable ADV (instruksi bagian 2)
 
-## 2. Yang diimplementasikan
+| # | Deliverable | Berkas | Isi |
+|---|---|---|---|
+| 3 | Test plan | `app/Modules/Advisor/docs/test-plan.md` | **Baru.** Ruang lingkup FR/AC, pendekatan, lingkungan, kriteria lulus, NFR, risiko |
+| 4 | Test cases | `app/Modules/Advisor/docs/test-cases.md` | **Diperbarui**, lihat rincian di bawah tabel |
+| 5 | Testing report | `app/Modules/Advisor/docs/testing-report.md` | **Baru.** Ringkasan, hasil per level, cakupan 45 AC, defect, UAT sintesis, kesimpulan |
+| 6 | Defect log | `app/Modules/Advisor/docs/defect-log.md` | **Diperbarui**, lihat rincian di bawah tabel |
+| 9 | User manual | `app/Modules/Advisor/docs/user-manual.md` + `docs/gambar/` (19 tangkapan layar) | **Baru.** Mahasiswa, Dosen PA, Staf ULT, Staf Akademik |
+| 10 | Dokumentasi teknis | `app/Modules/Advisor/HANDOFF.md` bagian 0 | **Diperbarui.** Status akhir: F-07, F-11, defect, cara menjalankan `ai-service` |
 
-### Kebutuhan fungsional ADV
+Rincian test cases (deliverable 4):
+- 1 Fail → **Fail (Deferred)**, dengan TC-ADV-SYS-03b sebagai workaround yang Pass.
+- 8 Not Run → **5 Pass** lewat pohon aksesibilitas + axe; **3 tetap Not Run**, yaitu UAT peserta nyata yang diganti simulasi.
+- 2 tanpa status → **Pass**.
+- Bagian 17 baru: eskalasi, skill gap, aksesibilitas, U4.
+- Total 210 TC: 206 Pass, 1 Fail (Deferred), 3 Not Run.
 
-| FR | Implementasi |
-|---|---|
-| ADV-F-01 | Data akademik milik sendiri: semua halaman mahasiswa mengambil data dari `auth()->id()`; Dosen PA hanya mahasiswa bimbingan (403 untuk lainnya) |
-| ADV-F-02 | Sinkron data akademik (`advisor:sync-akademik`, terjadwal harian 02.00) dari adapter `AcademicRecords` (dummy, siap diganti API akademik); data terakhir tetap tampil saat sistem akademik tidak tersedia |
-| ADV-F-03 | Dasbor kemajuan studi: strip IPK/semester/SKS/SKM, sisa syarat kelulusan, IP per semester |
-| ADV-F-04 | Rencana studi: autosave draf, validasi batas SKS/prasyarat/sudah lulus, ajukan ke Dosen PA, tinjauan setujui/revisi |
-| ADV-F-05 | Rekomendasi jalur karier (Model B), skill gap per rumpun, MK pilihan yang lolos validasi + "Tambah ke rencana", penilaian "Membantu/Tidak membantu" (ADV-AC-03.5) |
-| ADV-F-06 | Prediksi risiko studi (Model A) setelah sinkron, kartu di dasbor dan detail Dosen PA, kolom "Risiko (prediksi)" di daftar bimbingan |
-| ADV-F-08 | Portofolio: unggah (MIME diperiksa dari isi, berkas terenkripsi), verifikasi Staf ULT, poin SKM hanya dari dokumen terverifikasi |
-| ADV-F-09 | Audit log (`advisor.audit_logs`): rencana studi, portofolio, early warning, ringkasan prediksi risiko, penilaian rekomendasi |
-| ADV-F-10 | Notifikasi lewat `NotificationRequested` (Portal): rencana diajukan/ditinjau, portofolio diverifikasi/ditolak, early warning (level `Penting`, kunci idempotensi) |
-| ADV-F-12 | Early warning (IP semester rendah, SKS tertinggal, sisa masa studi) dengan banner, kontak Dosen PA, notifikasi tanpa duplikat |
-| ADV-F-13 | Parameter regulasi (batas SKS per IP, target SKS, ambang early warning) dikelola Staf Akademik |
+Rincian defect log (deliverable 6):
+- DEF-ADV-007 dan 009 → **Deferred**, karena defect lingkungan Docker dan perbaikannya di area bersama.
+- DEF-ADV-025 → **Verified**.
+- Baru: DEF-ADV-026 dan 027, keduanya **Verified**.
+- Usulan pemetaan severity ke skala FAC.
+- Hasil akhir: 27 defect, 0 Open.
 
-### ai-service (wilayah ADV)
+## 2. Perubahan kode (semua di wilayah ADV)
 
-- **Model A – risiko studi** `risk-a-v2` (Decision Tree, 12 fitur) + aturan konsistensi label;
-  jalur keputusan sebagai rasionalisasi; peringatan "Keyakinan rendah" di luar rentang data latih.
-- **Model B – jalur karier** `career-b-v2` (Logistic Regression, 14 fitur); faktor coef × z dengan
-  arah terhadap rata-rata data latih; dua jalur teratas bila berdekatan.
-- **Fallback aturan** (`RuleOnlyAIAdapter`, paritas dengan Python diuji): dipakai bila AI mati,
-  timeout (jalur 3 dtk, batch 20 dtk), koneksi gagal, non-2xx, JSON/kontrak tidak valid, atau
-  spec/model tidak cocok. Pengguna hanya melihat kalimat ramah; detail teknis disimpan, tidak ditampilkan.
-- **AI aktif secara bawaan** (`ADVISOR_AI_ENABLED` bawaan true; compose menyetelnya untuk app,
-  queue, scheduler). Spesifikasi fitur bersama `ai-service/feature_spec.json` + hash sha256 mencegah
-  training-serving skew. Model dilatih dengan **data sintetis** (lihat Keterbatasan di HANDOFF.md).
-
-## 3. Perubahan area bersama (`chore(core)`) dan dampaknya ke modul lain
-
-| Commit | Isi | Dampak ke POR/FAC |
+| Perubahan | Berkas utama | Tes |
 |---|---|---|
-| `39c6475` | Kontrak `AcademicRecords` (+ DTO, exception) terpisah dari `AcademicSystem` FAC; `EscalationTicketRequested` field opsional; `NotificationRequested` field opsional `level`, `idempotency_key`; peran `staf_ult`, `staf_akademik` | Field opsional, pemanggil lama tetap berjalan. Peran baru masuk `Role::ALL` |
-| `ec94f42` | `AdvisorSeeder` didaftarkan di `DatabaseSeeder` | `migrate --seed` ikut mengisi data demo ADV |
-| `eb880d8` | Akun demo Andi Saputra (mahasiswa berisiko) | Tambah satu akun di SSO dummy |
-| `d22a33c` | Service `ai-service` di compose, `.env.example`, baris kepemilikan `ai-service/` di CONTRIBUTING | Container baru (port tidak dibuka ke host) |
-| `af3a5e5` | app/queue: env AI + `depends_on ai-service: service_healthy` | **app dan queue baru menyala setelah ai-service healthy** (model termuat, ± 20 dtk saat start pertama) |
+| **ADV-F-07 eskalasi** (ADV-AC-10.1 s.d. 10.4, keputusan pemilik ADV untuk dikerjakan sebelum tenggat): halaman `/advisor/eskalasi`, tujuan Dosen PA/helpdesk, pratinjau data, persetujuan eksplisit, riwayat kasus; Dosen PA melihat dan menjawab kasus di profil bimbingan; helpdesk lewat `EscalationTicketRequested` (kategori, `case_id`, `consented_at`). Tombol "Kirim eskalasi uji" dihapus | Migrasi `2026_11_29_300700_create_escalations_table`, `Models/Escalation`, `Services/EscalationService`, `Livewire/EscalationPage`, `SupervisionDetail`, `SupervisionService`, view, menu | `EscalationTest` (11 tes eskalasi), `AdvisorRouteTest` (kontrak ADV→POR lewat alur baru) |
+| **DEF-ADV-025** skill gap di profil Dosen PA (ADV-AC-05.1) | `Livewire/SupervisionSkillGap` (lazy), partial `partials/skill-gap.blade.php` (dipakai juga halaman Rekomendasi) | `EscalationTest` (2 tes skill gap) |
+| **DEF-ADV-026** pesan validasi berbahasa Indonesia | `Support/ValidationMessages`, 3 komponen formulir | `ValidationMessagesTest` |
+| **DEF-ADV-027** penolakan akses berkas dicatat di audit (ADV-AC-01.3) | `PortfolioFileController` | `AcceptanceGapTest` (juga AC-02.4 dan 08.4) |
 
-Penyelesaian konflik saat merge `upstream/main` (commit merge `04619c9`):
-- `NotificationRequested`: **nilai level mengikuti upstream (`'Info'`/`'Penting'`, dibaca Portal)**;
-  konstanta `LEVELS` dari ADV dipertahankan (dipakai `ContractCompatibilityTest`); ADV hanya memakai konstanta.
-- `Role`, `config/filkomhub.php`: peran FAC + peran ADV digabung; blok `units` dari upstream.
-- Route Portal: versi upstream (`role:` + `Role::ALL`, sudah memuat peran ADV). **Folder Portal dan
-  Facility identik dengan upstream.**
-- `UserSeeder`: format upstream (kolom unit) + akun demo ADV dengan unit `null`.
-- `docker-compose.yml`: daftar service kedua sisi; service `scheduler` (dari upstream) diberi env AI
-  yang sama karena menjalankan `advisor:sync-akademik` harian, dan ikut menunggu ai-service healthy
-  (anchor `x-php` bersama).
-- Nomor migrasi tidak bentrok (Core 000xxx, Portal 1xxxxx, Facility 2xxxxx, Advisor 3xxxxx).
+Tidak ada perubahan area bersama (Core, config, database, docker) dan tidak ada perubahan di folder modul
+lain. Migrasi baru memakai rentang ADV (3xxxxx). View berubah, jadi `npm run build` dijalankan.
 
-## 4. Cara menjalankan
-
-```bash
-docker compose up -d                                   # app/queue/scheduler menunggu ai-service healthy
-docker compose exec app php artisan migrate --seed     # (entrypoint juga menjalankannya)
-docker compose exec app npm run build                  # bila aset belum dibangun
-```
-
-Checklist sebelum presentasi:
-1. `docker compose up -d`.
-2. `docker compose exec app curl -s http://ai-service:8000/health` → `"status":"ok"`, `career-b-v2`, `risk-a-v2`.
-3. `docker compose exec app php artisan advisor:sync-akademik`.
-4. Login SSO dummy sebagai **Rani Putri Lestari**, buka Dasbor studi: kartu "Prediksi risiko studi"
-   berlencana **"Sumber: AI"**; halaman Rekomendasi juga "Sumber: AI".
-
-Akun demo ADV: Rani (mahasiswa), Andi Saputra (mahasiswa berisiko), Budi Santoso (Dosen PA),
-Dewi Anggraini (Staf ULT), Hendra Wijaya (Staf Akademik).
-
-## 5. Hasil tes (setelah merge `upstream/main`, 29-11-2026)
-
-Dijalankan di Docker setelah `docker compose up -d` dan `php artisan migrate:fresh --seed`
-(seed: Role, User, Facility, Advisor; prediksi risiko demo Rani dan Andi bersumber `ai`, `risk-a-v2`).
+## 3. Hasil tes
 
 | Pemeriksaan | Hasil |
 |---|---|
-| `vendor/bin/pint --test` (seluruh repo) | PASS, 314 berkas |
-| `php artisan test` (PHPUnit lengkap) | **513 passed**, 0 gagal (2.673 asersi, 269 dtk): Advisor 260, Facility 179, Portal 58, Core 16 |
-| `pytest` (ai-service) | **92 passed, 2 skipped** (skip = tes perilaku khusus model LR untuk parameter risiko) |
-| Tes modul lain yang gagal | Tidak ada |
+| `php artisan test` | **566 passed** (3.025 asersi): 548 + 18 tes baru ADV |
+| `php artisan test --testsuite=Advisor` | 292 passed (1.841 asersi) |
+| `vendor/bin/pint --test` | PASS, 336 berkas |
+| pytest `ai-service` | 92 passed, 2 skipped |
+| axe-core 4.10.2 WCAG 2.1 A/AA | 0 pelanggaran, 10 halaman ADV × 1280/360 px |
 
-Sebelum merge (di `feature/adv`, 8d11e65): uji peramban Playwright/Chromium dasbor dan halaman
-Rekomendasi pada 360/768/1024/1280/1440/1920 px untuk Rani dan Andi, mode AI dan mode cadangan:
-tanpa scroll horizontal, tanpa error konsol, kartu sebaris sama tinggi, judul kartu satu baris.
-Uji peramban lintas modul setelah integrasi: lihat bagian 5a (A-4).
+## 4. Catatan integrasi untuk POR dan ketua dev
 
-Dokumen uji modul: `app/Modules/Advisor/docs/test-cases.md`, `defect-log.md`,
-`evaluasi-model-a.md`, `evaluasi-model-b.md`.
+- **ADV-AC-10.2 sebagian:**
+  - Listener Portal `CreateEscalationTicket` memasukkan tiket eskalasi ke kategori "Lainnya" dan tidak memakai `category` maupun `case_id` dari event.
+  - Nomor tiket tidak dikirim kembali ke ADV. ADV menampilkan ID kasus `ESK-…`, yang juga ditulis di deskripsi tiket.
+  - Usulan: POR memakai `category` dan menyimpan `case_id`, ditambah event Core `EscalationTicketCreated(case_id, ticket_number)`.
+- **DEF-ADV-007 dan 009 (Deferred):** usulan perbaikan `docker/` ada di defect log, yaitu `su-exec`/`artisan-www`, worker `www-data`, dan ekstensi GD.
+- Ketua dev menjalankan ulang uji antarmuka FAC sebelum merge.
 
-## 5a. Revisi setelah integrasi ke `main` (instruksi ketua dev `docs/fac/instruksi-adv.md`)
+## 5. Tambahan 30 November 2026
 
-`feature/adv` disinkronkan dengan `main` (`a361911`, fast-forward); baseline sebelum revisi **517 passed**.
+| Butir | Hasil |
+|---|---|
+| **ADV-F-11 ringkasan studi PDF** (ADV-AC-04.1 s.d. 04.4) | Selesai: `StudySummaryService`, `StudySummaryController`, `Support/SimplePdf` (penulis PDF teks di modul, tanpa dependensi Composer baru), tombol di dasbor dan profil bimbingan; `StudySummaryTest` 6 tes; PDF diverifikasi dengan pypdf/pdfium |
+| **Uji beban** (ADV-NF-01, NF-05) | k6 `tests/Modules/Advisor/Kinerja/advisor.js`. 500 VU dengan 40 worker php-fpm: P95 dasbor 0,90 dtk, rencana 0,89 dtk, rekomendasi AI 1,75 dtk, 0 gagal. Dengan bawaan image (5 worker): P95 3,4 dtk. **Usulan ke ketua dev:** naikkan `pm.max_children` di `docker/` untuk deployment. Diukur di laptop |
+| **Cakupan kode** (ADV-NF-09) | PCOV di salinan container (Dockerfile tidak diubah): logika bisnis 96,7%, seluruh PHP modul 96,5% |
+| Hasil tes | PHPUnit **572 passed** (Advisor 298), Pint bersih, pytest 92 passed 2 skipped, axe 0 pelanggaran |
 
-| Butir | Perubahan | Berkas |
-|---|---|---|
-| A-1 kunci penjadwal | `advisor:sync-akademik` memakai `withoutOverlapping(60)`; tes masa kunci dan kunci tertinggal lepas sendiri | `AdvisorServiceProvider.php`, `tests/Modules/Advisor/SchedulerLockTest.php` |
-| A-2 pengurus organisasi = mahasiswa | Daftar peran `AdvisorAccess::MAHASISWA` (mahasiswa + pengurus organisasi) dipakai route mahasiswa (dasbor, rencana studi, portofolio, berkas portofolio, rekomendasi), menu, `Dashboard`, sinkron/early warning/prediksi risiko (`AcademicSyncService::syncAll`), dan penugasan Dosen PA di seeder; data akademik dummy Arif (NIM `225150700111014`) | `AdvisorAccess.php`, `routes/web.php`, `Livewire/Dashboard.php`, `Services/AcademicSyncService.php`, `Database/Seeders/AdvisorSeeder.php`, `Database/data/akademik_dummy.php`, `tests/Modules/Advisor/PengurusOrganisasiTest.php` |
-| A-3 halaman awal staf | **Berkas bersama:** `app/Core/Models/User.php` `homeRoute()` ditambah dua baris (Staf ULT → `/advisor/verifikasi-portofolio`, Staf Akademik → `/advisor/regulasi`); baris lain tidak diubah | `app/Core/Models/User.php`, `tests/Modules/Advisor/StaffHomeTest.php` |
-| A-4 uji peramban lintas modul | Playwright/Chromium, 6 akun (Rani, Andi, Arif, Budi, Dewi, Hendra) × 360 dan 1280 px: halaman ADV tiap peran + `/portal` + `/facility`, **12/12 Pass** | `docs/test-cases.md` bagian 16 |
+Bukti: `docs/adv/bukti-uji/` (`kinerja-*.json`, `cakupan-kode-adv.txt`, `aksesibilitas-adv.json`).
 
-Hasil setelah revisi: Pint PASS (318 berkas), PHPUnit **531 passed** (517 + 14 tes baru), pytest 92 passed,
-2 skipped. Tidak ada view yang berubah, jadi `npm run build` tidak diperlukan.
+## 6. Belum dikerjakan
 
-## 6. Belum dikerjakan / diketahui
+- Ketersediaan (NF-03) dan TLS: butuh deployment yang dipantau.
+- Uji pembaca layar dengan NVDA/VoiceOver sungguhan, dan UAT dengan peserta nyata: butuh penguji/peserta manusia.
+- ADV-AC-10.2 sebagian (nomor tiket POR belum dikirim balik ke ADV).
 
-- **ADV-F-07** eskalasi ke Dosen PA/Portal (baru tombol uji kontrak `EscalationTicketRequested`).
-- **ADV-F-11** ringkasan PDF.
-- **ADV-AC-05.1** skill gap di detail mahasiswa untuk Dosen PA (**DEF-ADV-025**, Open).
-- **DEF-ADV-007** dan **DEF-ADV-009** (lingkungan Docker), masih Open dengan workaround (lihat defect-log).
-- Uji pembaca layar (TC-ADV-DASH-15, TC-ADV-REC-18, TC-ADV-REC-23): Not Run.
-- Uji antarmuka FAC dijalankan ulang oleh ketua dev sebelum merge.
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

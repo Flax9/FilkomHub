@@ -6,9 +6,11 @@ use App\Core\Models\User;
 use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\Course;
 use App\Modules\Advisor\Models\EarlyWarning;
+use App\Modules\Advisor\Models\Escalation;
 use App\Modules\Advisor\Models\PortfolioDocument;
 use App\Modules\Advisor\Models\StudyPlan;
 use App\Modules\Advisor\Models\StudyRiskPrediction;
+use App\Modules\Advisor\Services\EscalationService;
 use App\Modules\Advisor\Services\ProgressService;
 use App\Modules\Advisor\Services\StudyPlanService;
 use App\Modules\Advisor\Services\SupervisionService;
@@ -19,7 +21,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Profil mahasiswa bimbingan: kemajuan studi dan tinjauan rencana studi (ADV-AC-05.1, 05.2).
+ * Profil mahasiswa bimbingan: kemajuan studi, skill gap, tinjauan rencana studi (ADV-AC-05.1, 05.2),
+ * dan kasus eskalasi yang dijawab Dosen PA (ADV-AC-10.1, 10.4).
  */
 #[Layout('layouts.app')]
 #[Title('Mahasiswa bimbingan')]
@@ -30,6 +33,12 @@ class SupervisionDetail extends Component
     public string $note = '';
 
     public ?string $errorMessage = null;
+
+    /** @var array<int, string> jawaban per kasus eskalasi */
+    public array $answers = [];
+
+    /** @var array<int, string> pesan galat per kasus eskalasi */
+    public array $answerErrors = [];
 
     public function mount(SupervisionService $supervision, int $student): void
     {
@@ -45,6 +54,25 @@ class SupervisionDetail extends Component
     public function requestRevision(StudyPlanService $plans, SupervisionService $supervision): void
     {
         $this->review($plans, $supervision, false);
+    }
+
+    /** Jawab kasus eskalasi mahasiswa bimbingan (ADV-AC-10.4). */
+    public function answer(int $escalationId, EscalationService $escalations, SupervisionService $supervision): void
+    {
+        $supervision->authorize((int) auth()->id(), $this->studentId);
+        $escalation = Escalation::query()
+            ->where('student_id', $this->studentId)
+            ->where('type', Escalation::TYPE_DOSEN_PA)
+            ->find($escalationId);
+        abort_if($escalation === null, 404);
+
+        try {
+            $escalations->answer($escalation, (int) auth()->id(), (string) ($this->answers[$escalationId] ?? ''));
+            unset($this->answers[$escalationId], $this->answerErrors[$escalationId]);
+            $this->dispatch('toast', message: 'Jawaban eskalasi terkirim');
+        } catch (DomainException $e) {
+            $this->answerErrors[$escalationId] = $e->getMessage();
+        }
     }
 
     public function render(ProgressService $progress, StudyPlanService $plans): View
@@ -66,6 +94,11 @@ class SupervisionDetail extends Component
             'documents' => $profile
                 ? PortfolioDocument::query()->where('profile_id', $profile->id)->latest()->get()
                 : collect(),
+            // Kasus eskalasi ke Dosen PA dari mahasiswa ini, terbaru dahulu (ADV-AC-10.1).
+            'escalations' => Escalation::query()
+                ->where('student_id', $this->studentId)
+                ->where('type', Escalation::TYPE_DOSEN_PA)
+                ->latest('id')->get(),
         ]);
     }
 

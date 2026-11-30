@@ -7,6 +7,7 @@ use App\Modules\Advisor\Models\AcademicProfile;
 use App\Modules\Advisor\Models\AdvisorAssignment;
 use App\Modules\Advisor\Models\AuditLog;
 use App\Modules\Advisor\Models\EarlyWarning;
+use App\Modules\Advisor\Models\Escalation;
 use App\Modules\Advisor\Models\StudyPlan;
 use App\Modules\Advisor\Models\StudyRiskPrediction;
 use Illuminate\Support\Collection;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class SupervisionService
 {
     /**
-     * @return Collection<int, array{student: User, profile: ?AcademicProfile, plan: ?StudyPlan, warnings: Collection<int, EarlyWarning>, risk: ?StudyRiskPrediction}>
+     * @return Collection<int, array{student: User, profile: ?AcademicProfile, plan: ?StudyPlan, warnings: Collection<int, EarlyWarning>, risk: ?StudyRiskPrediction, open_escalations: int}>
      */
     public function studentsOf(int $lecturerId): Collection
     {
@@ -32,12 +33,18 @@ class SupervisionService
         // Prediksi risiko studi Model A (C-3 T8): semester terbaru per mahasiswa bimbingan.
         $risks = StudyRiskPrediction::query()->whereIn('student_id', $studentIds)->orderByDesc('semester')->get()->unique('student_id')->keyBy('student_id');
 
+        // Kasus eskalasi yang menunggu jawaban Dosen PA (ADV-AC-10.1).
+        $openCases = Escalation::query()->whereIn('student_id', $studentIds)
+            ->where('type', Escalation::TYPE_DOSEN_PA)->where('status', Escalation::STATUS_DIAJUKAN)
+            ->selectRaw('student_id, count(*) as jumlah')->groupBy('student_id')->pluck('jumlah', 'student_id');
+
         return User::query()->whereIn('id', $studentIds)->orderBy('name')->get()->map(fn (User $student) => [
             'student' => $student,
             'profile' => $profiles->get($student->id),
             'plan' => $plans->get($student->id)?->first(),
             'warnings' => $warnings->get($student->id, collect()),
             'risk' => $risks->get($student->id),
+            'open_escalations' => (int) $openCases->get($student->id, 0),
         ]);
     }
 

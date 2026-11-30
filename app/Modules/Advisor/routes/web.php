@@ -3,7 +3,9 @@
 use App\Core\Models\Role;
 use App\Modules\Advisor\AdvisorAccess;
 use App\Modules\Advisor\Http\Controllers\PortfolioFileController;
+use App\Modules\Advisor\Http\Controllers\StudySummaryController;
 use App\Modules\Advisor\Livewire\Dashboard;
+use App\Modules\Advisor\Livewire\EscalationPage;
 use App\Modules\Advisor\Livewire\PortfolioPage;
 use App\Modules\Advisor\Livewire\PortfolioVerificationQueue;
 use App\Modules\Advisor\Livewire\RecommendationPage;
@@ -57,3 +59,15 @@ Route::get('/portofolio/{document}/berkas', PortfolioFileController::class)
 Route::get('/rekomendasi', RecommendationPage::class)
     ->middleware(AdvisorAccess::middleware(AdvisorAccess::MAHASISWA))
     ->name('recommendation');
+
+// Eskalasi kasus ke Dosen PA atau helpdesk POR (ADV-F-07): hanya kasus milik mahasiswa sendiri.
+Route::get('/eskalasi', EscalationPage::class)
+    ->middleware(AdvisorAccess::middleware(AdvisorAccess::MAHASISWA))
+    ->name('escalation');
+
+// Ringkasan studi PDF berlabel dokumen tidak resmi (ADV-F-11). Pemilik data atau Dosen PA
+// pembimbingnya (dicek di StudySummaryService, penolakan dicatat; ADV-AC-04.3).
+Route::get('/ringkasan-studi/{student}', StudySummaryController::class)
+    ->whereNumber('student')
+    ->middleware(AdvisorAccess::middleware([...AdvisorAccess::MAHASISWA, Role::DOSEN]))
+    ->name('summary.pdf');

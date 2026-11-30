@@ -10,7 +10,14 @@
         : 'Kemajuan studi, sisa syarat kelulusan, dan riwayat IP semester.';
 @endphp
 <div>
-    <x-page-header title="Dasbor studi" :subtitle="$subtitle" />
+    <x-page-header title="Dasbor studi" :subtitle="$subtitle">
+        @if ($isStudent && $summary)
+            {{-- Ringkasan studi PDF berlabel dokumen tidak resmi (ADV-F-11). --}}
+            <x-slot:actions>
+                <x-button variant="secondary" size="sm" :href="route('advisor.summary.pdf', auth()->id())">Unduh ringkasan studi (PDF)</x-button>
+            </x-slot:actions>
+        @endif
+    </x-page-header>
 
     @if (! $isStudent)
         <x-card>
@@ -198,7 +205,7 @@
         </div>
 
         <div class="mt-4 flex justify-end">
-            <x-button variant="ghost" size="sm" wire:click="sendTestEscalation" wire:loading.attr="disabled">Kirim eskalasi uji</x-button>
+            <x-button variant="ghost" size="sm" :href="route('advisor.escalation')">Butuh bantuan? Eskalasi ke Dosen PA atau helpdesk</x-button>
         </div>
     @endif
 </div>

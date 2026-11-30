@@ -65,7 +65,7 @@ class DashboardLayoutTest extends TestCase
         // DEF-ADV-019: baris A syarat | risiko, baris B IP | portofolio; tiap baris grid sendiri, items-stretch,
         // dua kolom minmax(0,1fr) + minmax(340px,400px) hanya mulai xl.
         $rowA = $this->between($html, 'data-testid="row-a"', 'data-testid="row-b"');
-        $rowB = $this->between($html, 'data-testid="row-b"', 'Kirim eskalasi uji');
+        $rowB = $this->between($html, 'data-testid="row-b"', 'Butuh bantuan?');
         $this->assertSame(['syarat', 'risiko'], $this->cards($rowA));
         $this->assertSame(['ip', 'portofolio'], $this->cards($rowB));
         $this->assertSame(2, substr_count($html, 'grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]'));

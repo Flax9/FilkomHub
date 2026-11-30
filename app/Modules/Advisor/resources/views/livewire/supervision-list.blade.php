@@ -27,6 +27,9 @@
                                 <td class="py-2.5 pr-3">
                                     <a href="{{ route('advisor.supervision.show', $row['student']->id) }}" class="font-semibold text-brand-700 hover:underline">{{ $row['student']->name }}</a>
                                     <div><x-kode>{{ $row['student']->nim_nip }}</x-kode></div>
+                                    @if ($row['open_escalations'] > 0)
+                                        <div class="mt-1"><x-tag tone="warn">Eskalasi menunggu jawaban: {{ $row['open_escalations'] }}</x-tag></div>
+                                    @endif
                                     @if ($row['warnings']->isNotEmpty())
                                         <div class="mt-1 flex flex-wrap gap-1">
                                             <x-tag tone="bad" icon="circle-alert">Early warning</x-tag>
