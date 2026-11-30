@@ -16,11 +16,15 @@ const BASE = __ENV.BASE || 'http://localhost:8080';
 const USERS = (__ENV.USERS || '1').split(',');
 const VUS = Number(__ENV.VUS || 300);
 const TAHAN = __ENV.TAHAN || '2m';
+// Pengali jeda berpikir antar halaman. 1 = 1–3 s (beban berat); 8 = 8–24 s (pola pengguna wajar).
+const THINK = Number(__ENV.THINK || 1);
 
 const d = new Date(Date.now() + 3 * 86400000);
 const DATE = d.toISOString().slice(0, 10);
 
 export const options = {
+    // k6 menghapus cookie setiap iterasi secara bawaan; sesi login harus bertahan selama pengguna virtual hidup.
+    noCookiesReset: true,
     scenarios: {
         puncak: {
             executor: 'ramping-vus',
@@ -55,14 +59,14 @@ export default function () {
     if (__ITER === 0) login();
 
     const cari = http.get(`${BASE}/facility/ruang?date=${DATE}&start=13:00&end=15:00`, { tags: { halaman: 'cari' } });
-    check(cari, { 'cari 200': (r) => r.status === 200 && r.body.includes('F2.3') });
-    sleep(1 + Math.random() * 2);
+    check(cari, { 'cari 200': (r) => r.status === 200 && !r.url.includes('/login') && r.body.includes('F2.3') });
+    sleep((1 + Math.random() * 2) * THINK);
 
     const detail = http.get(`${BASE}/facility/ruang/F2.3?date=${DATE}`, { tags: { halaman: 'detail' } });
-    check(detail, { 'detail 200': (r) => r.status === 200 });
-    sleep(1 + Math.random() * 2);
+    check(detail, { 'detail 200': (r) => r.status === 200 && !r.url.includes('/login') });
+    sleep((1 + Math.random() * 2) * THINK);
 
     const form = http.get(`${BASE}/facility/booking/baru?ruang=F2.3&date=${DATE}&start=13:00&end=15:00`, { tags: { halaman: 'formulir' } });
-    check(form, { 'formulir 200': (r) => r.status === 200 && r.body.includes('Nama kegiatan') });
-    sleep(2 + Math.random() * 3);
+    check(form, { 'formulir 200': (r) => r.status === 200 && !r.url.includes('/login') && r.body.includes('Nama kegiatan') });
+    sleep((2 + Math.random() * 3) * THINK);
 }

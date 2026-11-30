@@ -118,14 +118,20 @@
                 </x-card>
             @else
                 <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                    @foreach ($rows as ['room' => $room, 'availability' => $availability, 'segments' => $segments])
+                    @foreach ($rows as $row)
+                        @php(['room' => $room, 'availability' => $availability, 'segments' => $segments] = $row)
+                        @php($ruleBlock = $row['ruleBlock'] ?? null)
                         <li class="flex flex-col rounded-card bg-white p-4 ring-1 ring-line" wire:key="room-{{ $room->id }}">
                             <div class="flex items-start gap-3">
                                 <span class="plate"><b>{{ $room->code }}</b><small>Lantai {{ $room->floor }}</small></span>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-start justify-between gap-2">
                                         <h2 class="font-display text-lg font-bold leading-tight">{{ $room->name }}</h2>
-                                        <x-tag :tone="$availability->tone()">{{ $availability->status }}</x-tag>
+                                        @if ($ruleBlock && $availability->isAvailable())
+                                            <x-tag tone="bad">Tidak bisa dibooking</x-tag>
+                                        @else
+                                            <x-tag :tone="$availability->tone()">{{ $availability->status }}</x-tag>
+                                        @endif
                                     </div>
                                     <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
                                         <span class="inline-flex items-center gap-1"><x-icon name="building-2" class="h-4 w-4" />{{ $room->building }}</span>
@@ -139,11 +145,16 @@
                                                      :pick-start="$slot->startMinutes" :pick-end="$slot->endMinutes" />
                             @endif
 
-                            @php($requestable = $canBook && $availability->isRequestable($room->requires_approval || $isOrganization))
+                            @php($requestable = $canBook && ! $ruleBlock && $availability->isRequestable($room->requires_approval || $isOrganization))
                             @if ($availability->isAvailable())
                                 <p class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-ok-fg">
                                     <x-icon name="circle-check" class="h-4 w-4" />Kosong {{ $slot->label() }}
                                 </p>
+                                @if ($ruleBlock)
+                                    <p class="mt-1 flex items-start gap-1.5 text-sm font-medium text-bad-fg">
+                                        <x-icon name="circle-alert" class="mt-0.5 h-4 w-4 shrink-0" />{{-- tanda hubung tak terpisah agar "H-1" tidak terpotong baris --}}{{ str_replace('H-', "H\u{2011}", $ruleBlock) }}
+                                    </p>
+                                @endif
                             @else
                                 <p class="mt-3 flex items-start gap-1.5 text-sm font-medium text-ink">
                                     <x-icon name="info" class="mt-0.5 h-4 w-4 text-ink-soft" />{{ $availability->reason }}

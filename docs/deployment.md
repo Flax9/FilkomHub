@@ -1,6 +1,6 @@
 # Panduan deployment FilkomHub (runbook)
 
-Disusun 29 November 2026. Ditulis agar bisa dijalankan langkah demi langkah oleh orang maupun agent
+Disusun 29 November 2026; **deployment pertama berhasil 30 November 2026** (`main` @ `fc551d3`, https://filkomhub.indonesiacentral.cloudapp.azure.com). Ditulis agar bisa dijalankan langkah demi langkah oleh orang maupun agent
 (misalnya Claude Code) dari laptop pengembang lewat SSH. Setiap langkah punya **perintah**, **cek**, dan
 **hasil yang diharapkan**. Jangan lanjut ke langkah berikutnya bila cek gagal.
 
@@ -119,9 +119,12 @@ $SSH 'cd /srv/filkomhub && cp .env.example .env && chmod 600 .env && PW=$(openss
  -e "s|^MAIL_MAILER=.*|MAIL_MAILER=log|" .env && \
  printf "\nFORWARD_DB_PORT=127.0.0.1:5432\nFORWARD_REDIS_PORT=127.0.0.1:6379\nSESSION_SECURE_COOKIE=true\n" >> .env && \
  grep -cE "^(APP_ENV=production|APP_DEBUG=false|APP_PORT=127.0.0.1:8080|FORWARD_DB_PORT=127)" .env'
+# PHP-FPM di container berjalan sebagai www-data (UID/GID 82): .env harus bisa dibaca grup itu,
+# tetapi tidak oleh pengguna lain. Tanpa ini aplikasi galat 500 "No application encryption key".
+$SSH 'cd /srv/filkomhub && sudo chgrp 82 .env && chmod 640 .env && ls -ln .env'
 ```
 
-Diharapkan: `4`. Catatan:
+Diharapkan: `4`, lalu `.env` berizin `-rw-r-----` dengan grup `82`. Catatan:
 
 | Pengaturan | Alasan |
 |---|---|
@@ -135,8 +138,12 @@ Diharapkan: `4`. Catatan:
 Pertama kali sekitar 5–10 menit: build image PHP dan `ai-service`, `composer install`, `npm ci` dan
 `npm run build`, migrasi dan seeder data demo (semuanya di `entrypoint.sh`).
 
+Image `app`, `queue`, dan `scheduler` sama (`filkomhub-php:dev`). Bila dibangun bersamaan, build gagal
+dengan *image already exists*; jadi bangun sekali, lalu nyalakan tanpa build. Pakai `nohup` agar tidak
+bergantung pada sesi SSH yang lama.
+
 ```bash
-$SSH 'cd /srv/filkomhub && docker compose up -d --build 2>&1 | tail -5'
+$SSH 'cd /srv/filkomhub && nohup sh -c "docker compose build app ai-service && docker compose up -d --no-build" > /tmp/compose-up.log 2>&1 &'
 $SSH 'cd /srv/filkomhub && for i in $(seq 1 60); do docker compose exec -T app test -f storage/framework/.ready && break; sleep 10; done; docker compose ps --format "{{.Service}} {{.State}} {{.Health}}"'
 ```
 
@@ -147,6 +154,13 @@ $SSH 'curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/login; cd /
 ```
 
 Diharapkan: `200` dan JSON berisi `"status":"ok"`.
+
+**Penyetelan kinerja (wajib sebelum uji beban dan demo).** Image development memakai PHP-FPM 5 proses.
+Penyetelan ini hilang bila container dibuat ulang (`up --build`/`down`); ulangi setelahnya.
+
+```bash
+$SSH 'cd /srv/filkomhub && docker compose exec -T app sh -c "sed -i -E \"s/^pm.max_children = .*/pm.max_children = 24/; s/^pm.start_servers = .*/pm.start_servers = 8/; s/^pm.min_spare_servers = .*/pm.min_spare_servers = 4/; s/^pm.max_spare_servers = .*/pm.max_spare_servers = 12/\" /usr/local/etc/php-fpm.d/www.conf && kill -USR2 1 && php artisan optimize"'
+```
 
 ### Langkah 7: HTTPS dengan Caddy
 
@@ -174,11 +188,16 @@ di Portal, buka Dasbor studi Advisor.
 
 ### Langkah 9: uji kinerja (FAC-NF-02/03, PLT-NF-01)
 
+Hasil 30 Nov 2026 (VM B2s_v2, burstable 2 vCPU): 100 pengguna dengan jeda 8–24 s **lulus** (P95 0,69–0,83 s,
+0% gagal); 300 pengguna **tidak lulus** (P95 13–33 s pada jeda wajar, 18–25 s pada jeda 1–3 s; CPU jenuh).
+Rincian di `docs/fac/testing-report.md` bagian 6.2 dan `docs/quality-evaluation.md`.
+
 Dari laptop (k6 terpasang), terhadap server:
 
 ```bash
 USERS=$($SSH 'cd /srv/filkomhub && docker compose exec -T postgres psql -U filkomhub -d filkomhub -tA -c "select string_agg(id::text, '"','"') from core.users where role in ('"'mahasiswa','dosen'"')"' | tr -d '\r')
-k6 run -e BASE=https://$DOMAIN -e USERS=$USERS -e VUS=300 -e TAHAN=2m --summary-export docs/fac/bukti-uji/kinerja-300.json tests/Modules/Facility/Kinerja/ketersediaan.js
+k6 run -e BASE=https://$DOMAIN -e USERS=$USERS -e VUS=300 -e TAHAN=3m -e THINK=8 --summary-export docs/fac/bukti-uji/kinerja-300-wajar.json tests/Modules/Facility/Kinerja/ketersediaan.js
+# THINK=1: jeda 1-3 s (beban berat); THINK=8: jeda 8-24 s (pola pengguna wajar)
 ```
 
 Diharapkan: ambang `p(95)<2000` untuk halaman cari, detail, dan formulir lulus, `http_req_failed < 1%`.
@@ -224,7 +243,9 @@ Diharapkan: `200`. Bila rekan menambah seeder data demo baru, jalankan seeder it
 | Gejala | Kemungkinan penyebab | Tindakan |
 |---|---|---|
 | SSH `Permission denied (publickey)` | Kunci salah atau pengguna salah | Pakai `-i ~/.ssh/filkomhub_deploy` dan pengguna `filkom` |
-| SSH timeout | VM mati atau NSG tidak membuka 22 | Portal Azure: status VM dan aturan masuk `filkomhub-nsg` |
+| SSH timeout | VM mati, NSG tidak membuka 22, atau **jaringan laptop memblokir port 22 keluar** (Wi-Fi kampus/kantor) | Cek `ssh -T git@github.com`: bila juga timeout, pindah jaringan (mis. hotspot) atau buka SSH di port lain. Status sshd bisa dicek lewat Azure **Run command** |
+| Galat 500 "No application encryption key" padahal `APP_KEY` ada | `.env` tidak terbaca www-data (izin 600) | Langkah 5: `chgrp 82 .env && chmod 640 .env` |
+| Build gagal "image already exists" | `app`, `queue`, `scheduler` dibangun bersamaan | Langkah 6: `build app` lalu `up -d --no-build` |
 | `git clone` ditolak | Deploy key belum ditambahkan | Langkah 3 |
 | Container `app` tidak pernah siap | Galat di `entrypoint.sh` (composer, npm, migrasi) | `docker compose logs app` |
 | `app` menunggu terus | `ai-service` belum *healthy* | `docker compose logs ai-service` |

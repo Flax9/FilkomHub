@@ -382,6 +382,16 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Hasil | Konkurensi: 1 dari 20 disetujui, 0 booking disetujui bertumpuk. Aksesibilitas: DEF-06 dan DEF-07 ditemukan dan diperbaiki, audit ulang 0 pelanggaran, 548 tes lulus. UAT sintesis: U2 10/10 (SUS 74,5), U5 3/3 (SUS 84,2). Kinerja: di laptop satu permintaan ±2,2 s karena bind mount Windows dan mode debug, sehingga pengukuran resmi dipindah ke deployment |
 | Catatan | Label NFR FAC disesuaikan dengan SRS (kegunaan NF-09, interoperabilitas NF-10). Dokumen: `docs/fac/test-plan.md`, `docs/fac/testing-report.md`, `docs/fac/user-manual.md`. Port 8080 IPv4 di laptop juga dipakai layanan PEMHTTPD-x64 (Apache bawaan PostgreSQL EDB); k6 dijalankan di jaringan Docker |
 
+### T-LOG-31 · 30 Nov 2026 · Deployment Azure, verifikasi TLS, uji kinerja di server
+
+| Item | Isi |
+|---|---|
+| Penguji | Claude Code atas permintaan ketua dev |
+| Cakupan | Deployment `main` @ `fc551d3` ke Azure VM (B2s_v2, 2 vCPU burstable, 8 GiB) sesuai `docs/deployment.md`; PLT-NF-05 (TLS); FAC-NF-02/03 (kinerja) |
+| Cara | Runbook langkah 1–9; `openssl s_client` TLS 1.1/1.2/1.3; uji asap Playwright 4 akun × 12 halaman; k6 `ketersediaan.js` dari laptop ke server pada 20, 100, dan 300 pengguna |
+| Hasil | Deployment berhasil (7 service, HTTPS Let's Encrypt). TLS 1.2 dan 1.3 diterima, TLS 1.1 ditolak, HTTP dialihkan ke HTTPS, 0 aset `http://`. Halaman tersaji 136–211 ms; Joko tetap 403 di persetujuan. Kinerja: 100 pengguna (jeda 8–24 s) P95 0,69–0,83 s, 0% gagal (**lulus**); 300 pengguna P95 13–33 s (**tidak lulus**, CPU jenuh, VM burstable) |
+| Catatan | Saat deploy: `.env` harus terbaca grup www-data (galat 500 tanpa itu), image dibangun sekali sebelum `up` (tabrakan build), jaringan laptop sempat memblokir port 22. Semua dicatat di runbook. PHP-FPM disetel 24 proses (belum permanen di image). Draf `docs/quality-evaluation.md` disusun. Uji antarmuka FAC pada `main` final (10.38–10.58): **112/112** (108 lulus, 4 dengan catatan); dua putaran sebelumnya gagal karena laptop melambat dan proses uji lama yang bertabrakan, bukan karena kode |
+
 ## Temuan selama pengujian
 
 Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. Defect aplikasi dicatat di [docs/fac/defect-log.md](docs/fac/defect-log.md) (sejauh ini: DEF-01 s.d. DEF-05 sudah diverifikasi).
@@ -396,6 +406,7 @@ Temuan yang **bukan** kesalahan logika aplikasi, tetapi memengaruhi pengujian. D
 | TMN-07 | 29 Nov 2026 | Saat pengecekan I5c, B1 sekali gagal: tabel `facility.rooms` hilang di tengah proses tes. Penyebab paling mungkin: dua perintah `php artisan test` berjalan bersamaan pada database `filkomhub_test`; `RefreshDatabase` proses kedua menghapus schema milik proses pertama | Satu tes gagal; tidak dapat diulang (3 kali dijalankan ulang, selalu lulus) | Jalankan perintah tes satu per satu. Bila perlu paralel di kemudian hari, pakai database tes terpisah per proses | Selesai |
 | TMN-08 | 29 Nov 2026 | B3 (Pint) gagal pada `DamageReportTest.php`: berkas diubah setelah Pint terakhir dijalankan, dan berisi byte NUL mentah di dalam string (dari skrip penyunting) | Pint gagal; git menganggap berkas sebagai biner | Byte NUL diganti escape `"\0"`, Pint dijalankan ulang; seluruh berkas teks diperiksa, tidak ada byte NUL lain. Ke depan Pint selalu dijalankan sebagai langkah terakhir sebelum commit | Selesai |
 | TMN-09 | 29 Nov 2026 | Putaran pertama uji D otomatis: 54 dari 112 gagal karena skrip uji, bukan aplikasi (selektor menu `<nav>` padahal label ada di `<aside>`, tombol kirim ikut menangkap tombol Keluar, skrip tidak menunggu respons Livewire), lalu merambat ke skenario berikutnya | Hasil putaran pertama tidak bisa dipakai sebagai bukti | Akar penyebab dianalisis di `docs/fac/draf-perbaikan-uji-d.md`; skrip diperbaiki dan diberi status Diblokir untuk efek berantai; putaran 3 lulus semua | Selesai |
+| TMN-10 | 30 Nov 2026 | Uji kinerja pertama di server tidak valid: k6 menghapus cookie setiap iterasi, sehingga pengguna virtual yang hanya login di iterasi pertama kembali ke halaman masuk dan yang terukur adalah halaman masuk | Angka kinerja awal (P95 ±19 s) tidak bisa dipakai | Skrip diberi `noCookiesReset: true` dan pemeriksaan bahwa respons bukan halaman masuk; semua pengukuran diulang | Selesai |
 | TMN-04 | 28 Nov 2026 | Halaman masuk belum sama dengan prototipe revisi 3 (ornamen, teks bantuan, panel kiri) | Kesesuaian UI/UX | Diperbaiki di commit `42978c7` dan `3501afa`; diuji di UI-FAC-23 s.d. 27 (lulus, T-LOG-24) | Selesai |
 
 ## Belum diuji

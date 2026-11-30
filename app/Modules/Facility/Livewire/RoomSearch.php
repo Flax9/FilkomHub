@@ -4,6 +4,7 @@ namespace App\Modules\Facility\Livewire;
 
 use App\Core\Models\Role;
 use App\Modules\Facility\FacilityAccess;
+use App\Modules\Facility\Services\BookingRuleChecker;
 use App\Modules\Facility\Services\RoomCatalogService;
 use App\Modules\Facility\Services\TimeSlot;
 use Carbon\CarbonImmutable;
@@ -88,11 +89,26 @@ class RoomSearch extends Component
             'facilities' => $this->facilities,
         ], $slot) : collect();
 
+        // Aturan ruang untuk waktu yang dicari (jam operasional, durasi, batas pengajuan H-n, waktu lewat),
+        // agar kartu tidak menawarkan ruang yang pasti ditolak di formulir (DEF-08, FAC-AC-14.1/14.2).
+        if ($slot) {
+            $rules = app(BookingRuleChecker::class);
+            $now = CarbonImmutable::now();
+            $rows = $rows->map(function (array $row) use ($rules, $slot, $now) {
+                $check = $rules->check($row['room'], $slot, null, $now);
+                $error = $check->errors['date'] ?? $check->errors['start'] ?? $check->errors['end'] ?? null;
+                // Kalimat pertama saja (tanpa saran "Pilih ..."); titik di jam seperti 07.00 tidak memotong.
+                $row['ruleBlock'] = $error === null ? null : preg_split('/(?<=\.)\s+(?=[A-Z])/u', $error)[0];
+
+                return $row;
+            });
+        }
+
         return view('facility::livewire.room-search', [
             'rows' => $rows,
             'slot' => $slot,
             'timeError' => $timeError,
-            'availableCount' => $rows->filter(fn (array $row) => $row['availability']->isAvailable())->count(),
+            'availableCount' => $rows->filter(fn (array $row) => $row['availability']->isAvailable() && ($row['ruleBlock'] ?? null) === null)->count(),
             'options' => $catalog->filterOptions(),
             'canBook' => auth()->user()->hasRole(...FacilityAccess::PEMESAN),
             // Pengurus organisasi selalu lewat persetujuan, jadi boleh bersaing dengan pengajuan lain (KD-01).

@@ -9,7 +9,7 @@ Skenario untuk iterasi berikutnya ditambahkan ke dokumen ini.
 | Lingkungan | Docker Compose lokal, http://localhost:8080 |
 | Browser | Chrome/Firefox/Edge versi terbaru; mobile disimulasikan dengan DevTools 360 px. Putaran otomatis: Chromium 1248 (Playwright 1.65.1), lebar 1280 px dan 360 px |
 | Penguji | Claude Code, otomatis lewat Playwright (`tests/Modules/Facility/Browser/uji-antarmuka.mjs`); bukan UAT pengguna |
-| Tanggal uji | 29 Nov 2026 (Minggu) pukul 17.28–17.50 WIB, putaran verifikasi setelah revisi ADV (PR #7) dan POR (PR #8) (TESTING.md T-LOG-29); setelah ADV digabung pukul 14.22–14.42; putaran integrasi FAC + POR pukul 12.36–12.56; putaran ketiga sebelum integrasi pukul 02.15–02.35 (log di `docs/fac/log-uji-d-putaran-2.md`) |
+| Tanggal uji | 30 Nov 2026 (Senin) pukul 10.38–10.58 WIB, putaran akhir pada `main` @ `fc551d3` (setelah PR #13 POR, #14 ADV, #15 P1; TESTING.md T-LOG-31); sebelumnya 29 Nov 17.28–17.50 setelah revisi ADV dan POR; setelah ADV digabung pukul 14.22–14.42; putaran integrasi FAC + POR pukul 12.36–12.56; putaran ketiga sebelum integrasi pukul 02.15–02.35 (log di `docs/fac/log-uji-d-putaran-2.md`) |
 
 ## Prasyarat
 
@@ -272,7 +272,9 @@ Keputusan yang diuji: KD-11 (booking yang bentrok ditampilkan, lalu dibatalkan s
 
 | Jumlah skenario | Lulus | Gagal | Tidak diuji |
 |---|---|---|---|
-| 105 skenario UI + 7 pemeriksaan database (DB-FAC-01 s.d. 07) | 112 (105 lulus, 7 lulus dengan catatan) | 0 | 0 |
+| 105 skenario UI + 7 pemeriksaan database (DB-FAC-01 s.d. 07) | 112 (108 lulus, 4 lulus dengan catatan) | 0 | 0 |
+
+Kesimpulan penguji (putaran akhir, 30 Nov 10.38–10.58 WIB): seluruh 112 pemeriksaan lulus pada `main` final yang juga dideploy ke Azure. Empat "lulus dengan catatan" tersisa: UI-FAC-46 dan 51 (data skenario sebelumnya ikut tampil di antrean), UI-FAC-92 dan 93 (CSV/XLSX diperiksa secara program). Karena hari uji Senin, penyesuaian jam hari Minggu (UI-FAC-36, 39, 49) tidak diperlukan lagi.
 
 Kesimpulan penguji (setelah revisi ADV dan POR, 29 Nov 17.28–17.50 WIB): seluruh 112 pemeriksaan lulus, termasuk tautan helpdesk Portal ke formulir Facility (UI-FAC-83, 84) yang kini memakai `FacilityLinks`. Skrip UI-FAC-31, 97, dan 103 tidak lagi bergantung jam (dijalankan setelah 16.00 dan lulus).
 

@@ -43,6 +43,30 @@ class RoomSearchTest extends TestCase
             ->assertSee('7 ruang sesuai filter');
     }
 
+    public function test_ruang_kosong_yang_melanggar_aturan_tidak_ditawarkan(): void // DEF-08, AC-14.1, 14.2
+    {
+        // Hari ini Sabtu 28 Nov: A2.5 (batas H-1) dan G1.4 (H-2) tidak bisa dibooking untuk hari ini.
+        Livewire::withQueryParams(['date' => '2026-11-28', 'start' => '13:00', 'end' => '15:00'])
+            ->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->test(RoomSearch::class)
+            ->assertSee('Tidak bisa dibooking')
+            ->assertSee("Ruang ini harus diajukan paling lambat H\u{2011}1, yaitu Jumat, 27 Nov 2026.")
+            ->assertDontSee('Pilih tanggal lain atau ruang lain')
+            ->assertDontSee('ruang=A2.5', false)
+            ->assertDontSee('ruang=G1.4', false)
+            ->assertSee('ruang=F2.3', false); // F2.3 boleh diajukan di hari yang sama
+    }
+
+    public function test_durasi_melebihi_batas_disebut_di_kartu(): void // DEF-08, AC-14.1
+    {
+        // F2.3 maksimum 4 jam; 5 jam kosong tetapi tidak bisa dibooking.
+        Livewire::withQueryParams(['date' => self::MONDAY, 'start' => '13:00', 'end' => '18:00'])
+            ->actingAs($this->userWithRole(Role::MAHASISWA))
+            ->test(RoomSearch::class)
+            ->assertSee('Durasi 5 jam melebihi batas ruang ini (maksimum 4 jam).')
+            ->assertDontSee('ruang=F2.3', false);
+    }
+
     public function test_filter_menampilkan_hanya_ruang_yang_memenuhi_semua_syarat(): void
     {
         Livewire::withQueryParams(['date' => self::MONDAY, 'start' => '13:00', 'end' => '15:00'])
