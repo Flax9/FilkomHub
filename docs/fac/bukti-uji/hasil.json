@@ -1,5 +1,5 @@
 {
-  "dijalankan": "2026-11-29T10:50:59.260Z",
+  "dijalankan": "2026-11-30T03:58:57.578Z",
   "hasil": [
     {
       "id": "UI-FAC-01",
@@ -248,9 +248,7 @@
       "title": "Batas pengajuan H-2",
       "status": "Lulus",
       "notes": [],
-      "info": [
-        "Aturan lain ikut ditandai merah karena jam default formulir di luar jam operasional G1.4 (uji dijalankan menjelang tutup)."
-      ],
+      "info": [],
       "shot": "UI-FAC-31.jpg"
     },
     {
@@ -296,10 +294,8 @@
     {
       "id": "UI-FAC-36",
       "title": "Booking organisasi selalu lewat persetujuan",
-      "status": "Lulus dengan catatan",
-      "notes": [
-        "Hari uji Minggu: memakai 18.00–19.30 sesuai catatan buku uji, karena 15.30–17.00 bentrok dengan booking contoh F2.3 hari Senin."
-      ],
+      "status": "Lulus",
+      "notes": [],
       "info": [],
       "shot": "UI-FAC-36.jpg"
     },
@@ -314,10 +310,8 @@
     {
       "id": "UI-FAC-39",
       "title": "Ubah waktu berhasil",
-      "status": "Lulus dengan catatan",
-      "notes": [
-        "Hari uji Minggu: memakai 19.30–21.00, karena 17.00–19.00 bentrok dengan pengajuan Arif 18.00–19.30 dari UI-FAC-36."
-      ],
+      "status": "Lulus",
+      "notes": [],
       "info": [],
       "shot": "UI-FAC-39.jpg"
     },
@@ -398,10 +392,8 @@
     {
       "id": "UI-FAC-49",
       "title": "Ruang langsung disetujui tidak bisa bersaing",
-      "status": "Lulus dengan catatan",
-      "notes": [
-        "Hari uji Minggu: pengajuan Arif F2.3 Senin 18.00–19.30 sudah dibuat di UI-FAC-36, jadi dipakai ulang (tidak dibuat ganda)."
-      ],
+      "status": "Lulus",
+      "notes": [],
       "info": [],
       "shot": "UI-FAC-49.jpg"
     },
@@ -418,7 +410,7 @@
       "title": "Setujui tanpa penolakan otomatis",
       "status": "Lulus dengan catatan",
       "notes": [
-        "Antrean tersisa 2 pengajuan (dari UI-FAC-35 dan 36), bukan 0: data skenario I2 ikut tampil karena dijalankan berurutan."
+        "Antrean tersisa 3 pengajuan (dari UI-FAC-35 dan 36), bukan 0: data skenario I2 ikut tampil karena dijalankan berurutan."
       ],
       "info": [],
       "shot": "UI-FAC-51.jpg"
@@ -551,7 +543,7 @@
       "status": "Lulus",
       "notes": [],
       "info": [
-        "Jumlah baris: 12"
+        "Jumlah baris: 13"
       ],
       "shot": null
     },
@@ -577,7 +569,7 @@
       "status": "Lulus",
       "notes": [],
       "info": [
-        "Hasil: 2026-11-30 10:00|kosong"
+        "Hasil: 2026-12-01 10:00|kosong"
       ],
       "shot": "DB-FAC-03.jpg"
     },
@@ -791,7 +783,7 @@
       "status": "Lulus",
       "notes": [],
       "info": [
-        "Periode 2026-12-07 s.d. 2026-12-13; baris F2.3: F2.3 Ruang Kelas 48 98,0 12,5 0,0 12,5 0 12,8%"
+        "Periode 2026-12-14 s.d. 2026-12-20; baris F2.3: F2.3 Ruang Kelas 48 98,0 12,5 0,0 12,5 0 12,8%"
       ],
       "shot": "UI-FAC-91.jpg"
     },
@@ -854,9 +846,7 @@
       "title": "Halaman jadwal perawatan",
       "status": "Lulus",
       "notes": [],
-      "info": [
-        "Dijalankan setelah 16.00, sehingga perawatan contoh \"Perbaikan AC\" (13.00–16.00) sudah lewat dan tidak diperiksa."
-      ],
+      "info": [],
       "shot": "UI-FAC-97.jpg"
     },
     {

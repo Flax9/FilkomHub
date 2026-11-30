@@ -390,7 +390,7 @@ Dijalankan dengan `docker compose exec app php artisan test`. Kolom DB menandai 
 | Cakupan | Deployment `main` @ `fc551d3` ke Azure VM (B2s_v2, 2 vCPU burstable, 8 GiB) sesuai `docs/deployment.md`; PLT-NF-05 (TLS); FAC-NF-02/03 (kinerja) |
 | Cara | Runbook langkah 1–9; `openssl s_client` TLS 1.1/1.2/1.3; uji asap Playwright 4 akun × 12 halaman; k6 `ketersediaan.js` dari laptop ke server pada 20, 100, dan 300 pengguna |
 | Hasil | Deployment berhasil (7 service, HTTPS Let's Encrypt). TLS 1.2 dan 1.3 diterima, TLS 1.1 ditolak, HTTP dialihkan ke HTTPS, 0 aset `http://`. Halaman tersaji 136–211 ms; Joko tetap 403 di persetujuan. Kinerja: 100 pengguna (jeda 8–24 s) P95 0,69–0,83 s, 0% gagal (**lulus**); 300 pengguna P95 13–33 s (**tidak lulus**, CPU jenuh, VM burstable) |
-| Catatan | Saat deploy: `.env` harus terbaca grup www-data (galat 500 tanpa itu), image dibangun sekali sebelum `up` (tabrakan build), jaringan laptop sempat memblokir port 22. Semua dicatat di runbook. PHP-FPM disetel 24 proses (belum permanen di image). Draf `docs/quality-evaluation.md` disusun |
+| Catatan | Saat deploy: `.env` harus terbaca grup www-data (galat 500 tanpa itu), image dibangun sekali sebelum `up` (tabrakan build), jaringan laptop sempat memblokir port 22. Semua dicatat di runbook. PHP-FPM disetel 24 proses (belum permanen di image). Draf `docs/quality-evaluation.md` disusun. Uji antarmuka FAC pada `main` final (10.38–10.58): **112/112** (108 lulus, 4 dengan catatan); dua putaran sebelumnya gagal karena laptop melambat dan proses uji lama yang bertabrakan, bukan karena kode |
 
 ## Temuan selama pengujian
 
