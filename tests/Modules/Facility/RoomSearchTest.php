@@ -52,9 +52,28 @@ class RoomSearchTest extends TestCase
             ->assertSee('Tidak bisa dibooking')
             ->assertSee("Ruang ini harus diajukan paling lambat H\u{2011}1, yaitu Jumat, 27 Nov 2026.")
             ->assertDontSee('Pilih tanggal lain atau ruang lain')
-            ->assertDontSee('ruang=A2.5', false)
-            ->assertDontSee('ruang=G1.4', false)
-            ->assertSee('ruang=F2.3', false); // F2.3 boleh diajukan di hari yang sama
+            ->assertDontSee('booking/baru?ruang=A2.5', false)
+            ->assertDontSee('booking/baru?ruang=G1.4', false)
+            ->assertSee('booking/baru?ruang=F2.3', false); // F2.3 boleh diajukan di hari yang sama
+    }
+
+    public function test_detail_ruang_tidak_menawarkan_booking_lewat_batas_pengajuan(): void // DEF-08, AC-14.2
+    {
+        $user = $this->userWithRole(Role::MAHASISWA);
+        $g14 = Room::query()->where('code', 'G1.4')->firstOrFail();
+
+        // Hari ini (Sabtu 28 Nov) melewati batas H-2 G1.4: peringatan, tanpa tombol atau sel jam ke formulir.
+        Livewire::withQueryParams(['date' => '2026-11-28'])->actingAs($user)
+            ->test(RoomDetail::class, ['room' => $g14])
+            ->assertSee('Tidak bisa dibooking untuk tanggal ini')
+            ->assertSee("Ruang ini harus diajukan paling lambat H\u{2011}2, yaitu Kamis, 26 Nov 2026.")
+            ->assertDontSee('booking/baru?ruang=G1.4', false);
+
+        // Senin 30 Nov memenuhi H-2: booking ditawarkan seperti biasa.
+        Livewire::withQueryParams(['date' => self::MONDAY])->actingAs($user)
+            ->test(RoomDetail::class, ['room' => $g14])
+            ->assertDontSee('Tidak bisa dibooking untuk tanggal ini')
+            ->assertSee('booking/baru?ruang=G1.4', false);
     }
 
     public function test_durasi_melebihi_batas_disebut_di_kartu(): void // DEF-08, AC-14.1
@@ -64,7 +83,7 @@ class RoomSearchTest extends TestCase
             ->actingAs($this->userWithRole(Role::MAHASISWA))
             ->test(RoomSearch::class)
             ->assertSee('Durasi 5 jam melebihi batas ruang ini (maksimum 4 jam).')
-            ->assertDontSee('ruang=F2.3', false);
+            ->assertDontSee('booking/baru?ruang=F2.3', false);
     }
 
     public function test_filter_menampilkan_hanya_ruang_yang_memenuhi_semua_syarat(): void

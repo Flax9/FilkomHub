@@ -5,8 +5,10 @@ namespace App\Modules\Facility\Livewire;
 use App\Core\Models\Role;
 use App\Modules\Facility\FacilityAccess;
 use App\Modules\Facility\Models\Room;
+use App\Modules\Facility\Services\BookingRuleChecker;
 use App\Modules\Facility\Services\RoomAvailabilityService;
 use App\Modules\Facility\Services\RoomCatalogService;
+use App\Modules\Facility\Services\TimeSlot;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -38,7 +40,17 @@ class RoomDetail extends Component
         $date = CarbonImmutable::parse($this->date ?: 'today')->startOfDay();
         $room = $catalog->loadRoomDay($this->room, $date);
 
+        // Batas pengajuan H-n atau tanggal lewat berlaku untuk seluruh hari (DEF-08): jangan tawarkan booking.
+        $dateBlock = null;
+        if ($room->rule) {
+            $opens = $room->rule->opensAtMinutes();
+            $probe = new TimeSlot($date, $opens, min($opens + 60, 24 * 60));
+            $error = app(BookingRuleChecker::class)->check($room, $probe, null, CarbonImmutable::now())->errors['date'] ?? null;
+            $dateBlock = $error === null ? null : preg_split('/(?<=\.)\s+(?=[A-Z])/u', $error)[0];
+        }
+
         return view('facility::livewire.room-detail', [
+            'dateBlock' => $dateBlock,
             'room' => $room,
             'day' => $date,
             'grid' => $availability->hourlyGrid($room, $date),

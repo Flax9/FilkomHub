@@ -159,6 +159,11 @@
                                 <p class="mt-3 flex items-start gap-1.5 text-sm font-medium text-ink">
                                     <x-icon name="info" class="mt-0.5 h-4 w-4 text-ink-soft" />{{ $availability->reason }}
                                 </p>
+                                @if ($ruleBlock)
+                                    <p class="mt-1 flex items-start gap-1.5 text-sm font-medium text-bad-fg">
+                                        <x-icon name="circle-alert" class="mt-0.5 h-4 w-4 shrink-0" />{{ str_replace('H-', "H\u{2011}", $ruleBlock) }}
+                                    </p>
+                                @endif
                                 @if ($requestable)
                                     <p class="mt-1 text-sm text-ink-soft">Anda tetap bisa mengajukan; admin unit yang memutuskan.</p>
                                 @endif
